@@ -13,10 +13,10 @@ function Body({ state, onRetry }: Props) {
   switch (state.status) {
     case "loading":
       return (
-        <>
-          <div className="panel-loading" role="status" aria-label="일정 불러오는 중" />
-          <div className="panel-loading" />
-        </>
+        <div className="panel-loading" role="status" aria-label="일정 불러오는 중">
+          <span />
+          <span />
+        </div>
       );
     case "failed":
       return <PanelFailed what="일정" onRetry={onRetry} />;
@@ -27,8 +27,8 @@ function Body({ state, onRetry }: Props) {
         <ul className="today-events" data-testid="today-events">
           {state.data.map((event, index) => (
             <li key={`${index}-${event.title}`}>
-              <span>{event.title}</span>
               <span className="today-events__when">{event.startsAt ? formatSeoulTime(event.startsAt) : "종일"}</span>
+              <span className="today-events__title">{event.title}</span>
             </li>
           ))}
         </ul>

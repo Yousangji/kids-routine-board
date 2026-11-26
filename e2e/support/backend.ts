@@ -16,7 +16,16 @@ export type Panel<T> = { kind: "ok"; data: T } | { kind: "fail"; status: number;
 export type CalendarData = { events: { title: string; allDay: boolean; startsAt: string | null }[]; fetchedAt: string };
 export type WeatherData = {
   pictures: string[];
-  summary: { maxPrecipitationPercent: number | null; minApparentC: number | null; maxApparentC: number | null; maxPm25: number | null };
+  summary: {
+    maxPrecipitationPercent: number | null;
+    minApparentC: number | null;
+    maxApparentC: number | null;
+    maxPm25: number | null;
+    minTempC?: number | null;
+    maxTempC?: number | null;
+  };
+  condition?: string | null;
+  pm25Level?: string | null;
   airQualityAvailable: boolean;
   fetchedAt: string;
 };
@@ -38,7 +47,9 @@ export function createBackend(overrides: Partial<Backend> = {}): Backend {
       kind: "ok",
       data: {
         pictures: ["umbrella"],
-        summary: { maxPrecipitationPercent: 70, minApparentC: 10, maxApparentC: 14, maxPm25: 10 },
+        summary: { maxPrecipitationPercent: 70, minApparentC: 10, maxApparentC: 14, maxPm25: 10, minTempC: 11, maxTempC: 16 },
+        condition: "rain",
+        pm25Level: "good",
         airQualityAvailable: true,
         fetchedAt: FETCHED_AT,
       },

@@ -1,21 +1,44 @@
+/*
+ * The parent's column: an almanac box set in print. No fills, no cards; hairline rules, one heavy rule
+ * per section like a newspaper column, Gowun Dodum for words and Jua only for figures.
+ */
 .side-panel {
-  display: grid;
-  grid-template-rows: auto auto;
-  align-content: start;
-  gap: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
   height: 100%;
   min-height: 0;
+  padding-top: var(--space-1);
+  overflow-y: auto;
+}
+
+.side-panel__date {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: var(--rule);
+}
+
+.side-panel__day {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: 1;
+}
+
+.side-panel__weekday {
+  color: var(--ink-soft);
+  font-size: var(--text-body);
 }
 
 .panel-card {
   display: grid;
   align-content: start;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-height: 0;
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  border: 3px solid var(--color-ink);
+  padding-top: var(--space-2);
+  border-top: var(--rule-heavy);
 }
 
 .panel-card__title {
@@ -24,22 +47,114 @@
   justify-content: space-between;
   gap: var(--space-2);
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-label);
-  font-weight: 800;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  letter-spacing: var(--tracking-caption);
 }
 
 .panel-card__time {
-  color: var(--color-ink-soft);
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  letter-spacing: 0;
+}
+
+.panel-subhead {
+  margin: var(--space-1) 0 0;
+  padding-top: var(--space-2);
+  border-top: var(--rule);
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  letter-spacing: var(--tracking-caption);
+}
+
+/* Weather: the sky ------------------------------------------------------ */
+.weather-day {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.weather-bring {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.weather-today {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  grid-template-areas:
+    "sky headline"
+    "facts facts";
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+}
+
+.weather-today__sky {
+  grid-area: sky;
+  width: 72px;
+  height: 72px;
+}
+
+.weather-today__headline {
+  grid-area: headline;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.weather-today__word {
+  font-family: var(--font-display);
+  font-size: var(--text-figure);
+  line-height: 1.05;
+}
+
+.weather-today__temps {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-today__dash {
+  color: var(--ink-soft);
+}
+
+.weather-today__facts {
+  grid-area: facts;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.weather-today__facts div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.weather-today__facts dt {
+  color: var(--ink-soft);
   font-size: var(--text-small);
-  font-weight: 700;
+}
+
+.weather-today__facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+
+.weather-today__facts dd[data-level="bad"],
+.weather-today__facts dd[data-level="veryBad"] {
+  color: var(--seal-text);
 }
 
 /* Weather: bare pictures, no border, smaller than the buttons, so they do not read as buttons. */
 .weather-pictures {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -50,31 +165,27 @@
   display: grid;
   justify-items: center;
   gap: 2px;
-  width: 78px;
+  min-width: 64px;
 }
 
 .weather-pictures img {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
 }
 
 .weather-pictures span {
-  color: var(--color-ink-soft);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--text-small);
 }
 
 .panel-note {
   margin: 0;
-  color: var(--color-ink-soft);
+  color: var(--ink-soft);
   font-size: var(--text-small);
-  font-weight: 700;
 }
 
 /* Events -------------------------------------------------------------- */
 .today-events {
   display: grid;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -82,19 +193,23 @@
 
 .today-events li {
   display: grid;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: 16px;
-  background: var(--color-paper);
-  font-size: var(--text-body);
-  font-weight: 800;
+  grid-template-columns: 3.2rem 1fr;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: var(--rule);
   overflow-wrap: anywhere;
 }
 
 .today-events__when {
-  color: var(--color-ink-soft);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.today-events__title {
+  font-size: var(--text-body);
 }
 
 /* "No events" is calm; "could not fetch" is loud and different in shape. */
@@ -102,56 +217,123 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-ink-soft);
-  font-weight: 700;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.panel-empty::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: 50%;
 }
 
 .panel-failed {
   display: grid;
+  justify-items: start;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 3px dashed var(--color-warn);
-  border-radius: 16px;
-  background: oklch(95% 0.04 40);
-  font-weight: 800;
+  border: 2px dashed var(--seal-text);
+  border-radius: var(--radius-print);
+  background: var(--seal-wash);
+  color: var(--seal-text);
+}
+
+.panel-failed__message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-body);
 }
 
 .panel-failed__mark {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--color-warn);
-  color: var(--color-card);
-  font-weight: 900;
+  background: var(--seal-text);
+  color: var(--paper-sheet);
+  font-family: var(--font-display);
+}
+
+.panel-failed .weather-pictures img {
+  width: 44px;
+  height: 44px;
+}
+
+.panel-failed .weather-pictures span {
+  color: var(--ink-soft);
 }
 
 .panel-failed__retry {
-  justify-self: start;
-  padding: var(--space-1) var(--space-3);
-  border: 3px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-card);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-4);
+  border: 2px solid var(--seal-text);
+  border-radius: var(--radius-print);
+  background: var(--paper-sheet);
+  color: var(--seal-text);
   font-size: var(--text-small);
-  font-weight: 800;
+  transition: transform var(--duration-fast) var(--ease-out-expo);
 }
 
+.panel-failed__retry:active {
+  transform: scale(0.96);
+}
+
+/* Loading: two pale rules breathing, like ink not yet dry. */
 .panel-loading {
-  height: 22px;
-  border-radius: 12px;
-  background: var(--color-paper-deep);
-  animation: panel-pulse 1s ease-in-out infinite alternate;
+  display: grid;
+  gap: var(--space-2);
 }
 
-@keyframes panel-pulse {
-  from { opacity: 0.4; }
+.panel-loading span {
+  height: 14px;
+  border-radius: var(--radius-print);
+  background: var(--ink-wash);
+  animation: panel-breathe 1.1s ease-in-out infinite alternate;
+}
+
+.panel-loading span:last-child {
+  width: 62%;
+  animation-delay: 180ms;
+}
+
+@keyframes panel-breathe {
+  from { opacity: 0.45; }
   to { opacity: 1; }
 }
 
+/* Portrait: a strip under the page. Date, the weather with what to bring beside it, then the events. */
 @media (orientation: portrait) {
   .side-panel {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+    column-gap: var(--space-6);
+    row-gap: var(--space-3);
+    height: auto;
+    overflow: visible;
+  }
+
+  .side-panel__date {
+    grid-column: 1 / -1;
+  }
+
+  .weather-day {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto;
+    align-items: start;
+    column-gap: var(--space-4);
+  }
+
+  .weather-bring .panel-subhead {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 }

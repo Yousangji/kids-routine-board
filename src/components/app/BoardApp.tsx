@@ -26,7 +26,7 @@ export function BoardApp() {
   }, [needsUnlock]);
 
   return (
-    <main className="app">
+    <main className="app" data-page={clock.tab}>
       <div className="app__tabs">
         <SectionTabs tab={clock.tab} onSelect={clock.setTab} />
       </div>
@@ -46,7 +46,7 @@ export function BoardApp() {
         ) : null}
       </div>
       <div className="app__panel">
-        <SidePanel panel={panel} />
+        <SidePanel panel={panel} today={clock.day} />
       </div>
       {routine.unsaved > 0 ? (
         <p className="unsaved-badge" role="status" data-testid="unsaved-badge">

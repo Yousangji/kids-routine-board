@@ -21,6 +21,20 @@ test.describe("CUJ 3: what to bring before leaving", () => {
     await expect(weather).toContainText("07:30 기준");
   });
 
+  test("the weather card says what the day is like: sky, temperatures, rain chance and fine dust", async ({ page, context }) => {
+    await installBackend(context, createBackend());
+    await page.clock.install({ time: WEDNESDAY_0730 });
+    await page.goto("/");
+    const today = page.getByTestId("weather-today");
+    await expect(today).toHaveAttribute("data-condition", "rain");
+    await expect(today.getByRole("img", { name: "비" })).toBeVisible();
+    await expect(today).toContainText("비");
+    await expect(today).toContainText("11°");
+    await expect(today).toContainText("16°");
+    await expect(today).toContainText("70%");
+    await expect(today).toContainText("미세먼지 좋음");
+  });
+
   test("weather pictures are not buttons", async ({ page, context }) => {
     await installBackend(context, createBackend());
     await page.clock.install({ time: WEDNESDAY_0730 });

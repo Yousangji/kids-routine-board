@@ -11,12 +11,12 @@ type Props = {
 export function PanelFailed({ what, onRetry, extra }: Props) {
   return (
     <div className="panel-failed" role="alert" data-testid="panel-failed">
-      <span>
+      <p className="panel-failed__message">
         <span className="panel-failed__mark" aria-hidden="true">
           !
-        </span>{" "}
-        {what}을(를) 가져오지 못했어요
-      </span>
+        </span>
+        <span>{what}을(를) 가져오지 못했어요</span>
+      </p>
       {extra}
       <button type="button" className="panel-failed__retry" onClick={onRetry}>
         다시 시도
