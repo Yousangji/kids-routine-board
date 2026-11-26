@@ -3,7 +3,6 @@
  * almanac column on the right (a strip under the page in portrait).
  */
 .app {
-  --page: var(--page-morning);
   --field: var(--field-morning);
   --dot: var(--riso-yellow);
   display: grid;
@@ -21,9 +20,9 @@
     max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
 }
 
-.app[data-page="outing"] { --page: var(--page-outing); --field: var(--field-outing); --dot: var(--riso-aqua); }
-.app[data-page="evening"] { --page: var(--page-evening); --field: var(--field-evening); --dot: var(--riso-lavender); }
-.app[data-page="history"] { --page: var(--page-history); --field: var(--field-history); --dot: var(--riso-green); }
+.app[data-page="outing"] { --field: var(--field-outing); --dot: var(--riso-aqua); }
+.app[data-page="evening"] { --field: var(--field-evening); --dot: var(--riso-lavender); }
+.app[data-page="history"] { --field: var(--field-history); --dot: var(--riso-green); }
 
 /*
  * A section's field is printed as a halftone screen of its ink on paper: the field is a tint, the cards

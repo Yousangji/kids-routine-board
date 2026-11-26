@@ -35,11 +35,6 @@
   --field-outing: color-mix(in srgb, var(--riso-aqua) 62%, var(--paper-sheet));
   --field-evening: color-mix(in srgb, var(--riso-lavender) 62%, var(--paper-sheet));
   --field-history: color-mix(in srgb, var(--riso-green) 45%, var(--paper-sheet));
-  /* the page behind each section's buttons, a pale tint of its field */
-  --page-morning: color-mix(in srgb, var(--riso-yellow) 26%, var(--paper));
-  --page-outing: color-mix(in srgb, var(--riso-aqua) 20%, var(--paper));
-  --page-evening: color-mix(in srgb, var(--riso-lavender) 22%, var(--paper));
-  --page-history: color-mix(in srgb, var(--riso-green) 14%, var(--paper));
 
   /* the ink plate behind each picture on a card: solid, where the field around the cards is only a screen */
   --plate-morning: var(--riso-yellow);
@@ -91,10 +86,6 @@
   --rule-heavy: 3px solid var(--ink);
   --focus-ring: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink);
 
-  /* depth: paper lifted off paper, never a hard offset shadow */
-  --lift-1: 0 1px 0 rgb(43 55 104 / 0.06), 0 6px 14px -8px rgb(43 55 104 / 0.28);
-  --lift-2: 0 1px 0 rgb(43 55 104 / 0.08), 0 18px 34px -18px rgb(43 55 104 / 0.45);
-  --lift-drop: drop-shadow(0 10px 8px rgb(43 55 104 / 0.25));
 
   /* paper grain, printed once over the whole screen */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.21 0 0 0 0 0.4 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
