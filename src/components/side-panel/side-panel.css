@@ -334,6 +334,15 @@
     display: block;
   }
 
+  /* two lines at most per event, so a long title never pushes the child's board smaller */
+  .today-events__title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
   .weather-day {
     grid-template-columns: 1fr 1fr;
     align-items: start;
