@@ -18,6 +18,16 @@ export async function openParentMenu(page: Page): Promise<void> {
   await page.getByTestId("parent-menu").waitFor();
 }
 
+/** The board shapes, by the radio name in the parent menu. */
+export const BOARD_MODE_NAMES = { cells: "칸", road: "길과 자동차" } as const;
+
+/** Opens the parent menu, picks the board shape, and closes the menu again. */
+export async function chooseBoardMode(page: Page, mode: keyof typeof BOARD_MODE_NAMES): Promise<void> {
+  await openParentMenu(page);
+  await page.getByTestId("board-mode").getByRole("radio", { name: BOARD_MODE_NAMES[mode] }).check();
+  await page.getByRole("button", { name: "닫기" }).click();
+}
+
 /** Waits until the service worker controls the page and has finished keeping the app on the device. */
 export async function waitForOfflineReady(page: Page): Promise<void> {
   await expect

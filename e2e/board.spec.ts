@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createBackend, installBackend } from "./support/backend";
-import { button, goOffline, openParentMenu, tab, waitForOfflineReady, WEDNESDAY_0730 } from "./support/page";
+import { BOARD_MODE_NAMES, button, chooseBoardMode, goOffline, openParentMenu, tab, waitForOfflineReady, WEDNESDAY_0730 } from "./support/page";
 
 test.use({ serviceWorkers: "block" });
 
@@ -196,5 +196,65 @@ test.describe("offline", () => {
     await goOffline(context);
     await expect(page.reload()).rejects.toThrow();
     await context.close();
+  });
+});
+
+test.describe("board mode: cells or road with a car", () => {
+  const car = (page: import("@playwright/test").Page) => page.getByTestId("board-car");
+
+  test("is the plain cells board by default: no road, no car", async ({ page, context }) => {
+    await openBoard(page, context);
+    await expect(page.locator(".board")).toHaveAttribute("data-board-mode", "cells");
+    await expect(car(page)).toHaveCount(0);
+    await expect(page.getByTestId("board-trail")).toHaveCount(0);
+    await openParentMenu(page);
+    await expect(page.getByTestId("board-mode").getByRole("radio", { name: BOARD_MODE_NAMES.cells })).toBeChecked();
+  });
+
+  test("switches to the road at once, and keeps the choice after a reload", async ({ page, context }) => {
+    await openBoard(page, context);
+    await chooseBoardMode(page, "road");
+    await expect(page.locator(".board")).toHaveAttribute("data-board-mode", "road");
+    await expect(car(page)).toBeVisible();
+    await expect(page.getByTestId("board-trail")).toBeVisible();
+
+    await page.waitForTimeout(300);
+    await page.reload();
+    await expect(page.locator(".board")).toHaveAttribute("data-board-mode", "road");
+    await expect(car(page)).toBeVisible();
+
+    await chooseBoardMode(page, "cells");
+    await expect(car(page)).toHaveCount(0);
+    await expect(page.locator(".board")).toHaveAttribute("data-board-mode", "cells");
+  });
+
+  test("the car follows the routine: on, back on undo, and past a card that is not today", async ({ page, context }) => {
+    await openBoard(page, context);
+    await chooseBoardMode(page, "road");
+    await expect(car(page)).toHaveAttribute("data-stop", "0");
+
+    await button(page, "morning.wakeup").click();
+    await expect(car(page)).toHaveAttribute("data-stop", "1");
+
+    await page.clock.fastForward(1600);
+    await button(page, "morning.wakeup").click();
+    await expect(car(page)).toHaveAttribute("data-stop", "0");
+
+    await openParentMenu(page);
+    await page.locator('[data-skip="morning.breakfast"]').click();
+    await page.getByRole("button", { name: "닫기" }).click();
+    await expect(car(page)).toHaveAttribute("data-stop", "0");
+    await page.clock.fastForward(1600);
+    await button(page, "morning.wakeup").click();
+    await expect(car(page)).toHaveAttribute("data-stop", "2");
+  });
+
+  test("is not a control: it takes no touch and is hidden from assistive tech", async ({ page, context }) => {
+    await openBoard(page, context);
+    await chooseBoardMode(page, "road");
+    await expect(car(page)).toHaveCSS("pointer-events", "none");
+    await expect(car(page)).toHaveAttribute("aria-hidden", "true");
+    await button(page, "morning.wash").click();
+    await expect(button(page, "morning.wash")).toHaveAttribute("data-state", "done");
   });
 });
