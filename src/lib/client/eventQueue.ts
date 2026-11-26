@@ -3,7 +3,7 @@ import { currentDayConfig } from "@/lib/routine/dayConfig";
 import type { DayConfig, RoutineEvent } from "@/lib/routine/types";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 import { deviceKv } from "./deviceStore";
-import { parseQueueState, setAsideRejected, type QueueState } from "./queueStorage";
+import { enqueued, parseQueueState, setAsideRejected, withoutPending, type QueueState } from "./queueStorage";
 
 /** The key kept its first name; `parseQueueState` reads both the old and the current format. */
 const KEY = "queue:v1";
@@ -70,9 +70,14 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
     return next;
   };
 
-  const attempt = async (batch: readonly RoutineEvent[]): Promise<Attempt> => {
-    const days = [...new Set(batch.map((event) => event.day))].sort();
-    const body = JSON.stringify({ events: batch, dayConfigs: days.map(dayConfigFor) });
+  /** A day queued before configs were captured falls back to the current config, as it always did. */
+  const configsFor = (batch: readonly RoutineEvent[], captured: readonly DayConfig[]): readonly DayConfig[] =>
+    [...new Set(batch.map((event) => event.day))]
+      .sort()
+      .map((day) => captured.find((config) => config.day === day) ?? dayConfigFor(day));
+
+  const attempt = async (batch: readonly RoutineEvent[], captured: readonly DayConfig[]): Promise<Attempt> => {
+    const body = JSON.stringify({ events: batch, dayConfigs: configsFor(batch, captured) });
     let response: Response;
     try {
       response = await (fetchImpl ?? fetch)("/api/events", {
@@ -101,7 +106,7 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
 
   const remove = (ids: readonly string[]) => {
     const gone = new Set(ids);
-    return update((queue) => ({ ...queue, pending: queue.pending.filter((event) => !gone.has(event.id)) }));
+    return update((queue) => withoutPending(queue, gone));
   };
 
   const run = async (): Promise<FlushResult> => {
@@ -111,7 +116,7 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
       const counted = (status: FlushStatus): FlushResult => ({ status, ...countsOf(state) });
       const queue = state.pending;
       if (queue.length === 0) return counted(sent > 0 ? "sent" : "idle");
-      const result = await attempt(queue.slice(0, chunkSize));
+      const result = await attempt(queue.slice(0, chunkSize), state.dayConfigs);
       if (result.kind === "unauthorized") return counted("unauthorized");
       if (result.kind === "failed") {
         remember(result.reason);
@@ -133,7 +138,7 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
   };
 
   return {
-    enqueue: (event) => update((queue) => ({ ...queue, pending: [...queue.pending, event] })),
+    enqueue: (event) => update((queue) => enqueued(queue, event, dayConfigFor)),
     flush: () => {
       inflight ??= run().finally(() => {
         inflight = null;

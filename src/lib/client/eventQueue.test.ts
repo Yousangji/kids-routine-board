@@ -182,4 +182,31 @@ describe("eventQueue", () => {
     expect(await queue.counts()).toEqual({ pending: 1, setAside: 1 });
     expect(JSON.stringify(await deviceKv.get(QUEUE_KEY))).toContain("not a queue");
   });
+
+  it("sends the day config captured at the day's first press, even if the config changed before the flush", async () => {
+    const atPress = { day: DAY, items: { morning: ["morning.wash"], outing: [], evening: [] } } as const;
+    const afterEdit = { day: DAY, items: { morning: ["morning.brush"], outing: [], evening: [] } } as const;
+    await createEventQueue({ fetchImpl: fakeServer().fetchImpl, dayConfigFor: () => atPress }).enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    const server = fakeServer();
+    const reopened = createEventQueue({ fetchImpl: server.fetchImpl, dayConfigFor: () => afterEdit });
+    await reopened.enqueue(itemEvent(DAY, "undo", "morning.wash", 2));
+    await reopened.flush();
+    expect(server.calls[0]?.dayConfigs).toEqual([atPress]);
+  });
+
+  it("captures a fresh config for a day whose earlier presses were all confirmed", async () => {
+    let items = ["morning.wash"];
+    const dayConfigFor = (day: typeof DAY) => ({ day, items: { morning: items, outing: [], evening: [] } }) as never;
+    const server = fakeServer();
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl, dayConfigFor });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    await queue.flush();
+    items = ["morning.brush"];
+    await queue.enqueue(itemEvent(DAY, "done", "morning.brush", 2));
+    await queue.flush();
+    expect(server.calls.map((call) => call.dayConfigs)).toEqual([
+      [{ day: DAY, items: { morning: ["morning.wash"], outing: [], evening: [] } }],
+      [{ day: DAY, items: { morning: ["morning.brush"], outing: [], evening: [] } }],
+    ]);
+  });
 });
