@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { PanelState } from "@/hooks/usePanelData";
 import type { WeatherPictureId, WeatherReply } from "@/lib/api/contracts";
 import { formatSeoulTime } from "@/lib/day/seoulDay";
+import { bringRow } from "@/lib/panel/bringRow";
 import { PanelFailed, PanelLoading } from "./PanelFailed";
 import { WeatherToday } from "./WeatherToday";
 import { BRING } from "./weatherWords";
@@ -13,15 +14,17 @@ type Props = {
 };
 
 function Pictures({ ids }: { readonly ids: readonly WeatherPictureId[] }) {
+  const row = bringRow(ids);
   return (
     <ul className="weather-pictures" data-testid="weather-pictures">
-      {ids.map((id) => (
+      {row.shown.map((id) => (
         <li key={id} data-picture={id}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={BRING[id].src} alt={BRING[id].label} width={56} height={56} draggable={false} />
           <span aria-hidden="true">{BRING[id].label}</span>
         </li>
       ))}
+      {row.more ? <li className="weather-pictures__more">{row.more}</li> : null}
     </ul>
   );
 }

@@ -177,6 +177,12 @@
   font-size: var(--text-small);
 }
 
+.weather-pictures__more {
+  align-self: center;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
 /* Events -------------------------------------------------------------- */
 .today-events {
   display: grid;
@@ -316,9 +322,10 @@
     grid-template-columns: 1.4fr 1fr;
     align-items: start;
     column-gap: var(--space-6);
+    align-content: start;
     row-gap: var(--space-3);
-    height: auto;
-    overflow: visible;
+    height: 100%;
+    overflow: hidden;
   }
 
   .side-panel__date {
@@ -334,6 +341,10 @@
     display: block;
   }
 
+  .today-events li {
+    padding: 5px 0;
+  }
+
   /* two lines at most per event, so a long title never pushes the child's board smaller */
   .today-events__title {
     display: -webkit-box;
@@ -344,9 +355,29 @@
   }
 
   .weather-day {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    column-gap: var(--space-4);
+    column-gap: var(--space-5);
+  }
+
+  /* what to bring stays one row (bringRow caps it at three), so the strip never grows a second line */
+  .weather-pictures {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+  }
+
+  .weather-pictures li {
+    min-width: 48px;
+  }
+
+  .weather-pictures img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .weather-pictures span {
+    font-size: var(--text-caption);
+    white-space: nowrap;
   }
 
   .weather-bring .panel-subhead {
