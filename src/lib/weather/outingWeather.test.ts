@@ -5,7 +5,16 @@ import type { Forecast } from "./forecast";
 import { createOutingWeather } from "./outingWeather";
 
 const DAY = asCalendarDay("2026-11-25");
-const rainy: Forecast = { maxPrecipitationPercent: 80, minApparentC: 10, maxApparentC: 14, maxPm25: 12, airQualityAvailable: true };
+const rainy: Forecast = {
+  maxPrecipitationPercent: 80,
+  minApparentC: 10,
+  maxApparentC: 14,
+  minTempC: 11.6,
+  maxTempC: 15.2,
+  condition: "rain",
+  maxPm25: 12,
+  airQualityAvailable: true,
+};
 
 function setup() {
   let now = Date.parse("2026-11-25T07:00:00+09:00");
@@ -15,14 +24,22 @@ function setup() {
 }
 
 describe("createOutingWeather", () => {
-  it("answers with pictures, the summary and when it was fetched", async () => {
+  it("answers with pictures, the summary, the day's condition and when it was fetched", async () => {
     const { weather } = setup();
     expect(await weather.get(DAY)).toEqual({
       pictures: ["umbrella", "lightJacket"],
-      summary: { maxPrecipitationPercent: 80, minApparentC: 10, maxApparentC: 14, maxPm25: 12 },
+      summary: { maxPrecipitationPercent: 80, minApparentC: 10, maxApparentC: 14, maxPm25: 12, minTempC: 12, maxTempC: 15 },
+      condition: "rain",
+      pm25Level: "good",
       airQualityAvailable: true,
       fetchedAt: "2026-11-24T22:00:00.000Z",
     });
+  });
+
+  it("gives no PM2.5 level when the air quality service failed", async () => {
+    const load = vi.fn(async (): Promise<Forecast> => ({ ...rainy, maxPm25: null, airQualityAvailable: false }));
+    const weather = createOutingWeather({ load, now: () => 0, rules: WEATHER_RULES });
+    expect(await weather.get(DAY)).toMatchObject({ pm25Level: null, airQualityAvailable: false });
   });
 
   it("reuses the answer for 30 minutes, then asks the service again", async () => {

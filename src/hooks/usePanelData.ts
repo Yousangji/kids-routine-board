@@ -8,7 +8,8 @@ import { fetchEnvelope, type FetchOutcome } from "@/lib/client/fetchEnvelope";
 export type PanelState<T> =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly data: T; readonly fetchedAt: string }
-  | { readonly status: "empty"; readonly fetchedAt: string }
+  /** `data`, when present, is what is still worth showing on a day with nothing to list (the weather's sky). */
+  | { readonly status: "empty"; readonly fetchedAt: string; readonly data?: T }
   | { readonly status: "failed"; readonly reason: string };
 
 export type PanelData = {
@@ -36,7 +37,7 @@ function calendarState(outcome: FetchOutcome<{ events: TodayEvent[]; fetchedAt: 
 function weatherState(outcome: FetchOutcome<WeatherReply>): PanelState<WeatherReply> {
   if (!outcome.ok) return failedState(outcome);
   const { pictures, fetchedAt } = outcome.data;
-  return pictures.length === 0 ? { status: "empty", fetchedAt } : { status: "ready", data: outcome.data, fetchedAt };
+  return pictures.length === 0 ? { status: "empty", data: outcome.data, fetchedAt } : { status: "ready", data: outcome.data, fetchedAt };
 }
 
 /**

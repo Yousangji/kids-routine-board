@@ -3,7 +3,16 @@ import { WEATHER_RULES } from "@/config/weatherRules";
 import type { Forecast } from "./forecast";
 import { toPictures } from "./toPictures";
 
-const mild: Forecast = { maxPrecipitationPercent: 0, minApparentC: 20, maxApparentC: 25, maxPm25: 10, airQualityAvailable: true };
+const mild: Forecast = {
+  maxPrecipitationPercent: 0,
+  minApparentC: 20,
+  maxApparentC: 25,
+  minTempC: 20,
+  maxTempC: 25,
+  condition: "clear",
+  maxPm25: 10,
+  airQualityAvailable: true,
+};
 const pictures = (change: Partial<Forecast>) => toPictures({ ...mild, ...change }, WEATHER_RULES);
 
 describe("toPictures", () => {

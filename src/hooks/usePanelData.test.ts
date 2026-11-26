@@ -58,6 +58,32 @@ describe("usePanelData", () => {
     await waitFor(() => expect(result.current.weather.status).toBe("empty"));
   });
 
+  it("keeps the day's weather in the 'empty' state, so the card can still show the sky and temperatures", async () => {
+    const reply: Reply = {
+      body: {
+        ok: true,
+        data: {
+          pictures: [],
+          summary: { maxPrecipitationPercent: 0, minApparentC: 18, maxApparentC: 24, maxPm25: 8, minTempC: 19, maxTempC: 25 },
+          condition: "clear",
+          pm25Level: "good",
+          airQualityAvailable: true,
+          fetchedAt: FETCHED,
+        },
+        error: null,
+      },
+    };
+    const { result } = renderHook(() => usePanelData({ fetchImpl: api({ calendar: calendarOk([]), weather: reply }) }));
+    await waitFor(() => expect(result.current.weather.status).toBe("empty"));
+    expect(result.current.weather).toMatchObject({ data: { condition: "clear", pm25Level: "good", summary: { minTempC: 19, maxTempC: 25 } } });
+  });
+
+  it("reads a weather reply without the sky fields as 'not known' instead of failing", async () => {
+    const { result } = renderHook(() => usePanelData({ fetchImpl: api({ calendar: calendarOk([]), weather: weatherOk(["umbrella"]) }) }));
+    await waitFor(() => expect(result.current.weather.status).toBe("ready"));
+    expect(result.current.weather).toMatchObject({ data: { condition: null, pm25Level: null, summary: { minTempC: null, maxTempC: null } } });
+  });
+
   it("shows 'failed' with the reason for the calendar and still shows the weather (CUJ 4)", async () => {
     const { result } = renderHook(() => usePanelData({ fetchImpl: api({ calendar: failed(502, "google_denied"), weather: weatherOk(["umbrella"]) }) }));
     await waitFor(() => expect(result.current.calendar).toEqual({ status: "failed", reason: "google_denied" }));

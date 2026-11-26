@@ -13,8 +13,18 @@ const hangingFetch = (async (_url: string, init?: RequestInit) =>
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => `2026-11-25T${String(hour).padStart(2, "0")}:00`);
 
-function forecastBody(precip: (number | null)[], apparent: (number | null)[]) {
-  return { hourly: { time: HOURS, precipitation_probability: precip, apparent_temperature: apparent } };
+type Extra = { temperature?: (number | null)[]; codes?: (number | null)[] };
+
+function forecastBody(precip: (number | null)[], apparent: (number | null)[], extra: Extra = {}) {
+  return {
+    hourly: {
+      time: HOURS,
+      precipitation_probability: precip,
+      apparent_temperature: apparent,
+      ...(extra.temperature ? { temperature_2m: extra.temperature } : {}),
+      ...(extra.codes ? { weather_code: extra.codes } : {}),
+    },
+  };
 }
 
 function airBody(pm: (number | null)[]) {
@@ -55,6 +65,9 @@ describe("fetchOutingForecast", () => {
     expect(forecastUrl.searchParams.get("latitude")).toBe("37.5264");
     expect(forecastUrl.searchParams.get("start_date")).toBe("2026-11-25");
     expect(forecastUrl.searchParams.get("timezone")).toBe("Asia/Seoul");
+    expect(forecastUrl.searchParams.get("hourly")?.split(",")).toEqual(
+      expect.arrayContaining(["precipitation_probability", "apparent_temperature", "temperature_2m", "weather_code"]),
+    );
     expect(calls.some((url) => url.includes("air-quality-api.open-meteo.com/v1/air-quality"))).toBe(true);
   });
 
@@ -62,14 +75,42 @@ describe("fetchOutingForecast", () => {
     const precip = at(0, { 7: 90, 8: 10, 13: 55, 19: 20, 20: 95 });
     const apparent = at(12, { 3: -9, 8: 6, 13: 11, 19: 9, 22: 30 });
     const pm = at(5, { 6: 99, 9: 40, 18: 22 });
-    const { fetchImpl } = fetchBy({ body: forecastBody(precip, apparent) }, { body: airBody(pm) });
+    const temperature = at(13, { 2: -5, 8: 7.4, 15: 14.6, 19: 10, 23: 25 });
+    const codes = at(1, { 5: 95, 9: 3, 14: 61, 21: 71 });
+    const { fetchImpl } = fetchBy({ body: forecastBody(precip, apparent, { temperature, codes }) }, { body: airBody(pm) });
     expect(await fetchOutingForecast(DAY, { fetchImpl })).toEqual({
       maxPrecipitationPercent: 55,
       minApparentC: 6,
       maxApparentC: 12,
+      minTempC: 7.4,
+      maxTempC: 14.6,
+      condition: "rain",
       maxPm25: 40,
       airQualityAvailable: true,
     });
+  });
+
+  it("answers no condition and no temperature range when the service leaves those hours empty", async () => {
+    const { fetchImpl } = fetchBy(
+      { body: forecastBody(flat(0), flat(20), { temperature: flat(null), codes: at(null, { 3: 95 }) }) },
+      { body: airBody(flat(10)) },
+    );
+    expect(await fetchOutingForecast(DAY, { fetchImpl })).toMatchObject({ minTempC: null, maxTempC: null, condition: null });
+  });
+
+  it("keeps the bring/wear values when the reply has no temperature or weather code lists", async () => {
+    const { fetchImpl } = fetchBy({ body: forecastBody(flat(70), flat(3)) }, { body: airBody(flat(10)) });
+    expect(await fetchOutingForecast(DAY, { fetchImpl })).toMatchObject({
+      maxPrecipitationPercent: 70,
+      minApparentC: 3,
+      minTempC: null,
+      condition: null,
+    });
+  });
+
+  it("fails with 'weather_shape' when the weather code list has a different length", async () => {
+    const { fetchImpl } = fetchBy({ body: forecastBody(flat(1), flat(1), { codes: [0, 1] }) }, { body: airBody(flat(1)) });
+    expect(await codeOf(fetchOutingForecast(DAY, { fetchImpl }))).toBe("weather_shape");
   });
 
   it("ignores missing hours and reports null when a value has no data at all", async () => {

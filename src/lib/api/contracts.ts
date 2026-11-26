@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pm25Levels, weatherConditions } from "@/lib/weather/conditions";
 import { recordedDayConfigSchema, recordedEventSchema } from "./schemas";
 
 /** What the server functions answer, as the screens parse it. */
@@ -29,7 +30,12 @@ export const weatherReplySchema = z.object({
     minApparentC: z.number().nullable(),
     maxApparentC: z.number().nullable(),
     maxPm25: z.number().nullable(),
+    /** Added later than the fields above: a reply without them still parses, as "not known". */
+    minTempC: z.number().nullable().default(null),
+    maxTempC: z.number().nullable().default(null),
   }),
+  condition: z.enum(weatherConditions).nullable().default(null),
+  pm25Level: z.enum(pm25Levels).nullable().default(null),
   airQualityAvailable: z.boolean(),
   fetchedAt: z.iso.datetime({ offset: true }),
 });
@@ -39,3 +45,4 @@ export type CalendarReply = z.output<typeof calendarReplySchema>;
 export type WeatherReply = z.output<typeof weatherReplySchema>;
 export type TodayEvent = CalendarReply["events"][number];
 export type WeatherPictureId = (typeof weatherPictureIds)[number];
+export type { Pm25Level, WeatherCondition } from "@/lib/weather/conditions";
