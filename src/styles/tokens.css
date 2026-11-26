@@ -41,6 +41,20 @@
   --page-evening: color-mix(in srgb, var(--riso-lavender) 22%, var(--paper));
   --page-history: color-mix(in srgb, var(--riso-green) 14%, var(--paper));
 
+  /* the ink plate behind each picture on a card: solid, where the field around the cards is only a screen */
+  --plate-morning: var(--riso-yellow);
+  --plate-outing: color-mix(in srgb, var(--riso-aqua) 70%, var(--paper-sheet));
+  --plate-evening: color-mix(in srgb, var(--riso-lavender) 70%, var(--paper-sheet));
+  --plate-history: var(--field-history);
+
+  /* the halftone screen a section's field is printed in (dot ink is set where it is used) */
+  --halftone-pitch: 8px;
+  --halftone-dot: 1.2px;
+  /* how far the key plate slips off register: the print's only "shadow" */
+  --slip-x: 3px;
+  --slip-y: 2px;
+  --slip-line: 2px;
+
   /* history marks */
   --rest-wash: color-mix(in srgb, var(--riso-lavender) 22%, var(--paper-sheet));
   --kept-wash: color-mix(in srgb, var(--seal) 7%, var(--paper-sheet));
@@ -69,6 +83,7 @@
   --radius-page: 30px;
   --radius-cut: 24px 19px 26px 17px / 19px 25px 18px 24px;
   --radius-cut-alt: 18px 26px 20px 24px / 25px 18px 24px 19px;
+  --radius-card: 14px 12px 15px 11px;
   --radius-tab: 18px 22px 0 0;
   --radius-print: 6px;
   --radius-pill: 999px;
@@ -88,7 +103,7 @@
   /* motion */
   --duration-fast: 140ms;
   --duration-normal: 280ms;
-  --duration-stamp: 980ms;
+  --duration-stamp: 1050ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-press: cubic-bezier(0.5, 0, 0.75, 0);
   --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);

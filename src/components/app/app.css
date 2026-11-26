@@ -5,6 +5,7 @@
 .app {
   --page: var(--page-morning);
   --field: var(--field-morning);
+  --dot: var(--riso-yellow);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 288px;
   grid-template-rows: auto minmax(0, 1fr);
@@ -17,9 +18,25 @@
     max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
 }
 
-.app[data-page="outing"] { --page: var(--page-outing); --field: var(--field-outing); }
-.app[data-page="evening"] { --page: var(--page-evening); --field: var(--field-evening); }
-.app[data-page="history"] { --page: var(--page-history); --field: var(--field-history); }
+.app[data-page="outing"] { --page: var(--page-outing); --field: var(--field-outing); --dot: var(--riso-aqua); }
+.app[data-page="evening"] { --page: var(--page-evening); --field: var(--field-evening); --dot: var(--riso-lavender); }
+.app[data-page="history"] { --page: var(--page-history); --field: var(--field-history); --dot: var(--riso-green); }
+
+/*
+ * A section's field is printed as a halftone screen of its ink on paper: the field is a tint, the cards
+ * on it are paper with solid plates. Two offset dot grids make the classic 45° screen.
+ */
+.app__stage,
+.section-tab[aria-selected="true"],
+.completion {
+  --dot-r: var(--halftone-dot);
+  --dot-cell: var(--halftone-pitch) var(--halftone-pitch);
+  background:
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.5px)) 0 0 / var(--dot-cell),
+    radial-gradient(circle, var(--dot) var(--dot-r), transparent calc(var(--dot-r) + 0.5px))
+      calc(var(--halftone-pitch) / 2) calc(var(--halftone-pitch) / 2) / var(--dot-cell),
+    var(--paper);
+}
 
 .app__tabs {
   grid-area: tabs;
@@ -31,7 +48,6 @@
   position: relative;
   min-height: 0;
   border-radius: var(--radius-page);
-  background: var(--page);
 }
 
 .app__panel {

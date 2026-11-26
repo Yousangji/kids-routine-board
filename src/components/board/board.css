@@ -1,6 +1,6 @@
 /* Index tabs ------------------------------------------------------------
- * Like the coloured index tabs of a picture book: the open section's tab is the same paper as its page and
- * joins it; the others sit tucked behind the page edge.
+ * Like the coloured index tabs of a picture book: the open section's tab is printed in the same halftone
+ * as its page and joins it; the others sit tucked behind the page edge.
  */
 .section-tabs {
   display: flex;
@@ -9,7 +9,6 @@
 }
 
 .section-tab {
-  --tab-page: var(--page-morning);
   --tab-field: var(--field-morning);
   position: relative;
   display: flex;
@@ -25,9 +24,9 @@
   transition: transform var(--duration-normal) var(--ease-out-expo);
 }
 
-.section-tab[data-tab="outing"] { --tab-page: var(--page-outing); --tab-field: var(--field-outing); }
-.section-tab[data-tab="evening"] { --tab-page: var(--page-evening); --tab-field: var(--field-evening); }
-.section-tab[data-tab="history"] { --tab-page: var(--page-history); --tab-field: var(--field-history); }
+.section-tab[data-tab="outing"] { --tab-field: var(--field-outing); }
+.section-tab[data-tab="evening"] { --tab-field: var(--field-evening); }
+.section-tab[data-tab="history"] { --tab-field: var(--field-history); }
 
 /* a strip of the section's ink along the top edge, on every tab, so the colours can be learnt */
 .section-tab::before {
@@ -54,8 +53,11 @@
 
 .section-tab[aria-selected="true"] {
   z-index: 1;
-  background: var(--tab-page);
   transform: translateY(0);
+}
+
+.section-tab[aria-selected="true"]::before {
+  height: 9px;
 }
 
 .section-tab[aria-selected="true"] img {
@@ -74,57 +76,98 @@
   outline-offset: -4px;
 }
 
-/* Board --------------------------------------------------------------- */
+/* Board ----------------------------------------------------------------
+ * The page is covered by rows of picture cards (낱말 카드): paper with a solid ink plate for the picture and
+ * the word printed beneath. Rows of different lengths each fill the width (see src/lib/board/rows.ts).
+ */
 .board {
-  --gap: clamp(14px, 1.7vw, 22px);
-  container-type: size;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
+  --gap: clamp(14px, 1.9vw, 24px);
+  --cols: var(--cols-land);
+  --rows: var(--rows-land);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
   gap: var(--gap);
   height: 100%;
 }
 
 .app__stage:has(> .board) {
-  padding: clamp(18px, 2.6vw, 32px);
+  padding: clamp(18px, 2.4vw, 28px) clamp(18px, 2.4vw, 28px) calc(clamp(18px, 2.4vw, 28px) + var(--slip-y));
 }
 
-/* Buttons share the page by rows and columns, but never grow taller than a picture card should. */
 .routine-button {
-  --field: var(--field-morning);
-  --w: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
-  --h: min(calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows)), calc(var(--w) * 1.5));
+  --plate: var(--plate-morning);
+  --second-ink: var(--riso-pink);
   position: relative;
-  flex: 0 0 var(--w);
-  height: var(--h);
+  grid-column: span var(--span-land);
+  container-type: size;
+  min-width: 0;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-card);
   background: none;
-  border-radius: var(--radius-cut);
 }
 
-.routine-button:nth-child(even) { border-radius: var(--radius-cut-alt); }
-.routine-button[data-section="outing"] { --field: var(--field-outing); }
-.routine-button[data-section="evening"] { --field: var(--field-evening); }
+.routine-button:nth-child(3n + 2) { --plate-radius: var(--radius-cut-alt); }
+.routine-button[data-section="outing"] { --plate: var(--plate-outing); --second-ink: var(--riso-blue); }
+.routine-button[data-section="evening"] { --plate: var(--plate-evening); --second-ink: var(--riso-pink); }
 
-/* A sheet of cut colour paper lying on the page. */
+/* The card itself: plain paper. */
 .routine-button__face {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  justify-items: center;
-  align-items: center;
-  padding: 8% 6% 7%;
   border-radius: inherit;
-  background: var(--field);
-  box-shadow: var(--lift-1);
+  background: var(--paper-sheet);
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }
 
 .routine-button:active .routine-button__face {
-  transform: translateY(3px) scale(0.975);
+  transform: translateY(2px) scale(0.985);
+}
+
+/*
+ * The plate is printed in the section ink, and a second ink under it slipped off register: a thin sliver
+ * along two edges is the page's only depth. Pressed, the plates come into register and the sliver closes.
+ */
+.routine-button__plate {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin: max(8px, 4.5cqmin) max(8px, 4.5cqmin) 0;
+  padding: 5cqmin;
+  border-radius: var(--plate-radius, var(--radius-cut));
+  background: var(--plate);
+  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--second-ink);
+}
+
+/* not animated: the sliver closes the instant the finger lands */
+.routine-button:active .routine-button__plate {
+  box-shadow: none;
+}
+
+.routine-button__picture {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  transition: transform var(--duration-normal) var(--ease-out-expo);
+}
+
+/* Done: the picture steps up and to the left to leave the lower right corner for the seal. */
+.routine-button.is-done .routine-button__picture {
+  transform: translate(-9%, -7%) scale(0.86);
+}
+
+.routine-button__label {
+  padding: 0.42em var(--space-2) 0.5em;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .routine-button:focus-visible {
@@ -132,43 +175,22 @@
 }
 
 .routine-button:focus-visible .routine-button__face {
-  box-shadow: var(--lift-1), var(--focus-ring);
+  box-shadow: var(--focus-ring);
 }
 
-.routine-button__picture {
-  width: 88%;
-  height: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  transition: opacity var(--duration-normal) ease, transform var(--duration-normal) var(--ease-out-expo);
-}
-
-.routine-button__label {
-  margin-top: var(--space-2);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--text-label);
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.routine-button.is-done .routine-button__picture {
-  opacity: 0.2;
-  transform: scale(0.9);
-}
-
-/* Not today: the sheet was never printed. Plain paper, a hatch, the picture faded to a ghost. */
+/* Not today: the plate was never printed. Plain paper, a hatch where the ink would be, a faded picture. */
 .routine-button.is-skipped {
   cursor: default;
 }
 
-.routine-button.is-skipped .routine-button__face {
+.routine-button.is-skipped .routine-button__plate {
   background: var(--hatch), var(--paper-sheet);
-  box-shadow: inset 0 0 0 2px var(--ink-hairline);
+  box-shadow: inset 0 0 0 1.5px var(--ink-hairline);
+  /* nothing printed, so nothing to slip */
 }
 
 .routine-button.is-skipped .routine-button__picture {
-  opacity: 0.28;
+  opacity: 0.3;
   filter: grayscale(1);
 }
 
@@ -178,15 +200,26 @@
 
 .routine-button__badge {
   position: absolute;
-  top: 9%;
+  top: 7%;
   left: 50%;
+  z-index: 1;
   padding: 3px var(--space-3);
-  border: var(--rule-heavy);
-  border-width: 2px;
+  border: 2px solid var(--ink);
   border-radius: var(--radius-print);
   background: var(--paper-sheet);
   color: var(--ink);
   font-size: var(--text-small);
   white-space: nowrap;
   transform: translateX(-50%) rotate(-4deg);
+}
+
+@media (orientation: portrait) {
+  .board {
+    --cols: var(--cols-port);
+    --rows: var(--rows-port);
+  }
+
+  .routine-button {
+    grid-column: span var(--span-port);
+  }
 }
