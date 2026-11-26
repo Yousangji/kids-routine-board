@@ -40,7 +40,11 @@
   display: grid;
   place-items: center;
   padding: var(--space-5);
-  background: var(--ink-scrim);
+  /* not a grey scrim: a veil of the same paper, screened in the open section's ink, laid over the page */
+  background:
+    radial-gradient(circle, var(--dot) var(--halftone-dot), transparent calc(var(--halftone-dot) + 0.5px)) 0 0 /
+      var(--halftone-pitch) var(--halftone-pitch),
+    var(--paper-veil);
   animation: menu-fade var(--duration-normal) var(--ease-out-expo) both;
 }
 
@@ -53,8 +57,10 @@
   max-height: 100%;
   overflow-y: auto;
   padding: var(--space-5) var(--space-6) var(--space-6);
-  border-radius: var(--radius-surface);
-  background: var(--paper-sheet);
+  border-top: 10px solid var(--field);
+  border-radius: var(--radius-control);
+  background: var(--grain), var(--paper-sheet);
+  box-shadow: 0 0 0 1px var(--ink-hairline);
   -webkit-user-select: text;
   user-select: text;
   animation: menu-rise var(--duration-normal) var(--ease-out-expo) both;
@@ -116,10 +122,12 @@
   letter-spacing: var(--tracking-caption);
 }
 
+/* room above each row of chips for the tilted "오늘은 아님" tag, so it never reaches the heading or the row above */
 .parent-menu__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 18px var(--space-2);
+  padding-top: 10px;
 }
 
 .parent-menu__chip,
@@ -253,22 +261,32 @@
   color: var(--ink-soft);
 }
 
+/* one failure per row: the time on its own line in Jua, the sentence under it, a hairline between rows */
 .parent-menu__errors {
   display: grid;
-  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .parent-menu__errors li {
-  display: flex;
-  gap: var(--space-2);
+  display: grid;
+  gap: 2px;
+  padding: var(--space-1) 0 var(--space-2);
+}
+
+.parent-menu__errors li + li {
+  border-top: var(--rule);
+}
+
+.parent-menu__errors li:first-child {
+  padding-top: 0;
 }
 
 .parent-menu__error-time {
-  flex: none;
   font-family: var(--font-display);
+  font-size: var(--text-body);
+  line-height: 1.1;
   color: var(--ink);
 }
 
