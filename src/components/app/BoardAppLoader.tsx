@@ -11,7 +11,7 @@ const BoardApp = dynamic(() => import("./BoardApp").then((module) => module.Boar
   loading: () => (
     <div className="app__loading">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/pictures/tab-morning.svg" alt="" width={96} height={96} />
+      <img src="/pictures/history-kept.svg" alt="" width={96} height={96} />
     </div>
   ),
 });

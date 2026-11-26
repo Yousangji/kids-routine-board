@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
-  <title>완료 도장</title>
-  <circle cx="100" cy="100" r="90" stroke="#d6362a" stroke-width="10"/>
-  <circle cx="100" cy="100" r="74" stroke="#d6362a" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
-  <polygon points="100.0,46.0 114.7,81.8 153.3,84.7 123.8,109.7 132.9,147.3 100.0,127.0 67.1,147.3 76.2,109.7 46.7,84.7 85.3,81.8" fill="#d6362a" stroke="#d6362a" stroke-width="8" stroke-linejoin="round"/>
-</svg>

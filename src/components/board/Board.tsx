@@ -17,8 +17,10 @@ export function Board({ section, derived, onPress }: Props) {
   const config = ROUTINE.find((candidate) => candidate.id === section);
   if (!config) return null;
   const state = derived.sections[section];
+  const cols = COLUMNS[section];
+  const layout = { "--cols": cols, "--rows": Math.ceil(config.items.length / cols) } as CSSProperties;
   return (
-    <section className="board" aria-label={config.label} style={{ "--cols": COLUMNS[section] } as CSSProperties} data-section={section}>
+    <section className="board" aria-label={config.label} style={layout} data-section={section}>
       {config.items.map((item) => (
         <RoutineButton
           key={item.id}

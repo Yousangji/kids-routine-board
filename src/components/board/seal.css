@@ -1,0 +1,9 @@
+/* The 참 잘했어요 seal prints in whatever colour its parent sets (the --seal ink everywhere today). */
+.seal__ink {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.seal__words {
+  font-family: var(--font-display);
+}

@@ -1,0 +1,94 @@
+/*
+ * The done stamp. Pressed fresh, a wooden 도장 comes down, the paper gives, the seal is left behind and
+ * the 도장 lifts away; a few pink sparks jump. Reopened, only the printed seal is there.
+ * Only transform and opacity move.
+ */
+.stamp {
+  position: absolute;
+  inset: 4% 8% 20%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.stamp__mark {
+  grid-area: 1 / 1;
+  width: min(92%, 220px);
+  aspect-ratio: 1;
+  color: var(--seal);
+  mix-blend-mode: multiply;
+  transform: rotate(-12deg);
+}
+
+.stamp[data-fresh="true"] .stamp__mark {
+  animation: stamp-mark var(--duration-stamp) linear both;
+}
+
+.stamp__handle {
+  grid-area: 1 / 1;
+  width: min(50%, 116px);
+  transform-origin: 50% 100%;
+  animation: stamp-handle var(--duration-stamp) var(--ease-out-expo) both;
+  filter: var(--lift-drop);
+}
+
+.stamp__wood { fill: var(--riso-wood); }
+.stamp__grain { fill: var(--riso-orange); opacity: 0.55; }
+.stamp__shine { fill: var(--paper-sheet); opacity: 0.55; }
+.stamp__face { fill: var(--seal); }
+
+.stamp__spark {
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 14px;
+  background: var(--riso-pink);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: stamp-spark 720ms var(--ease-out-expo) 470ms both;
+}
+
+.routine-button.is-fresh .routine-button__face {
+  animation: paper-give var(--duration-stamp) linear both;
+}
+
+@keyframes stamp-handle {
+  /* the handle is centred on the seal; -50% puts its inked face on the seal's centre */
+  0% { transform: translateY(-130%) rotate(-12deg); opacity: 0; }
+  20% { opacity: 1; }
+  42% { transform: translateY(-30%) rotate(-12deg) scaleY(1); animation-timing-function: var(--ease-press); }
+  52% { transform: translateY(-25%) rotate(-12deg) scaleY(0.92); }
+  64% { transform: translateY(-34%) rotate(-12deg) scaleY(1); opacity: 1; }
+  100% { transform: translateY(-170%) rotate(-4deg); opacity: 0; }
+}
+
+@keyframes stamp-mark {
+  0%, 46% { transform: rotate(-12deg) scale(1.1); opacity: 0; }
+  52% { transform: rotate(-12deg) scale(0.97); opacity: 1; }
+  70% { transform: rotate(-12deg) scale(1.015); opacity: 1; }
+  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
+}
+
+@keyframes paper-give {
+  0%, 44% { transform: none; }
+  52% { transform: translateY(4px) scale(0.965); }
+  70% { transform: translateY(-1px) scale(1.008); }
+  100% { transform: none; }
+}
+
+@keyframes stamp-spark {
+  0% { transform: rotate(var(--angle)) translateX(30px) scale(0.3); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: rotate(var(--angle)) translateX(96px) scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp__handle,
+  .stamp__spark {
+    display: none;
+  }
+
+  .stamp[data-fresh="true"] .stamp__mark,
+  .routine-button.is-fresh .routine-button__face {
+    animation: none;
+  }
+}
