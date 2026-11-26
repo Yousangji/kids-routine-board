@@ -42,6 +42,11 @@
   --plate-evening: color-mix(in srgb, var(--riso-lavender) 70%, var(--paper-sheet));
   --plate-history: var(--field-history);
 
+  /* the same plates pressed: the deeper step of each section's own ink (yellow to marigold, never olive) */
+  --plate-morning-pressed: color-mix(in srgb, var(--riso-yellow) 70%, var(--riso-orange));
+  --plate-outing-pressed: color-mix(in srgb, var(--riso-aqua) 86%, var(--riso-blue));
+  --plate-evening-pressed: color-mix(in srgb, var(--riso-lavender) 88%, var(--riso-blue));
+
   /* the halftone screen a section's field is printed in (dot ink is set where it is used) */
   --halftone-pitch: 8px;
   --halftone-dot: 1.2px;

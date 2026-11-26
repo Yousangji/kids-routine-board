@@ -46,6 +46,44 @@
   padding-left: var(--space-5);
 }
 
+/*
+ * A rest day, said on the page itself: a lavender tag with the sleeping moon, tilted like the "오늘은 아님"
+ * tag, pinned at the page's top edge beside the tabs. The cards are left as they are.
+ */
+.app__tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+}
+
+.rest-tag {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 calc(var(--space-2) * -1);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--rest-wash);
+  color: var(--ink);
+  font: 1.25rem / 1.2 var(--font-display);
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  z-index: 2;
+  animation: tag-in var(--duration-normal) var(--ease-out-expo) both;
+}
+
+@keyframes tag-in {
+  from { transform: translateY(-6px) rotate(-4deg); opacity: 0; }
+  to { transform: rotate(-4deg); opacity: 1; }
+}
+
+.rest-tag img {
+  width: 38px;
+  height: 38px;
+}
+
 .app__stage {
   grid-area: stage;
   position: relative;
@@ -86,7 +124,23 @@
   }
 
   .app__tabs {
+    gap: var(--space-3);
     margin-bottom: calc(var(--space-4) * -1);
+  }
+
+  /* the tabs give way for the tag (down to their 112px minimum); the tag keeps its size */
+  .app__tabs > :first-child {
+    min-width: 0;
+  }
+
+  .rest-tag {
+    padding-right: var(--space-3);
+    font-size: var(--text-body);
+  }
+
+  .rest-tag img {
+    width: 30px;
+    height: 30px;
   }
 }
 

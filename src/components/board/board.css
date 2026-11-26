@@ -155,6 +155,7 @@
 
 .routine-button {
   --ink-field: var(--plate-morning);
+  --ink-pressed: var(--plate-morning-pressed);
   position: relative;
   grid-area: var(--area-land);
   justify-self: center;
@@ -172,8 +173,8 @@
   container-type: size;
 }
 
-.routine-button[data-section="outing"] { --ink-field: var(--plate-outing); }
-.routine-button[data-section="evening"] { --ink-field: var(--plate-evening); }
+.routine-button[data-section="outing"] { --ink-field: var(--plate-outing); --ink-pressed: var(--plate-outing-pressed); }
+.routine-button[data-section="evening"] { --ink-field: var(--plate-evening); --ink-pressed: var(--plate-evening-pressed); }
 
 /* The card: plain paper, the picture over its arch, the word under it. */
 .routine-button__face {
@@ -209,13 +210,13 @@
   transition: translate var(--duration-fast) var(--ease-out-expo);
 }
 
-/* the overprint a press leaves on the ink shape (see Pressed) */
+/* the deeper step of the same ink a press leaves on the shape (see Pressed) */
 .routine-button__disc::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--ink);
+  background: var(--ink-pressed);
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out-expo);
 }
@@ -240,8 +241,8 @@
 
 /*
  * Pressed: the paper gives under the finger. It keeps its colour and sinks a little (0.96), the ink shape is
- * pushed 3px into the page, and a thin wash of Federal Blue overprints it, as if pressed darker into the ink.
- * Transform and opacity only.
+ * pushed 3px into the page, and the deeper step of the section's own ink (tokens: --plate-*-pressed) prints
+ * over it, so yellow goes deep marigold, never olive. Transform and opacity only.
  */
 .routine-button:active .routine-button__face {
   transform: scale(0.96);
@@ -252,7 +253,7 @@
 }
 
 .routine-button:active .routine-button__disc::after {
-  opacity: 0.14;
+  opacity: 1;
 }
 
 .routine-button:focus-visible {

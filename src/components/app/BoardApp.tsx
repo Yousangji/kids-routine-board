@@ -29,6 +29,13 @@ export function BoardApp() {
     <main className="app" data-page={clock.tab}>
       <div className="app__tabs">
         <SectionTabs tab={clock.tab} onSelect={clock.setTab} />
+        {routine.derived.state === "rest" ? (
+          <p className="rest-tag" data-testid="rest-tag">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/pictures/history-rest.svg" alt="" width={38} height={38} draggable={false} />
+            오늘은 쉬는 날
+          </p>
+        ) : null}
       </div>
       <div className="app__stage">
         {clock.tab === "history" ? (
