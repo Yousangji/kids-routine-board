@@ -26,8 +26,10 @@ export type Trail = {
 
 /** The least room between a turn and any card. */
 export const TRAIL_CLEARANCE = 10;
-/** How far out from a row's end a turn runs, at most (it takes half the room there is, up to this). */
-const TURN_REACH = 28;
+/** How far out from a row's end a turn runs, at most (it keeps EDGE_MARGIN from the board's edge). */
+const TURN_REACH = 44;
+/** The room kept between the road and the edge of the board. */
+const EDGE_MARGIN = 16;
 const CORNER_RADIUS = 22;
 
 type Row = { readonly first: Rect; readonly last: Rect; readonly cards: readonly Rect[]; readonly y: number };
@@ -48,9 +50,9 @@ function rowsOf(cards: readonly Rect[]): readonly Row[] {
 const right = (card: Rect): number => card.x + card.width;
 const bottom = (card: Rect): number => card.y + card.height;
 
-/** Where the line turns beside a row: half the open room there, at most TURN_REACH. */
-const reachLeft = (row: Row): number => Math.min(row.first.x / 2, TURN_REACH);
-const reachRight = (row: Row, board: Size): number => Math.min((board.width - right(row.last)) / 2, TURN_REACH);
+/** Where the line turns beside a row: out into the open room there, at most TURN_REACH, short of the board's edge. */
+const reachLeft = (row: Row): number => Math.max(0, Math.min(row.first.x - EDGE_MARGIN, TURN_REACH));
+const reachRight = (row: Row, board: Size): number => Math.max(0, Math.min(board.width - right(row.last) - EDGE_MARGIN, TURN_REACH));
 
 /** From the end of one row, round the corner, back along the gap, and into the start of the next. */
 function turnBetween(row: Row, next: Row, board: Size, from: Point): readonly Segment[] {
