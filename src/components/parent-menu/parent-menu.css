@@ -1,21 +1,29 @@
+/*
+ * The parent menu is the book's colophon page: plain paper, print rules, Gowun Dodum. Toggles are
+ * printed boxes; an "on" toggle is inked solid.
+ */
 .gear {
   position: fixed;
   right: max(var(--space-3), env(safe-area-inset-right));
   bottom: max(var(--space-3), env(safe-area-inset-bottom));
   z-index: 30;
-  width: 56px;
-  height: 56px;
-  padding: 8px;
+  width: 52px;
+  height: 52px;
+  padding: 10px;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
 .gear img {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.gear[data-holding="true"] {
+  opacity: 1;
 }
 
 .gear[data-holding="true"] img {
@@ -33,46 +41,59 @@
   z-index: 40;
   display: grid;
   place-items: center;
-  padding: var(--space-4);
-  background: oklch(24% 0.045 40 / 0.6);
+  padding: var(--space-5);
+  background: var(--ink-scrim);
+  animation: menu-fade var(--duration-normal) var(--ease-out-expo) both;
 }
 
 .parent-menu__card {
   display: grid;
   gap: var(--space-4);
-  width: min(100%, 720px);
+  width: min(100%, 680px);
   max-height: 100%;
   overflow-y: auto;
-  padding: var(--space-5);
-  border: var(--outline) solid var(--color-ink);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-radius: var(--radius-print);
+  background: var(--paper-sheet);
+  box-shadow: var(--lift-2);
   -webkit-user-select: text;
   user-select: text;
+  animation: menu-rise var(--duration-normal) var(--ease-out-expo) both;
 }
 
 .parent-menu__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-bottom: var(--space-3);
+  border-bottom: var(--rule-heavy);
 }
 
 .parent-menu__title {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-title);
+  font-weight: 400;
 }
 
 .parent-menu__group {
   display: grid;
   gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--rule);
+}
+
+.parent-menu__group:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .parent-menu__group h3 {
   margin: 0;
-  color: var(--color-ink-soft);
-  font-size: var(--text-small);
-  font-weight: 800;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  letter-spacing: var(--tracking-caption);
 }
 
 .parent-menu__chips {
@@ -83,37 +104,73 @@
 
 .parent-menu__chip,
 .parent-menu__button {
-  padding: var(--space-2) var(--space-4);
-  border: 3px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-paper);
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--ink-soft);
+  border-radius: var(--radius-print);
+  background: var(--paper-sheet);
+  color: var(--ink);
+  font-size: var(--text-body);
   text-decoration: none;
-  color: inherit;
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.parent-menu__button {
+  justify-self: start;
+  border: 2px solid var(--ink);
+}
+
+.parent-menu__chip:active,
+.parent-menu__button:active {
+  transform: scale(0.96);
 }
 
 .parent-menu__chip[aria-pressed="true"] {
-  background: var(--color-evening);
+  border-color: var(--ink);
+  background: var(--hatch), var(--paper-shade);
+  color: var(--ink);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
 }
 
 .parent-menu__chip--rest[aria-pressed="true"] {
-  background: var(--color-rest);
+  background: var(--field-evening);
+  text-decoration: none;
 }
 
 .parent-menu__facts {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: var(--space-1) var(--space-4);
   margin: 0;
   font-size: var(--text-small);
 }
 
+.parent-menu__facts dt,
+.parent-menu__facts dd {
+  padding: var(--space-2) 0;
+  border-bottom: var(--rule);
+}
+
 .parent-menu__facts dt {
-  color: var(--color-ink-soft);
-  font-weight: 800;
+  padding-right: var(--space-5);
+  color: var(--ink-soft);
 }
 
 .parent-menu__facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes menu-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menu-rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }

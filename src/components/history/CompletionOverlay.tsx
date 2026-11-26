@@ -4,6 +4,7 @@ import { ROUTINE } from "@/config/routine";
 import { useHistory } from "@/hooks/useHistory";
 import { weekOf, type RoutineDay } from "@/lib/day/seoulDay";
 import type { RoutineEvent, SectionId } from "@/lib/routine/types";
+import { Seal } from "@/components/board/Seal";
 import { WeekGrid } from "./WeekGrid";
 import "./history.css";
 
@@ -22,10 +23,10 @@ export function CompletionOverlay({ section, today, localEvents, onClose }: Prop
   return (
     <div className="completion" role="presentation" onClick={onClose} data-testid="completion-overlay">
       <div className="completion__card" role="dialog" aria-label="이번 주 기록">
+        <Seal className="completion__seal" />
         <div className="completion__title">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/pictures/history-kept.svg" alt="" width={56} height={56} />
-          <span>{config?.label} 다 했어요! 이번 주 기록</span>
+          <p className="completion__headline">{config?.label} 다 했어요!</p>
+          <p className="completion__sub">이번 주 도장판</p>
           <button type="button" className="completion__close" onClick={onClose}>
             닫기
           </button>

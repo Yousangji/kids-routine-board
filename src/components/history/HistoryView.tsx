@@ -46,19 +46,19 @@ export function HistoryView({ today, localEvents }: Props) {
         {mode === "month" ? (
           <>
             <button type="button" className="history__nav" aria-label="이전 달" onClick={() => setMonthStart(shiftMonth(monthStart, -1))}>
-              ◀
+              <span aria-hidden="true">‹</span>
             </button>
             <span className="history__month" data-testid="month-title">
               {Number(monthStart.slice(0, 4))}년 {Number(monthStart.slice(5, 7))}월
             </span>
             <button type="button" className="history__nav" aria-label="다음 달" onClick={() => setMonthStart(shiftMonth(monthStart, 1))}>
-              ▶
+              <span aria-hidden="true">›</span>
             </button>
           </>
         ) : null}
-        <span className="history__streak" data-testid="streak" data-streak={state.history.streak}>
-          잘 지킨 주 연속 {state.history.streak}주
-        </span>
+        <p className="history__streak" data-testid="streak" data-streak={state.history.streak}>
+          잘 지킨 주 연속 <strong className="history__streak-count">{state.history.streak}주</strong>
+        </p>
       </div>
       <div className="history__body">
         {state.status === "failed" ? (

@@ -39,7 +39,7 @@ export function WeekGrid({ week, today }: Props) {
           </th>
           {week.days.map((day, index) => (
             <th key={day.day} scope="col" className="week-grid__day" data-today={day.day === today}>
-              {WEEKDAYS[index]} {Number(day.day.slice(8))}
+              <span className="week-grid__weekday">{WEEKDAYS[index]}</span> <span className="week-grid__date">{Number(day.day.slice(8))}</span>
             </th>
           ))}
         </tr>
@@ -49,7 +49,7 @@ export function WeekGrid({ week, today }: Props) {
           <tr key={section.id}>
             <th scope="row" className="week-grid__section">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={section.picture} alt={section.label} width={36} height={36} />
+              <img src={section.picture} alt={section.label} width={40} height={40} />
             </th>
             {week.days.map((day) => {
               const state = cellState(day, section.id, today);
@@ -60,7 +60,9 @@ export function WeekGrid({ week, today }: Props) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={picture.src} alt={picture.alt} width={48} height={48} />
                   ) : (
-                    <span aria-label="해당 없음">–</span>
+                    <span className="week-grid__na" aria-label="해당 없음">
+                      –
+                    </span>
                   )}
                 </td>
               );

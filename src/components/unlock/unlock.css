@@ -1,81 +1,96 @@
+/* The first page of the book: the seal, one line, one field. Parent only, so it speaks in the quiet face. */
 .unlock {
   display: grid;
   place-items: center;
   min-height: 100dvh;
   padding: var(--space-5);
+  background: var(--page-morning);
 }
 
 .unlock__card {
-  position: relative;
   display: grid;
   gap: var(--space-4);
-  width: min(100%, 520px);
-  padding: var(--space-6);
-  border: var(--outline) solid var(--color-ink);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  box-shadow: 0 var(--shadow-offset) 0 var(--color-shadow);
+  width: min(100%, 460px);
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  border-radius: var(--radius-print);
+  background: var(--paper-sheet);
+  box-shadow: var(--lift-2);
 }
 
 .unlock__icon {
   justify-self: center;
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
+  margin-top: calc(var(--space-7) * -1 - var(--space-4));
+  border-radius: 22px;
+  box-shadow: var(--lift-1);
+  transform: rotate(-6deg);
 }
 
 .unlock__title {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.25;
   text-align: center;
 }
 
 .unlock__hint {
   margin: 0;
-  color: var(--color-ink-soft);
+  color: var(--ink-soft);
   font-size: var(--text-small);
   text-align: center;
 }
 
 .unlock__input {
   width: 100%;
-  padding: var(--space-3) var(--space-4);
-  border: 4px solid var(--color-ink);
-  border-radius: 18px;
-  background: var(--color-paper);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-print);
+  background: var(--paper);
+  color: var(--ink);
   font: inherit;
   font-size: 1.25rem;
   -webkit-user-select: text;
   user-select: text;
 }
 
+.unlock__input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .unlock__submit {
-  padding: var(--space-3) var(--space-5);
-  border: 4px solid var(--color-ink);
-  border-radius: 18px;
-  background: var(--color-morning);
+  min-height: 56px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-cut);
+  background: var(--field-morning);
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 800;
-  box-shadow: 0 6px 0 var(--color-shadow);
+  font-size: 1.35rem;
+  box-shadow: var(--lift-1);
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }
 
-.unlock__submit:active { transform: translateY(4px); }
-.unlock__submit:disabled { opacity: 0.6; }
+.unlock__submit:active { transform: translateY(2px) scale(0.98); }
+.unlock__submit:disabled { cursor: default; opacity: 0.55; }
 
 .unlock__error {
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border-radius: 14px;
-  background: var(--color-warn);
-  color: var(--color-card);
-  font-weight: 700;
+  border: 2px dashed var(--seal-text);
+  border-radius: var(--radius-print);
+  background: var(--seal-wash);
+  color: var(--seal-text);
   text-align: center;
 }
 
 .unlock__back {
   justify-self: center;
-  color: var(--color-ink-soft);
+  padding: var(--space-2);
+  color: var(--ink-soft);
   font-size: var(--text-small);
 }
