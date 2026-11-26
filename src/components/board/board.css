@@ -160,6 +160,13 @@
   transform: translate(-9%, -7%) scale(0.86);
 }
 
+/* On a card about as wide as it is tall there is room beside the picture, so it moves further left. */
+@container (min-aspect-ratio: 9 / 10) {
+  .routine-button.is-done .routine-button__picture {
+    transform: translate(-21%, -3%) scale(0.84);
+  }
+}
+
 .routine-button__label {
   padding: 0.42em var(--space-2) 0.5em;
   color: var(--ink);
