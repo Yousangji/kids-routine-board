@@ -1,4 +1,5 @@
 import type { WeatherReply } from "@/lib/api/contracts";
+import { precipitationLabel } from "@/lib/weather/conditions";
 import { CONDITION, degrees, PM25_WORD, UNKNOWN_SKY } from "./weatherWords";
 
 type Props = { readonly weather: WeatherReply };
@@ -26,7 +27,7 @@ export function WeatherToday({ weather }: Props) {
       <dl className="weather-today__facts">
         {maxPrecipitationPercent === null ? null : (
           <div>
-            <dt>비 올 확률</dt>{" "}
+            <dt>{precipitationLabel(weather.condition)}</dt>{" "}
             <dd>{maxPrecipitationPercent}%</dd>
           </div>
         )}

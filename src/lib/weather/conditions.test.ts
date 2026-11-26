@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conditionForCode, mostSevereCondition, pm25LevelOf } from "./conditions";
+import { conditionForCode, mostSevereCondition, pm25LevelOf, precipitationLabel } from "./conditions";
 
 describe("conditionForCode", () => {
   it.each([
@@ -67,5 +67,18 @@ describe("pm25LevelOf", () => {
 
   it("answers null when there is no value", () => {
     expect(pm25LevelOf(null)).toBeNull();
+  });
+});
+
+describe("precipitationLabel", () => {
+  it.each([
+    ["snow", "눈 올 확률"],
+    ["rain", "비 올 확률"],
+    ["thunder", "비 올 확률"],
+    ["clear", "강수 확률"],
+    ["cloudy", "강수 확률"],
+    [null, "강수 확률"],
+  ] as const)("names the chance for %s as %s", (condition, label) => {
+    expect(precipitationLabel(condition)).toBe(label);
   });
 });

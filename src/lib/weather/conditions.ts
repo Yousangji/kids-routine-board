@@ -46,3 +46,10 @@ export function pm25LevelOf(value: number | null): Pm25Level | null {
   if (value === null) return null;
   return PM25_BANDS.find((band) => value < band.below)?.level ?? "veryBad";
 }
+
+/** The words for the chance of precipitation, matched to the day's sky: snow is not called rain. */
+export function precipitationLabel(condition: WeatherCondition | null): string {
+  if (condition === "snow") return "눈 올 확률";
+  if (condition === "rain" || condition === "thunder") return "비 올 확률";
+  return "강수 확률";
+}
