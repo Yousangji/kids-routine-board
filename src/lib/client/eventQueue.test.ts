@@ -209,4 +209,20 @@ describe("eventQueue", () => {
       [{ day: DAY, items: { morning: ["morning.brush"], outing: [], evening: [] } }],
     ]);
   });
+
+  it("records a device store failure during a flush instead of rejecting", async () => {
+    const queue = createEventQueue({ fetchImpl: fakeServer().fetchImpl });
+    const spy = vi.spyOn(deviceKv, "get").mockRejectedValueOnce(new Error("idb closed"));
+    expect(await queue.flush()).toMatchObject({ status: "retry" });
+    expect(queue.recentErrors().at(-1)?.message).toContain("idb closed");
+    spy.mockRestore();
+  });
+
+  it("queues a press once even if it is enqueued again after a failed save", async () => {
+    const press = itemEvent(DAY, "done", "morning.wash", 1);
+    const queue = createEventQueue({ fetchImpl: fakeServer().fetchImpl });
+    await queue.enqueue(press);
+    await queue.enqueue(press);
+    expect(await queue.counts()).toEqual({ pending: 1, setAside: 0 });
+  });
 });

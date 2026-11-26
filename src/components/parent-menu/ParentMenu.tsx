@@ -55,7 +55,10 @@ export function ParentMenu({ routine, sync, panel }: Props) {
     if (event.key === "Enter" && event.shiftKey) setOpen(true);
   };
 
-  const errors = [...sync.recentErrors().map((entry) => `${entry.at.slice(11, 16)} ${entry.message}`), ...panelProblems(panel)];
+  const errors = [
+    ...[...routine.saveErrors, ...sync.recentErrors()].map((entry) => `${entry.at.slice(11, 16)} ${entry.message}`),
+    ...panelProblems(panel),
+  ];
   const resting = routine.derived.state === "rest";
 
   return (
@@ -124,10 +127,12 @@ export function ParentMenu({ routine, sync, panel }: Props) {
               <dl className="parent-menu__facts">
                 <dt>보내지 못한 누름</dt>
                 <dd data-testid="pending-count">{sync.pending}개</dd>
+                <dt>저장되지 않은 누름</dt>
+                <dd data-testid="unsaved-count">{routine.unsaved}개</dd>
                 <dt>따로 둔 기록</dt>
                 <dd data-testid="set-aside-count">{sync.setAside + routine.unreadable}개</dd>
                 <dt>최근 오류</dt>
-                <dd>{errors.length ? errors.join(" / ") : "없음"}</dd>
+                <dd data-testid="recent-errors">{errors.length ? errors.join(" / ") : "없음"}</dd>
                 <dt>빌드 버전</dt>
                 <dd data-testid="build-version">{BUILD_VERSION}</dd>
               </dl>

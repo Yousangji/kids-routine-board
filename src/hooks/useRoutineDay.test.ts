@@ -14,6 +14,7 @@ const DAY = asRoutineDay("2026-11-25");
 let clock = 0;
 let sequence = 0;
 const recorded: RoutineEvent[] = [];
+let failQueue = false;
 
 async function setup(seed: readonly RoutineEvent[] = []) {
   for (const event of seed) await appendToday(DAY, event);
@@ -21,7 +22,8 @@ async function setup(seed: readonly RoutineEvent[] = []) {
     useRoutineDay(DAY, {
       now: () => new Date(Date.UTC(2026, 10, 25, 0, 0, 0) + clock),
       newId: () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}`,
-      onRecord: (event) => {
+      onRecord: async (event) => {
+        if (failQueue) throw new Error("queue store unavailable");
         recorded.push(event);
       },
     }),
@@ -38,6 +40,7 @@ beforeEach(async () => {
   clock = 0;
   sequence = 0;
   recorded.length = 0;
+  failQueue = false;
 });
 
 describe("useRoutineDay presses", () => {
@@ -171,15 +174,44 @@ describe("useRoutineDay persistence failure", () => {
     expect(result.current.derived.sections.outing.items["outing.coat"]).toBe("done");
   });
 
-  it("still shows the press when the device store throws", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  it("shows the press but marks it unsaved when the device store fails, until a later save succeeds", async () => {
     const { result } = await setup();
     await waitFor(() => expect(result.current.ready).toBe(true));
     const spy = vi.spyOn(deviceKv, "set").mockRejectedValue(new Error("quota"));
     act(() => result.current.press("morning.wash"));
     expect(result.current.derived.sections.morning.items["morning.wash"]).toBe("done");
-    await waitFor(() => expect(error).toHaveBeenCalled());
+    await waitFor(() => expect(result.current.unsaved).toBe(1));
+    expect(result.current.saveErrors.at(-1)?.message).toContain("저장하지 못함");
     spy.mockRestore();
-    error.mockRestore();
+    act(() => result.current.press("morning.brush"));
+    await waitFor(() => expect(result.current.unsaved).toBe(0));
+    expect((await loadToday(DAY)).events.map((event) => event.itemId).sort()).toEqual(["morning.brush", "morning.wash"]);
+  });
+
+  it("marks a press unsaved when it cannot be queued for sending, and queues it on the next try", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    failQueue = true;
+    act(() => result.current.press("morning.wash"));
+    await waitFor(() => expect(result.current.unsaved).toBe(1));
+    failQueue = false;
+    act(() => result.current.press("morning.brush"));
+    await waitFor(() => expect(result.current.unsaved).toBe(0));
+    expect(recorded.map((event) => event.itemId).sort()).toEqual(["morning.brush", "morning.wash"]);
+  });
+
+  it("retries unsaved presses on a timer", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    failQueue = true;
+    act(() => result.current.press("morning.wash"));
+    await waitFor(() => expect(result.current.unsaved).toBe(1));
+    failQueue = false;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(21_000);
+    });
+    expect(result.current.unsaved).toBe(0);
+    vi.useRealTimers();
   });
 });

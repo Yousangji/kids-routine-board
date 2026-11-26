@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PRESS_COOLDOWN_MS } from "@/config/routine";
-import { appendToday, loadToday } from "@/lib/client/todayStore";
+import { loadToday } from "@/lib/client/todayStore";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 import { sectionOfItem } from "@/lib/routine/catalog";
 import { currentDayConfig } from "@/lib/routine/dayConfig";
 import { deriveDay } from "@/lib/routine/deriveDay";
 import type { DayDerived, ItemEventKind, ItemId, RoutineEvent, SectionId } from "@/lib/routine/types";
+import { usePressSaver, type SaveError } from "./usePressSaver";
 
 type Options = {
   readonly now?: () => Date;
@@ -22,6 +23,9 @@ export type RoutineDayApi = {
   readonly events: readonly RoutineEvent[];
   /** Values in today's device store that could not be read. They are kept, not shown. */
   readonly unreadable: number;
+  /** Presses shown on the board that the device could not store yet. Retried until they are stored. */
+  readonly unsaved: number;
+  readonly saveErrors: readonly SaveError[];
   readonly derived: DayDerived;
   readonly press: (itemId: ItemId) => void;
   readonly toggleSkip: (itemId: ItemId) => void;
@@ -48,10 +52,6 @@ function mergeById(first: readonly RoutineEvent[], second: readonly RoutineEvent
   return [...first, ...second.filter((event) => !known.has(event.id))];
 }
 
-function reportFailure(what: string, cause: unknown): void {
-  console.error(`[routine] ${what}`, cause instanceof Error ? cause.message : "unknown error");
-}
-
 /**
  * Today's presses and the state derived from them. A press is applied to the screen first
  * (no waiting on storage or network), then stored on the device and handed to `onRecord`.
@@ -62,6 +62,8 @@ export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDa
   const eventsRef = useRef<readonly RoutineEvent[]>([]);
   const lastPressAt = useRef(new Map<ItemId, number>());
   const config = useMemo(() => currentDayConfig(day), [day]);
+  const saver = usePressSaver(onRecord);
+  const { report, save } = saver;
   const current = view.day === day ? view : emptyView(day);
 
   useEffect(() => {
@@ -79,13 +81,13 @@ export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDa
         }));
       })
       .catch((cause: unknown) => {
-        reportFailure("could not read today's presses from the device", cause);
+        report(`기기에서 오늘 기록을 읽지 못함: ${cause instanceof Error ? cause.message : "unknown error"}`);
         if (!cancelled) setView((previous) => ({ ...(previous.day === day ? previous : emptyView(day)), ready: true }));
       });
     return () => {
       cancelled = true;
     };
-  }, [day]);
+  }, [day, report]);
 
   const derived = useMemo(() => deriveDay(current.events, config, day), [current.events, config, day]);
 
@@ -104,10 +106,9 @@ export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDa
         const base = previous.day === day ? previous : emptyView(day);
         return { ...base, events: eventsRef.current, completed: finished ? event.section : base.completed };
       });
-      appendToday(day, event).catch((cause: unknown) => reportFailure("could not store a press on the device", cause));
-      Promise.resolve(onRecord?.(event)).catch((cause: unknown) => reportFailure("could not queue a press", cause));
+      save(event);
     },
-    [config, day, newId, now, onRecord],
+    [config, day, newId, now, save],
   );
 
   const stateOf = useCallback(
@@ -144,6 +145,8 @@ export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDa
     ready: current.ready,
     events: current.events,
     unreadable: current.unreadable,
+    unsaved: saver.unsaved,
+    saveErrors: saver.errors,
     derived,
     press,
     toggleSkip,

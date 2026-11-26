@@ -129,6 +129,35 @@ test.describe("CUJ 5: a day without medicine", () => {
   });
 });
 
+test.describe("device storage failure", () => {
+  test("marks a press as not saved on the board until the device can store it again", async ({ page, context }) => {
+    // Every IndexedDB write fails while the flag is set, as it does when storage is full or evicted.
+    await context.addInitScript(() => {
+      const put = IDBObjectStore.prototype.put;
+      (window as unknown as { failWrites: boolean }).failWrites = false;
+      IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore["put"]>) {
+        if ((window as unknown as { failWrites: boolean }).failWrites) throw new DOMException("quota", "QuotaExceededError");
+        return put.apply(this, args);
+      };
+    });
+    const backend = await openBoard(page, context);
+    await page.evaluate(() => ((window as unknown as { failWrites: boolean }).failWrites = true));
+
+    await button(page, "morning.wash").click();
+    await expect(button(page, "morning.wash")).toHaveAttribute("data-state", "done");
+    await expect(page.getByTestId("unsaved-badge")).toHaveText(/저장되지 않음/);
+
+    await openParentMenu(page);
+    await expect(page.getByTestId("recent-errors")).toContainText("저장하지 못함");
+    await page.getByRole("button", { name: "닫기" }).click();
+
+    await page.evaluate(() => ((window as unknown as { failWrites: boolean }).failWrites = false));
+    await page.clock.fastForward(21_000);
+    await expect(page.getByTestId("unsaved-badge")).toHaveCount(0);
+    await expect.poll(() => backend.events.length).toBe(1);
+  });
+});
+
 test.describe("offline", () => {
   test.use({ serviceWorkers: "allow" });
 

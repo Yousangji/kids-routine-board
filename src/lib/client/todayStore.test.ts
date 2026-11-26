@@ -57,4 +57,18 @@ describe("todayStore", () => {
     await Promise.all(presses.map((press) => appendToday(DAY, press)));
     expect((await loadToday(DAY)).events.map((event) => event.id).sort()).toEqual(presses.map((p) => p.id).sort());
   });
+
+  it("stores a press once even if it is appended again", async () => {
+    const press = itemEvent(DAY, "done", "morning.wash", 1);
+    await appendToday(DAY, press);
+    await appendToday(DAY, press);
+    expect((await loadToday(DAY)).events).toEqual([press]);
+  });
+
+  it("does not let a late write for an earlier day replace a later day's presses", async () => {
+    const today = itemEvent(NEXT, "done", "morning.wash", 2);
+    await appendToday(NEXT, today);
+    await appendToday(DAY, itemEvent(DAY, "done", "morning.brush", 1));
+    expect((await loadToday(NEXT)).events).toEqual([today]);
+  });
 });

@@ -52,6 +52,7 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
   const errors: QueueError[] = [];
   let writes: Promise<unknown> = Promise.resolve();
   let inflight: Promise<FlushResult> | null = null;
+  let lastCounts: QueueCounts = { pending: 0, setAside: 0 };
 
   const remember = (message: string) => {
     errors.push({ at: new Date().toISOString(), message });
@@ -113,6 +114,7 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
     let sent = 0;
     for (;;) {
       const state = await read();
+      lastCounts = countsOf(state);
       const counted = (status: FlushStatus): FlushResult => ({ status, ...countsOf(state) });
       const queue = state.pending;
       if (queue.length === 0) return counted(sent > 0 ? "sent" : "idle");
@@ -140,9 +142,14 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
   return {
     enqueue: (event) => update((queue) => enqueued(queue, event, dayConfigFor)),
     flush: () => {
-      inflight ??= run().finally(() => {
-        inflight = null;
-      });
+      inflight ??= run()
+        .catch((cause: unknown): FlushResult => {
+          remember(`could not read the device store: ${cause instanceof Error ? cause.message : "unknown error"}`);
+          return { status: "retry", ...lastCounts };
+        })
+        .finally(() => {
+          inflight = null;
+        });
       return inflight;
     },
     counts: async () => countsOf(await read()),

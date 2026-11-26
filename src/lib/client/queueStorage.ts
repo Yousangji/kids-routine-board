@@ -71,8 +71,12 @@ export function parseQueueState(raw: unknown, at: string): QueueState {
   };
 }
 
-/** Adds a press, capturing `configFor(day)` if it is the first pending press of its day. */
+/**
+ * Adds a press, capturing `configFor(day)` if it is the first pending press of its day.
+ * A press already pending is left as it is, so a retried save does not send it twice.
+ */
 export function enqueued(state: QueueState, event: RoutineEvent, configFor: (day: RoutineDay) => DayConfig): QueueState {
+  if (state.pending.some((known) => known.id === event.id)) return state;
   const captured = state.dayConfigs.some((config) => config.day === event.day);
   return {
     ...state,

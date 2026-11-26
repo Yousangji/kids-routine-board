@@ -38,3 +38,19 @@
   from { transform: translateY(0) rotate(-6deg); }
   to { transform: translateY(-14px) rotate(6deg); }
 }
+
+/* Shown on the board, not only in the parent menu, while a press is on screen but not stored on the device. */
+.unsaved-badge {
+  position: fixed;
+  left: max(var(--space-3), env(safe-area-inset-left));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  z-index: 30;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-warn);
+  color: var(--color-card);
+  font: 700 var(--text-small) / 1.2 var(--font-body);
+  box-shadow: 4px 4px 0 var(--color-shadow);
+}

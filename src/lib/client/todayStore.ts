@@ -55,9 +55,15 @@ export async function loadToday(day: RoutineDay): Promise<TodayRecord> {
   return { events: [], unreadable: stored.unreadable.length };
 }
 
+/**
+ * Adds a press for `day`. Safe to call again with the same press (a retry after a failed save), and a
+ * late write for an earlier day never replaces a later day's presses.
+ */
 export function appendToday(day: RoutineDay, event: RoutineEvent): Promise<void> {
   return serialized(async () => {
     const stored = await readStored();
+    if (stored.day !== null && stored.day > day) return;
+    if (stored.day === day && stored.events.some((known) => known.id === event.id)) return;
     const events = stored.day === day ? [...stored.events, event] : [event];
     await write({ day, events, unreadable: stored.unreadable });
   });
