@@ -1,3 +1,7 @@
+import { createHash, randomUUID } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import withSerwistInit from "@serwist/next";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
@@ -28,15 +32,50 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
 ];
 
+const commit = process.env.VERCEL_GIT_COMMIT_SHA;
+/** Changes with every build, so the service worker re-downloads the pages it keeps. */
+const buildRevision = commit ?? randomUUID();
+
+/**
+ * Passing additionalPrecacheEntries replaces Serwist's own scan of public/, so the pictures and icons
+ * are listed here, each with a hash of its content as revision. Documentation files are not needed offline.
+ */
+function publicFileEntries(): { url: string; revision: string }[] {
+  const root = join(process.cwd(), "public");
+  return readdirSync(root, { recursive: true, encoding: "utf8" })
+    .map((name) => name.split("\\").join("/"))
+    .filter((name) => statSync(join(root, name)).isFile())
+    .filter((name) => !/^(sw\.js|swe-worker-.*|.*\.map|.*\.md)$/.test(name.split("/").at(-1) ?? ""))
+    .map((name) => ({
+      url: `/${name}`,
+      revision: createHash("md5").update(readFileSync(join(root, name))).digest("hex"),
+    }));
+}
+
+const withSerwist = withSerwistInit({
+  swSrc: "src/app/sw.ts",
+  swDest: "public/sw.js",
+  disable: isDev,
+  // A new build must never reload the page under a child's fingers; it applies on the next open.
+  reloadOnOnline: false,
+  cacheOnNavigation: false,
+  additionalPrecacheEntries: [
+    { url: "/", revision: buildRevision },
+    { url: "/unlock", revision: buildRevision },
+    { url: "/manifest.webmanifest", revision: buildRevision },
+    ...publicFileEntries(),
+  ],
+});
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   agentRules: false,
   env: {
-    NEXT_PUBLIC_BUILD_VERSION: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? `local-${new Date().toISOString().slice(0, 16)}`,
+    NEXT_PUBLIC_BUILD_VERSION: commit?.slice(0, 7) ?? `local-${new Date().toISOString().slice(0, 16)}`,
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);

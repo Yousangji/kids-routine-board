@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Board } from "@/components/board/Board";
 import { CompletionOverlay } from "@/components/history/CompletionOverlay";
 import { HistoryView } from "@/components/history/HistoryView";
+import { ParentMenu } from "@/components/parent-menu/ParentMenu";
 import { SidePanel } from "@/components/side-panel/SidePanel";
 import { SectionTabs } from "@/components/board/SectionTabs";
 import { useEventSync } from "@/hooks/useEventSync";
@@ -47,6 +48,7 @@ export function BoardApp() {
       <div className="app__panel">
         <SidePanel panel={panel} />
       </div>
+      <ParentMenu routine={routine} sync={sync} panel={panel} />
     </main>
   );
 }
