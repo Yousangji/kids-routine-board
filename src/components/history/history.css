@@ -550,6 +550,11 @@
   to { transform: translateY(0) rotate(-0.8deg); opacity: 1; }
 }
 
+/* the overlay card hangs from the top of the page and its rows share the page's height: no bands */
+.completion .week-grid tbody > tr > * {
+  height: clamp(104px, calc((100cqh - var(--completion-fixed)) / 3), 184px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .week-grid td[data-landing] img {
     animation: none;
@@ -573,11 +578,6 @@
 
   .week-grid td[data-today="true"] img {
     width: min(96px, 100%);
-  }
-
-  /* the overlay card hangs from the top of the page and its rows share the page's height: no bands */
-  .completion .week-grid tbody > tr > * {
-    height: clamp(104px, calc((100cqh - var(--completion-fixed)) / 3), 184px);
   }
 
   .history__streak {
