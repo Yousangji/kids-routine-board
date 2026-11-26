@@ -6,6 +6,6 @@
     <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
   </filter></defs>
   <g style="isolation:isolate">
-  <g fill="#a99ae0" stroke="#a99ae0" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><circle cx="60" cy="60" r="34" fill="none" stroke-width="4" stroke-dasharray="0.1 10"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><circle cx="60" cy="60" r="49" fill="none" stroke-width="2" opacity="0.26"/></g>
   </g>
 </svg>

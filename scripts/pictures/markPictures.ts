@@ -1,11 +1,14 @@
 import type { Picture } from "./render";
 import { circle, line, rays, raysAt, smile, sparkle } from "./shapes";
 
-/** The small seal: a ring, a dotted inner ring and a smiling face, all in seal ink. */
+/**
+ * The small seal for the stamp card and the icon: the same thick ring and thin ring as the board's seal,
+ * with a smile in place of the words, which would be too small to read at this size.
+ */
 export const SEAL_SHAPES =
-  `<circle cx="60" cy="60" r="47" fill="none" stroke-width="9"/>` +
-  `<circle cx="60" cy="60" r="35" fill="none" stroke-width="3" stroke-dasharray="0.1 8.2"/>` +
-  smile(60, 56, 30, 6);
+  `<circle cx="60" cy="60" r="50" fill="none" stroke-width="8"/>` +
+  `<circle cx="60" cy="60" r="40" fill="none" stroke-width="2.6"/>` +
+  smile(60, 57, 30, 6);
 
 const GEAR_TEETH = rays(60, 60, 30, 50, 8, 18);
 
@@ -51,13 +54,10 @@ export const MARK_PICTURES: readonly Picture[] = [
   },
   { file: "history-kept.svg", title: "도장", layers: [{ ink: "seal", shapes: SEAL_SHAPES }] },
   {
+    // a slot that was passed without a seal: a dashed hairline and a small dot, nothing loud
     file: "history-missed.svg",
     title: "빈 칸",
-    layers: [
-      { ink: "aqua", shapes: circle(60, 60, 40) },
-      { ink: "paper", shapes: circle(60, 60, 30) },
-      { ink: "key", shapes: `<circle cx="60" cy="60" r="30" fill="none" stroke-width="3" stroke-dasharray="4 6"/>` },
-    ],
+    layers: [{ ink: "key", shapes: `<circle cx="60" cy="60" r="49" fill="none" stroke-width="2.6" stroke-dasharray="6.4 7.4" opacity="0.55"/>` + `<circle cx="60" cy="60" r="4" opacity="0.55"/>` }],
   },
   {
     file: "history-rest.svg",
@@ -70,7 +70,8 @@ export const MARK_PICTURES: readonly Picture[] = [
   {
     file: "history-future.svg",
     title: "아직",
-    layers: [{ ink: "lavender", shapes: `<circle cx="60" cy="60" r="34" fill="none" stroke-width="4" stroke-dasharray="0.1 10"/>` }],
+    // a slot still waiting for its seal: the faintest printed ring
+    layers: [{ ink: "key", shapes: `<circle cx="60" cy="60" r="49" fill="none" stroke-width="2" opacity="0.26"/>` }],
   },
   {
     file: "gear.svg",

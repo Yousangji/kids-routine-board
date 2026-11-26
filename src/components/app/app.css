@@ -14,6 +14,8 @@
     "stage panel";
   column-gap: var(--space-6);
   height: 100dvh;
+  /* the falling 도장 and its sparks may cross the page edge, never the screen's */
+  overflow: clip;
   padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right))
     max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
 }

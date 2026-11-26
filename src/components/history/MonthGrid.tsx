@@ -5,7 +5,7 @@ import "./history.css";
 
 type Props = {
   readonly weeks: readonly HistoryWeek[];
-  /** `YYYY-MM` of the month being shown; days of other months are dimmed. */
+  /** `YYYY-MM` of the month being shown; days of other months are left blank. */
   readonly month: string;
   readonly today: RoutineDay;
 };
@@ -37,17 +37,21 @@ export function MonthGrid({ weeks, month, today }: Props) {
           <tr key={week.start}>
             {week.days.map((day) => {
               const picture = PICTURE[day.state];
+              const inMonth = day.day.startsWith(month);
               return (
                 <td
                   key={day.day}
                   data-day={day.day}
                   data-state={day.state}
-                  data-outside={!day.day.startsWith(month)}
+                  data-outside={!inMonth}
                   data-today={day.day === today}
                 >
                   <span className="month-grid__number">{Number(day.day.slice(8))}</span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={picture.src} alt={picture.alt} width={48} height={48} />
+                  {/* Days of the next or previous month are left blank: their marks belong to that month's card. */}
+                  {inMonth ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={picture.src} alt={picture.alt} width={48} height={48} />
+                  ) : null}
                 </td>
               );
             })}

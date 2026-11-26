@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useHistory } from "@/hooks/useHistory";
+import { formatWeekSpan } from "@/lib/day/formatDay";
 import { monthOf, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
 import type { RoutineEvent } from "@/lib/routine/types";
 import { MonthGrid } from "./MonthGrid";
@@ -60,13 +61,18 @@ export function HistoryView({ today, localEvents }: Props) {
           잘 지킨 주 연속 <strong className="history__streak-count">{state.history.streak}주</strong>
         </p>
       </div>
-      <div className="history__body">
+      <div className="history__body stamp-card" data-mode={mode}>
         {state.status === "failed" ? (
           <p className="history__note" role="status">
             서버에서 기록을 가져오지 못했어요. 이 기기에서 누른 것만 보여요.
           </p>
         ) : null}
         {state.status === "loading" ? <p className="history__note" role="status">불러오는 중…</p> : null}
+        {mode === "week" ? (
+          <h2 className="stamp-card__title">
+            이번 주 칭찬 도장판 <span className="stamp-card__dates">{formatWeekSpan(weekOf(today))}</span>
+          </h2>
+        ) : null}
         {mode === "week" && shownWeeks[0] ? <WeekGrid week={shownWeeks[0]} today={today} /> : null}
         {mode === "month" ? <MonthGrid weeks={shownWeeks} month={monthStart.slice(0, 7)} today={today} /> : null}
       </div>

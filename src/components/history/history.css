@@ -1,6 +1,7 @@
 /*
- * History is a 칭찬 도장판: a printed card with one round slot per section and day, where each kept day
- * carries the same vermilion seal the board gives. Missed days are empty aqua slots, rest days a moon.
+ * History is a 칭찬 도장판: a printed card lying on the green halftone page. Each section has a row, each day
+ * a slot; a kept day carries the vermilion seal, a passed day without one is an empty dashed slot, a day to
+ * come is the faintest printed ring, a rest day is the sleeping moon. Only the seal is loud.
  */
 .history {
   display: grid;
@@ -8,7 +9,7 @@
   gap: var(--space-4);
   height: 100%;
   min-height: 0;
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-5) calc(var(--space-5) + var(--slip-y));
 }
 
 .history__bar {
@@ -28,7 +29,7 @@
 
 .history__mode {
   min-width: 72px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   border: 0;
   border-radius: 3px;
@@ -50,7 +51,7 @@
   height: 44px;
   padding: 0;
   border: 2px solid var(--ink);
-  border-radius: 50%;
+  border-radius: var(--radius-print);
   background: var(--paper-sheet);
   font-family: var(--font-display);
   font-size: 1.6rem;
@@ -65,6 +66,9 @@
 
 .history__month {
   min-width: 7ch;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-print);
+  background: var(--paper-sheet);
   font-family: var(--font-display);
   font-size: var(--text-title);
   text-align: center;
@@ -75,6 +79,9 @@
   align-items: baseline;
   gap: var(--space-2);
   margin: 0 0 0 auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-print);
+  background: var(--paper-sheet);
   color: var(--ink-soft);
   font-size: var(--text-small);
 }
@@ -88,44 +95,64 @@
 }
 
 .history__note {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--seal-text);
-  background: var(--paper-sheet);
+  border: 1.5px dashed var(--seal-text);
+  border-radius: var(--radius-print);
   color: var(--seal-text);
   font-size: var(--text-small);
 }
 
-/* The printed card the marks sit on. */
-.history__body {
+/* The card ------------------------------------------------------------ */
+.stamp-card {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-print);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  border-radius: var(--radius-card);
   background: var(--paper-sheet);
-  box-shadow: var(--lift-2);
+  /* the green plate under the card, slipped off register like the plates on the board */
+  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--riso-green);
+}
+
+/* The card's title, cut off from the slots by a perforation like a coupon stub. */
+.stamp-card__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1.5px dashed var(--ink-hairline);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.stamp-card__dates {
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
 }
 
 /* Week grid ----------------------------------------------------------- */
 .week-grid,
 .month-grid {
+  flex: 1 1 0;
   width: 100%;
-  height: 100%;
-  border-collapse: separate;
+  min-height: 0;
   table-layout: fixed;
 }
 
 .week-grid {
-  border-spacing: 4px 6px;
+  border-collapse: collapse;
 }
 
-.week-grid th {
-  padding-bottom: var(--space-2);
+.week-grid thead th {
+  height: 44px;
+  padding: 0 0 var(--space-1);
   font-weight: 400;
-}
-
-.week-grid__day {
-  border-bottom: var(--rule);
 }
 
 .week-grid__weekday {
@@ -149,14 +176,32 @@
 }
 
 .week-grid__section {
-  width: 13%;
+  width: 84px;
   text-align: left;
 }
 
-.week-grid__section img {
-  width: 40px;
-  height: 40px;
+.week-grid tbody tr + tr > * {
+  border-top: 1.5px dashed var(--ink-hairline);
+}
+
+/* Each row's section shown on a little plate of its ink, so the rows read by colour as the tabs do. */
+.week-grid__plate {
+  --plate: var(--plate-morning);
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-cut);
+  background: var(--plate);
   vertical-align: middle;
+}
+
+.week-grid__section[data-section="outing"] .week-grid__plate { --plate: var(--plate-outing); }
+.week-grid__section[data-section="evening"] .week-grid__plate { --plate: var(--plate-evening); }
+
+.week-grid__plate img {
+  width: 48px;
+  height: 48px;
 }
 
 .week-grid td,
@@ -165,10 +210,8 @@
   vertical-align: middle;
 }
 
-.week-grid td img,
-.month-grid td img {
-  width: 76px;
-  max-width: 100%;
+.week-grid td img {
+  width: min(84px, 92%);
   height: auto;
   vertical-align: middle;
 }
@@ -181,7 +224,7 @@
 .week-grid td:nth-child(4n)[data-state="kept"] img,
 .month-grid td:nth-child(4n)[data-state="kept"] img { transform: rotate(-2deg); }
 
-.week-grid td[data-state="rest"] {
+.week-grid td[data-state="rest"] img {
   border-radius: 50%;
   background: var(--rest-wash);
 }
@@ -194,6 +237,7 @@
 
 /* Month grid ---------------------------------------------------------- */
 .month-grid {
+  border-collapse: separate;
   border-spacing: 0;
 }
 
@@ -217,15 +261,12 @@
 }
 
 .month-grid td img {
-  width: 46px;
+  width: min(48px, 72%);
+  height: auto;
 }
 
-.month-grid td[data-state="rest"] {
+.month-grid td[data-state="rest"]:not([data-outside="true"]) {
   background: var(--rest-wash);
-}
-
-.month-grid td[data-outside="true"] > * {
-  opacity: 0.3;
 }
 
 .month-grid__number {
@@ -237,6 +278,10 @@
   line-height: 1;
 }
 
+.month-grid td[data-outside="true"] .month-grid__number {
+  color: var(--ink-hairline);
+}
+
 .month-grid td[data-today="true"] .month-grid__number {
   padding: 2px 6px;
   border-radius: var(--radius-pill);
@@ -244,59 +289,57 @@
   color: var(--paper-sheet);
 }
 
-/* Completion overlay -------------------------------------------------- */
+/* Completion overlay --------------------------------------------------
+ * The whole page turns to this week's card (the halftone ground comes from app.css), so nothing of the
+ * board shows round it. The card is laid down a little crooked and the big seal is printed on it.
+ */
 .completion {
   position: absolute;
   inset: 0;
   z-index: 20;
   display: grid;
-  place-items: center;
-  padding: var(--space-5);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  padding: clamp(18px, 2.4vw, 28px) clamp(18px, 2.4vw, 28px) calc(clamp(18px, 2.4vw, 28px) + var(--slip-y));
   border-radius: var(--radius-page);
-  background: var(--ink-scrim);
   animation: overlay-in var(--duration-normal) var(--ease-out-expo) both;
 }
 
 .completion__card {
   position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--space-4);
-  width: min(100%, 780px);
-  height: min(100%, 480px);
-  padding: var(--space-5) var(--space-5) var(--space-4);
-  border-radius: var(--radius-print);
-  background: var(--paper-sheet);
-  box-shadow: var(--lift-2);
-  transform: rotate(-0.6deg);
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-4) var(--space-5) var(--space-4);
+  transform: rotate(-0.8deg);
   animation: card-in 520ms var(--ease-settle) both;
 }
 
 .completion__seal {
   position: absolute;
-  top: -22px;
+  top: 10px;
   left: 14px;
-  width: 112px;
-  height: 112px;
+  width: 132px;
+  height: 132px;
   color: var(--seal);
   mix-blend-mode: multiply;
-  transform: rotate(-14deg);
-  animation: seal-land 520ms var(--ease-press) 260ms both;
+  transform: rotate(-12deg);
+  animation: seal-land 460ms var(--ease-press) 300ms both;
 }
 
 .completion__title {
-  min-height: 72px;
-  padding-left: 112px;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: var(--space-4);
+  min-height: 128px;
+  padding-left: 150px;
+  border-bottom: 1.5px dashed var(--ink-hairline);
 }
 
 .completion__headline {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-title);
+  font-size: calc(var(--text-title) * 1.25);
   line-height: 1.1;
 }
 
@@ -331,18 +374,32 @@
 
 @keyframes card-in {
   from { transform: translateY(48px) rotate(-3deg); opacity: 0; }
-  to { transform: translateY(0) rotate(-0.6deg); opacity: 1; }
+  to { transform: translateY(0) rotate(-0.8deg); opacity: 1; }
 }
 
 @keyframes seal-land {
-  0% { transform: rotate(-14deg) scale(1.6); opacity: 0; }
-  70% { transform: rotate(-14deg) scale(0.96); opacity: 1; }
-  100% { transform: rotate(-14deg) scale(1); opacity: 1; }
+  0% { transform: rotate(-12deg) scale(1.5); opacity: 0; }
+  1% { opacity: 1; }
+  70% { transform: rotate(-12deg) scale(0.97); opacity: 1; }
+  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
 }
 
 @media (orientation: portrait) {
   .history__streak {
     margin-left: 0;
-    width: 100%;
+  }
+
+  .week-grid__section {
+    width: 72px;
+  }
+
+  .week-grid__plate {
+    width: 56px;
+    height: 56px;
+  }
+
+  .week-grid__plate img {
+    width: 42px;
+    height: 42px;
   }
 }

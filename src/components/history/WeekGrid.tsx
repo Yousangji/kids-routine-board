@@ -47,18 +47,20 @@ export function WeekGrid({ week, today }: Props) {
       <tbody>
         {ROUTINE.map((section) => (
           <tr key={section.id}>
-            <th scope="row" className="week-grid__section">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={section.picture} alt={section.label} width={40} height={40} />
+            <th scope="row" className="week-grid__section" data-section={section.id}>
+              <span className="week-grid__plate">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={section.picture} alt={section.label} width={56} height={56} />
+              </span>
             </th>
             {week.days.map((day) => {
               const state = cellState(day, section.id, today);
               const picture = state === "na" ? null : CELL_PICTURE[state];
               return (
-                <td key={day.day} data-state={state} data-day={day.day} data-section={section.id}>
+                <td key={day.day} data-state={state} data-day={day.day} data-section={section.id} data-today={day.day === today}>
                   {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={picture.src} alt={picture.alt} width={48} height={48} />
+                    <img src={picture.src} alt={picture.alt} width={80} height={80} />
                   ) : (
                     <span className="week-grid__na" aria-label="해당 없음">
                       –
