@@ -25,3 +25,6 @@ blob-report/
 # misc
 .DS_Store
 .vercel/
+
+# local preview settings
+.claude/
