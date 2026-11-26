@@ -8,3 +8,8 @@ export function fakeAuthEnv(overrides: Record<string, string> = {}): Record<stri
     ...overrides,
   };
 }
+
+/** A connection string built at runtime, with a random password, for tests only. */
+export function fakeDatabaseUrl(): string {
+  return `postgres://app:${randomBytes(9).toString("hex")}@db.invalid:6543/app`;
+}

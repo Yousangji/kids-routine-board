@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EnvError, loadAuthEnv, loadDbEnv, loadGoogleEnv } from "./env";
-import { fakeAuthEnv } from "./testEnv";
+import { fakeAuthEnv, fakeDatabaseUrl } from "./testEnv";
 
 describe("loadAuthEnv", () => {
   it("returns the passphrase and secret when both are valid", () => {
@@ -37,7 +37,8 @@ describe("loadAuthEnv", () => {
 describe("loadDbEnv", () => {
   it("requires a connection string", () => {
     expect(() => loadDbEnv({})).toThrowError(/DATABASE_URL/);
-    expect(loadDbEnv({ DATABASE_URL: "postgres://user:pw@host:6543/db" }).databaseUrl).toContain("host");
+    const url = fakeDatabaseUrl();
+    expect(loadDbEnv({ DATABASE_URL: url }).databaseUrl).toBe(url);
   });
 });
 
