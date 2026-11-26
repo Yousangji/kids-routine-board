@@ -206,6 +206,18 @@
   font-size: var(--text-body);
 }
 
+/* "외 3개": the rest of the list, said in one quiet line */
+.today-events li.today-events__more {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  border-bottom: 0;
+}
+
+.today-events__more[data-for="port"] {
+  display: none;
+}
+
 /* "No events" is calm; "could not fetch" is loud and different in shape. */
 .panel-empty {
   display: flex;
@@ -311,6 +323,15 @@
 
   .side-panel__date {
     grid-column: 1 / -1;
+  }
+
+  .today-events li[data-beyond-port],
+  .today-events li.today-events__more[data-for="land"] {
+    display: none;
+  }
+
+  .today-events li.today-events__more[data-for="port"] {
+    display: block;
   }
 
   .weather-day {

@@ -1,6 +1,7 @@
 import type { PanelState } from "@/hooks/usePanelData";
 import type { TodayEvent } from "@/lib/api/contracts";
 import { formatSeoulTime } from "@/lib/day/seoulDay";
+import { EVENT_LIMIT, moreEventsLabel } from "@/lib/panel/eventList";
 import { PanelFailed, PanelLoading } from "./PanelFailed";
 import "./side-panel.css";
 
@@ -8,6 +9,34 @@ type Props = {
   readonly state: PanelState<readonly TodayEvent[]>;
   readonly onRetry: () => void;
 };
+
+/**
+ * Up to six events in the landscape column; in portrait the rows past three are hidden by CSS and a
+ * "외 N개" line stands in for them, so the panel never grows into the child's board.
+ */
+function EventList({ events }: { readonly events: readonly TodayEvent[] }) {
+  const more = { land: moreEventsLabel(events.length, EVENT_LIMIT.land), port: moreEventsLabel(events.length, EVENT_LIMIT.port) };
+  return (
+    <ul className="today-events" data-testid="today-events">
+      {events.slice(0, EVENT_LIMIT.land).map((event, index) => (
+        <li key={`${index}-${event.title}`} data-beyond-port={index >= EVENT_LIMIT.port || undefined}>
+          <span className="today-events__when">{event.startsAt ? formatSeoulTime(event.startsAt) : "종일"}</span>
+          <span className="today-events__title">{event.title}</span>
+        </li>
+      ))}
+      {more.port ? (
+        <li className="today-events__more" data-for="port">
+          {more.port}
+        </li>
+      ) : null}
+      {more.land ? (
+        <li className="today-events__more" data-for="land">
+          {more.land}
+        </li>
+      ) : null}
+    </ul>
+  );
+}
 
 function Body({ state, onRetry }: Props) {
   switch (state.status) {
@@ -18,16 +47,7 @@ function Body({ state, onRetry }: Props) {
     case "empty":
       return <p className="panel-empty" data-testid="events-empty">오늘 일정 없음</p>;
     case "ready":
-      return (
-        <ul className="today-events" data-testid="today-events">
-          {state.data.map((event, index) => (
-            <li key={`${index}-${event.title}`}>
-              <span className="today-events__when">{event.startsAt ? formatSeoulTime(event.startsAt) : "종일"}</span>
-              <span className="today-events__title">{event.title}</span>
-            </li>
-          ))}
-        </ul>
-      );
+      return <EventList events={state.data} />;
   }
 }
 
