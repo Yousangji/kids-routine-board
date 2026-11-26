@@ -95,3 +95,15 @@ export function eachDay(from: RoutineDay, to: RoutineDay): readonly RoutineDay[]
   const count = Math.round((utcMsOfDay(to) - utcMsOfDay(from)) / MS_PER_DAY) + 1;
   return Array.from({ length: Math.max(count, 0) }, (_, offset) => addDays(from, offset));
 }
+
+const seoulClockText = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Seoul",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** `HH:MM` on the Seoul clock, for "fetched at" labels. */
+export function formatSeoulTime(instant: Instant): string {
+  return seoulClockText.format(new Date(instant));
+}

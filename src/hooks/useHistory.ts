@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { fetchEnvelope } from "@/lib/client/fetchEnvelope";
-import { eventsReplySchema, type EventsReply } from "@/lib/client/contracts";
+import { eventsReplySchema, type EventsReply } from "@/lib/api/contracts";
 import { addDays, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
 import { buildHistory, type History } from "@/lib/routine/history";
 import type { RoutineEvent } from "@/lib/routine/types";

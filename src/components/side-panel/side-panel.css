@@ -1,0 +1,157 @@
+.side-panel {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: var(--space-3);
+  height: 100%;
+  min-height: 0;
+}
+
+.panel-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  border: 3px solid var(--color-ink);
+}
+
+.panel-card__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 800;
+}
+
+.panel-card__time {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+/* Weather: bare pictures, no border, smaller than the buttons, so they do not read as buttons. */
+.weather-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.weather-pictures li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 78px;
+}
+
+.weather-pictures img {
+  width: 64px;
+  height: 64px;
+}
+
+.weather-pictures span {
+  color: var(--color-ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.panel-note {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+/* Events -------------------------------------------------------------- */
+.today-events {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-events li {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 16px;
+  background: var(--color-paper);
+  font-size: var(--text-body);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.today-events__when {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+/* "No events" is calm; "could not fetch" is loud and different in shape. */
+.panel-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink-soft);
+  font-weight: 700;
+}
+
+.panel-failed {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 3px dashed var(--color-warn);
+  border-radius: 16px;
+  background: oklch(95% 0.04 40);
+  font-weight: 800;
+}
+
+.panel-failed__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-warn);
+  color: var(--color-card);
+  font-weight: 900;
+}
+
+.panel-failed__retry {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  font-size: var(--text-small);
+  font-weight: 800;
+}
+
+.panel-loading {
+  height: 22px;
+  border-radius: 12px;
+  background: var(--color-paper-deep);
+  animation: panel-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes panel-pulse {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+@media (orientation: portrait) {
+  .side-panel {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+}

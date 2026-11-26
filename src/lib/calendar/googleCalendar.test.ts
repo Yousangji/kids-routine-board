@@ -1,0 +1,103 @@
+import { describe, expect, it, vi } from "vitest";
+import { UpstreamError } from "@/lib/api/upstream";
+import { asCalendarDay } from "@/lib/day/seoulDay";
+import { fetchTodayEvents } from "./googleCalendar";
+
+const DAY = asCalendarDay("2026-11-25");
+
+function deps(reply: { status?: number; body?: unknown; throws?: boolean }) {
+  const fetchImpl = vi.fn(async () => {
+    if (reply.throws) throw new TypeError("Load failed");
+    return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status ?? 200 });
+  });
+  return { fetchImpl: fetchImpl as unknown as typeof fetch, spy: fetchImpl, calendarId: "family@example.test", getAccessToken: async () => "token-for-test" };
+}
+
+async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
+  try {
+    await promise;
+  } catch (error) {
+    return error instanceof UpstreamError ? error.code : "not-upstream-error";
+  }
+  return undefined;
+}
+
+describe("fetchTodayEvents", () => {
+  it("reads the Seoul calendar day, with the access token", async () => {
+    const d = deps({ body: { items: [] } });
+    await fetchTodayEvents(DAY, d);
+    const [url, init] = d.spy.mock.calls[0] as unknown as [string, RequestInit];
+    const query = new URL(url).searchParams;
+    expect(url).toContain(`/calendars/${encodeURIComponent("family@example.test")}/events`);
+    expect(query.get("timeMin")).toBe("2026-11-25T00:00:00+09:00");
+    expect(query.get("timeMax")).toBe("2026-11-26T00:00:00+09:00");
+    expect(query.get("singleEvents")).toBe("true");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer token-for-test");
+  });
+
+  it("returns all-day events first, then timed events by start", async () => {
+    const d = deps({
+      body: {
+        items: [
+          { summary: "소풍 도시락", start: { dateTime: "2026-11-25T09:30:00+09:00" }, end: { dateTime: "2026-11-25T10:00:00+09:00" } },
+          { summary: "체육복 입고 등원", start: { date: "2026-11-25" }, end: { date: "2026-11-26" } },
+          { summary: "병원", start: { dateTime: "2026-11-25T08:00:00+09:00" }, end: { dateTime: "2026-11-25T08:30:00+09:00" } },
+        ],
+      },
+    });
+    expect(await fetchTodayEvents(DAY, d)).toEqual([
+      { title: "체육복 입고 등원", allDay: true, startsAt: null },
+      { title: "병원", allDay: false, startsAt: "2026-11-25T08:00:00+09:00" },
+      { title: "소풍 도시락", allDay: false, startsAt: "2026-11-25T09:30:00+09:00" },
+    ]);
+  });
+
+  it("returns an empty list for a day with no events", async () => {
+    expect(await fetchTodayEvents(DAY, deps({ body: {} }))).toEqual([]);
+    expect(await fetchTodayEvents(DAY, deps({ body: { items: [] } }))).toEqual([]);
+  });
+
+  it("leaves cancelled events out and names an untitled one", async () => {
+    const d = deps({
+      body: {
+        items: [
+          { summary: "취소됨", status: "cancelled", start: { date: "2026-11-25" }, end: { date: "2026-11-26" } },
+          { start: { date: "2026-11-25" }, end: { date: "2026-11-26" } },
+        ],
+      },
+    });
+    expect(await fetchTodayEvents(DAY, d)).toEqual([{ title: "(제목 없음)", allDay: true, startsAt: null }]);
+  });
+
+  it("fails with 'google_denied' when Google refuses the service account", async () => {
+    expect(await codeOf(fetchTodayEvents(DAY, deps({ status: 403, body: { error: { message: "secret detail" } } })))).toBe("google_denied");
+  });
+
+  it("fails with 'calendar_not_found' for 404", async () => {
+    expect(await codeOf(fetchTodayEvents(DAY, deps({ status: 404, body: {} })))).toBe("calendar_not_found");
+  });
+
+  it("fails with 'google_http' for other error statuses", async () => {
+    expect(await codeOf(fetchTodayEvents(DAY, deps({ status: 500, body: {} })))).toBe("google_http");
+  });
+
+  it("fails with 'google_network' when the call cannot be made", async () => {
+    expect(await codeOf(fetchTodayEvents(DAY, deps({ throws: true })))).toBe("google_network");
+  });
+
+  it("fails with 'google_shape' when the reply is not what was expected", async () => {
+    expect(await codeOf(fetchTodayEvents(DAY, deps({ body: { items: "nope" } })))).toBe("google_shape");
+    expect(await codeOf(fetchTodayEvents(DAY, deps({ body: { items: [{ summary: "x" }] } })))).toBe("google_shape");
+  });
+
+  it("fails with 'google_auth' when no access token can be had", async () => {
+    const d = { ...deps({ body: {} }), getAccessToken: async () => Promise.reject(new Error("invalid_grant")) };
+    expect(await codeOf(fetchTodayEvents(DAY, d))).toBe("google_auth");
+  });
+
+  it("never puts upstream detail in the error", async () => {
+    const d = deps({ status: 403, body: { error: { message: "secret detail" } } });
+    const error = await fetchTodayEvents(DAY, d).catch((e: unknown) => e);
+    expect(String((error as Error).message)).not.toContain("secret detail");
+  });
+});

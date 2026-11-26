@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dayConfigSchema, routineEventSchema } from "@/lib/api/schemas";
+import { dayConfigSchema, routineEventSchema } from "./schemas";
 
 /** What the server functions answer, as the screens parse it. */
 

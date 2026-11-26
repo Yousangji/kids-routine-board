@@ -1,0 +1,96 @@
+import { z } from "zod";
+import { WEATHER_RULES, type WeatherRules } from "@/config/weatherRules";
+import { UpstreamError } from "@/lib/api/upstream";
+import type { CalendarDay } from "@/lib/day/seoulDay";
+
+/** The day reduced to what the board needs. `null` means the service had no value for the window. */
+export type Forecast = {
+  readonly maxPrecipitationPercent: number | null;
+  readonly minApparentC: number | null;
+  readonly maxApparentC: number | null;
+  readonly maxPm25: number | null;
+  /** False when the air quality service failed, so a missing mask is not a "no mask needed". */
+  readonly airQualityAvailable: boolean;
+};
+
+type Deps = { readonly fetchImpl?: typeof fetch; readonly rules?: WeatherRules };
+
+const hourly = z.array(z.number().nullable());
+
+const forecastSchema = z
+  .object({
+    hourly: z.object({ time: z.array(z.string()), precipitation_probability: hourly, apparent_temperature: hourly }),
+  })
+  .refine(({ hourly: h }) => [h.precipitation_probability, h.apparent_temperature].every((list) => list.length === h.time.length));
+
+const airSchema = z
+  .object({ hourly: z.object({ time: z.array(z.string()), pm2_5: hourly }) })
+  .refine(({ hourly: h }) => h.pm2_5.length === h.time.length);
+
+function windowQuery(day: CalendarDay, rules: WeatherRules, hourlyFields: string): string {
+  return new URLSearchParams({
+    latitude: String(rules.latitude),
+    longitude: String(rules.longitude),
+    hourly: hourlyFields,
+    timezone: rules.timezone,
+    start_date: day,
+    end_date: day,
+  }).toString();
+}
+
+async function getJson(url: string, fetchImpl: typeof fetch, prefix: "weather" | "air"): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetchImpl(url);
+  } catch {
+    throw new UpstreamError(`${prefix}_network`);
+  }
+  if (!response.ok) throw new UpstreamError(`${prefix}_http`);
+  return response.json().catch(() => null);
+}
+
+/** Values of the hours inside the forecast window, nulls dropped. */
+function inWindow(times: readonly string[], values: readonly (number | null)[], rules: WeatherRules): number[] {
+  return values.flatMap((value, index) => {
+    const hour = Number(times[index]?.slice(11, 13));
+    return value !== null && hour >= rules.fromHour && hour <= rules.toHour ? [value] : [];
+  });
+}
+
+const maxOf = (values: readonly number[]) => (values.length ? Math.max(...values) : null);
+const minOf = (values: readonly number[]) => (values.length ? Math.min(...values) : null);
+
+async function fetchAirQuality(day: CalendarDay, rules: WeatherRules, fetchImpl: typeof fetch): Promise<number | null | undefined> {
+  try {
+    const url = `https://air-quality-api.open-meteo.com/v1/air-quality?${windowQuery(day, rules, "pm2_5")}`;
+    const parsed = airSchema.safeParse(await getJson(url, fetchImpl, "air"));
+    if (!parsed.success) return undefined;
+    return maxOf(inWindow(parsed.data.hourly.time, parsed.data.hourly.pm2_5, rules));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Precipitation, apparent temperature and PM2.5 for the 08:00 to 19:00 window of one day.
+ * The forecast is required (UpstreamError otherwise); air quality is best effort.
+ */
+export async function fetchOutingForecast(day: CalendarDay, deps: Deps = {}): Promise<Forecast> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const rules = deps.rules ?? WEATHER_RULES;
+  const forecastUrl = `https://api.open-meteo.com/v1/forecast?${windowQuery(day, rules, "precipitation_probability,apparent_temperature")}`;
+
+  const [raw, pm25] = await Promise.all([getJson(forecastUrl, fetchImpl, "weather"), fetchAirQuality(day, rules, fetchImpl)]);
+  const parsed = forecastSchema.safeParse(raw);
+  if (!parsed.success) throw new UpstreamError("weather_shape");
+
+  const { time, precipitation_probability, apparent_temperature } = parsed.data.hourly;
+  const apparent = inWindow(time, apparent_temperature, rules);
+  return {
+    maxPrecipitationPercent: maxOf(inWindow(time, precipitation_probability, rules)),
+    minApparentC: minOf(apparent),
+    maxApparentC: maxOf(apparent),
+    maxPm25: pm25 ?? null,
+    airQualityAvailable: pm25 !== undefined,
+  };
+}

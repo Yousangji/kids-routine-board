@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   asCalendarDay,
+  formatSeoulTime,
   asRoutineDay,
   monthOf,
   toCalendarDay,
@@ -81,5 +82,12 @@ describe("monthOf", () => {
     const month = monthOf(asRoutineDay("2026-02-10"));
     expect(month.first).toBe("2026-02-01");
     expect(month.last).toBe("2026-02-28");
+  });
+});
+
+describe("formatSeoulTime", () => {
+  it("shows the Seoul clock, not the UTC or device clock", () => {
+    expect(formatSeoulTime("2026-11-25T22:05:00Z")).toBe("07:05");
+    expect(formatSeoulTime("2026-11-25T15:00:00Z")).toBe("00:00");
   });
 });

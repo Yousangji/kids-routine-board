@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { Board } from "@/components/board/Board";
 import { CompletionOverlay } from "@/components/history/CompletionOverlay";
 import { HistoryView } from "@/components/history/HistoryView";
+import { SidePanel } from "@/components/side-panel/SidePanel";
 import { SectionTabs } from "@/components/board/SectionTabs";
 import { useEventSync } from "@/hooks/useEventSync";
+import { usePanelData } from "@/hooks/usePanelData";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
 import { useRoutineDay } from "@/hooks/useRoutineDay";
 import "./app.css";
@@ -12,7 +15,14 @@ import "./app.css";
 export function BoardApp() {
   const clock = useRoutineClock();
   const sync = useEventSync();
+  const panel = usePanelData();
   const routine = useRoutineDay(clock.day, { onRecord: sync.record });
+
+  const needsUnlock = sync.unauthorized || panel.unauthorized;
+
+  useEffect(() => {
+    if (needsUnlock) window.location.replace("/unlock");
+  }, [needsUnlock]);
 
   return (
     <main className="app">
@@ -33,6 +43,9 @@ export function BoardApp() {
             onClose={routine.dismissCompleted}
           />
         ) : null}
+      </div>
+      <div className="app__panel">
+        <SidePanel panel={panel} />
       </div>
     </main>
   );
