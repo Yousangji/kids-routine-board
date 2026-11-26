@@ -36,7 +36,10 @@ export function Stamp({ fresh, lifting = false }: Props) {
   return (
     <span className="stamp" aria-hidden="true" data-testid="stamp" data-fresh={fresh} data-lifting={lifting || undefined}>
       {fresh ? <span className="stamp__shadow" /> : null}
-      <Seal className="stamp__mark" />
+      <span className="stamp__mark">
+        <Seal className="stamp__knockout" knockout />
+        <Seal className="stamp__ink" />
+      </span>
       {fresh ? (
         <>
           <Handle />
