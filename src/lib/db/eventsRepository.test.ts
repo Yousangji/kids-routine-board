@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import postgres, { type Sql } from "postgres";
@@ -21,6 +21,7 @@ let db: PGlite;
 let server: PGLiteSocketServer;
 let sql: Sql;
 let repository: EventsRepository;
+let migrationNames: readonly string[] = [];
 
 beforeAll(async () => {
   db = await PGlite.create();
@@ -29,8 +30,10 @@ beforeAll(async () => {
   const address = server.getServerConn();
   const url = `postgres://postgres@${address}/postgres`;
   sql = postgres(url, connectionOptions(url));
-  const migration = await readFile(new URL("../../../db/migrations/001_init.sql", import.meta.url), "utf8");
-  await applyMigrations(sql, [{ name: "001_init.sql", sql: migration }]);
+  const directory = new URL("../../../db/migrations/", import.meta.url);
+  const names = (await readdir(directory)).filter((name) => name.endsWith(".sql")).sort();
+  migrationNames = names;
+  await applyMigrations(sql, await Promise.all(names.map(async (name) => ({ name, sql: await readFile(new URL(name, directory), "utf8") }))));
   repository = createEventsRepository(sql);
 }, 60_000);
 
@@ -48,8 +51,14 @@ describe("applyMigrations", () => {
   it("applies a file once and records it", async () => {
     const again = await applyMigrations(sql, [{ name: "001_init.sql", sql: "select 1/0" }]);
     expect(again).toEqual([]);
-    const rows = await sql`select name from schema_migrations`;
-    expect(rows.map((row) => row.name)).toEqual(["001_init.sql"]);
+    const rows = await sql`select name from schema_migrations order by name`;
+    expect(rows.map((row) => row.name)).toEqual(migrationNames);
+  });
+
+  it("locks every table, the migration record included, for Supabase's API roles", async () => {
+    const rows = await sql`select relname, relrowsecurity from pg_class where relname in ('routine_events', 'day_configs', 'schema_migrations')`;
+    expect(rows).toHaveLength(3);
+    expect(rows.every((row) => row.relrowsecurity === true)).toBe(true);
   });
 
   it("rolls a failing file back and does not record it", async () => {
