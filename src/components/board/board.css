@@ -195,10 +195,15 @@
 }
 
 /* the same arch of the section's ink on every card, as tall as the card allows, never a ribbon */
+.routine-button {
+  --arch-w: min(88cqw, 96cqh);
+  --arch-h: min(94cqh, 160cqw);
+}
+
 .routine-button__disc {
   position: absolute;
-  width: min(88cqw, 96cqh);
-  height: min(94cqh, 160cqw);
+  width: var(--arch-w);
+  height: var(--arch-h);
   border-radius: 50% 50% 10% 10% / 38% 38% 8% 8%;
   background: var(--ink-field);
   transition: translate var(--duration-fast) var(--ease-out-expo);
@@ -221,11 +226,6 @@
   height: min(82cqw, 80cqh);
   object-fit: contain;
   transition: transform var(--duration-normal) var(--ease-out-expo);
-}
-
-/* Done: the picture steps up and to the left, leaving the lower right for the seal. */
-.routine-button.is-done .routine-button__picture {
-  transform: translate(-10cqmin, -7cqmin) scale(0.9);
 }
 
 .routine-button__label {

@@ -1,20 +1,30 @@
 /*
- * The done stamp, printed over the lower right of the picture. Its size comes from the picture area's short
- * side (62%) and it sits 5% in from that area's corner, so on every card shape, in both orientations, it stays
- * inside the card. Pressed fresh: the wooden 도장 drops in from above while its halftone shadow tightens on
- * the paper; on the frame it touches the impression is there and the paper gives; then it lifts straight off,
- * opaque until it has left the card. Undone: the impression lifts away. Only transform and opacity move.
+ * The done stamp, printed in the lower right of the card's ink arch. Its size comes from the arch's short
+ * side (55% on the tall landscape cards, 50% on the squarer portrait ones), so more than half of the picture
+ * always shows and the child can still tell which step it was; the picture itself does not move. Pressed
+ * fresh: the wooden 도장 drops in from past the card's top edge while its halftone shadow tightens on the
+ * paper; on the frame it touches the impression is there and the paper gives; then it lifts straight up and
+ * out of the card, fully opaque the whole way: it leaves by moving, never by fading over the picture.
+ * Undone: the impression lifts away. Only transform and opacity move.
  */
 .stamp {
-  --seal-size: 62cqmin;
+  --seal-share: 0.55;
+  --seal-size: calc(var(--seal-share) * min(var(--arch-w), var(--arch-h)));
+  --seal-inset: calc(0.04 * var(--arch-w));
   position: absolute;
-  right: 5cqmin;
-  bottom: 5cqmin;
+  right: calc((100cqw - var(--arch-w)) / 2 + var(--seal-inset));
+  bottom: calc((100cqh - var(--arch-h)) / 2 + var(--seal-inset));
   z-index: 2;
   display: grid;
   width: var(--seal-size);
   aspect-ratio: 1;
   pointer-events: none;
+}
+
+@media (orientation: portrait) {
+  .stamp {
+    --seal-share: 0.47;
+  }
 }
 
 .stamp > * {
@@ -121,16 +131,16 @@
 }
 
 /*
- * 0–38% falling from past the card's top edge (cqh: the picture area's height), 38% touches, 38–54% presses
- * and settles, then it lifts within the card, shrinking as it rises, fully opaque until the last 80ms.
+ * 0–38% falling from past the card's top edge (cqh: the picture area's height), 38% touches, 38–56% presses
+ * and settles, then it lifts straight up, gathering speed, until it is wholly above the card's top edge
+ * (110cqh), where the card's clip hides it. Opaque on every frame.
  */
 @keyframes stamp-handle {
   0% { transform: translateY(-100cqh) scale(1.06); animation-timing-function: var(--ease-press); }
   38% { transform: translateY(0) scale(1); animation-timing-function: ease-out; }
   45% { transform: translateY(3%) scale(1.03, 0.93); }
-  56% { transform: translateY(0) scale(1); opacity: 1; animation-timing-function: var(--ease-out-expo); }
-  92% { transform: translateY(-26cqh) scale(0.78); opacity: 1; animation-timing-function: linear; }
-  100% { transform: translateY(-28cqh) scale(0.76); opacity: 0; }
+  56% { transform: translateY(0) scale(1); animation-timing-function: var(--ease-lift); }
+  100% { transform: translateY(-110cqh) scale(1); }
 }
 
 @keyframes stamp-shadow {
