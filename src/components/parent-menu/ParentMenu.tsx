@@ -5,6 +5,7 @@ import { PARENT_MENU_HOLD_MS, ROUTINE } from "@/config/routine";
 import type { EventSync } from "@/hooks/useEventSync";
 import type { PanelData } from "@/hooks/usePanelData";
 import type { RoutineDayApi } from "@/hooks/useRoutineDay";
+import { recentErrorLines, type ErrorLine, type PanelProblem } from "@/lib/client/recentErrors";
 import "./parent-menu.css";
 
 type Props = {
@@ -15,11 +16,11 @@ type Props = {
 
 const BUILD_VERSION = process.env.NEXT_PUBLIC_BUILD_VERSION ?? "unknown";
 
-function panelProblems(panel: PanelData): string[] {
-  const problems: string[] = [];
-  if (panel.calendar.status === "failed") problems.push(`일정: ${panel.calendar.reason}`);
-  if (panel.weather.status === "failed") problems.push(`날씨: ${panel.weather.reason}`);
-  return problems;
+function panelProblems(panel: PanelData): PanelProblem[] {
+  return [
+    ...(panel.calendar.status === "failed" ? [{ source: "calendar" as const, code: panel.calendar.reason }] : []),
+    ...(panel.weather.status === "failed" ? [{ source: "weather" as const, code: panel.weather.reason }] : []),
+  ];
 }
 
 /** A toggle printed like a card on the board: its picture on the section's plate, or on hatch when it is off for today. */
@@ -77,7 +78,7 @@ function TodayToggles({ routine }: { readonly routine: RoutineDayApi }) {
   );
 }
 
-type DeviceFactsProps = { readonly routine: RoutineDayApi; readonly sync: EventSync; readonly errors: readonly string[] };
+type DeviceFactsProps = { readonly routine: RoutineDayApi; readonly sync: EventSync; readonly errors: readonly ErrorLine[] };
 
 function DeviceFacts({ routine, sync, errors }: DeviceFactsProps) {
   return (
@@ -91,7 +92,20 @@ function DeviceFacts({ routine, sync, errors }: DeviceFactsProps) {
         <dt>따로 둔 기록</dt>
         <dd data-testid="set-aside-count">{sync.setAside + routine.unreadable}개</dd>
         <dt>최근 오류</dt>
-        <dd data-testid="recent-errors">{errors.length ? errors.join(" / ") : "없음"}</dd>
+        <dd data-testid="recent-errors">
+          {errors.length ? (
+            <ul className="parent-menu__errors">
+              {errors.map((line, index) => (
+                <li key={`${index}-${line.text}`}>
+                  {line.time ? <span className="parent-menu__error-time">{line.time}</span> : null}
+                  <span>{line.text}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            "없음"
+          )}
+        </dd>
         <dt>빌드 버전</dt>
         <dd data-testid="build-version">{BUILD_VERSION}</dd>
       </dl>
@@ -135,10 +149,7 @@ export function ParentMenu({ routine, sync, panel }: Props) {
     if (event.key === "Enter" && event.shiftKey) setOpen(true);
   };
 
-  const errors = [
-    ...[...routine.saveErrors, ...sync.recentErrors()].map((entry) => `${entry.at.slice(11, 16)} ${entry.message}`),
-    ...panelProblems(panel),
-  ];
+  const errors = recentErrorLines([...routine.saveErrors, ...sync.recentErrors()], panelProblems(panel));
 
   return (
     <>
