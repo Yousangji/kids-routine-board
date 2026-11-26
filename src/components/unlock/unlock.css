@@ -1,30 +1,49 @@
-/* The first page of the book: the seal, one line, one field. Parent only, so it speaks in the quiet face. */
+/*
+ * The book's title page: a paper sheet on the yellow halftone, the 참 잘했어요 seal printed large on it, and
+ * the form set like the almanac column (a heavy rule, quiet words, one field). Parent only.
+ */
 .unlock {
+  --dot: var(--riso-yellow);
   display: grid;
   place-items: center;
   min-height: 100dvh;
   padding: var(--space-5);
-  background: var(--page-morning);
 }
 
-.unlock__card {
+.unlock__sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-7);
+  width: min(100%, 900px);
+  padding: var(--space-7) var(--space-7) var(--space-7) var(--space-6);
+  border-radius: var(--radius-page);
+  background: var(--paper-sheet);
+  /* the pink plate under the sheet, slipped off register */
+  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--riso-pink);
+}
+
+.unlock__seal {
+  justify-self: center;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  color: var(--seal);
+  mix-blend-mode: multiply;
+  transform: rotate(-12deg);
+}
+
+.unlock__form {
   display: grid;
   gap: var(--space-4);
-  width: min(100%, 460px);
-  padding: var(--space-6) var(--space-6) var(--space-5);
-  border-radius: var(--radius-print);
-  background: var(--paper-sheet);
-  box-shadow: var(--lift-2);
+  padding-top: var(--space-3);
+  border-top: var(--rule-heavy);
 }
 
-.unlock__icon {
-  justify-self: center;
-  width: 88px;
-  height: 88px;
-  margin-top: calc(var(--space-7) * -1 - var(--space-4));
-  border-radius: 22px;
-  box-shadow: var(--lift-1);
-  transform: rotate(-6deg);
+.unlock__kicker {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caption);
 }
 
 .unlock__title {
@@ -33,23 +52,23 @@
   font-size: var(--text-title);
   font-weight: 400;
   line-height: 1.25;
-  text-align: center;
 }
 
 .unlock__hint {
   margin: 0;
   color: var(--ink-soft);
   font-size: var(--text-small);
-  text-align: center;
 }
 
+/* the field is a ruled line to write on, as in a printed form */
 .unlock__input {
   width: 100%;
   min-height: 52px;
-  padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-print);
-  background: var(--paper);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 1.25rem;
@@ -58,39 +77,50 @@
 }
 
 .unlock__input:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
 }
 
 .unlock__submit {
   min-height: 56px;
   padding: 0 var(--space-5);
   border: 0;
-  border-radius: var(--radius-cut);
-  background: var(--field-morning);
-  color: var(--ink);
+  border-radius: var(--radius-print);
+  background: var(--ink);
+  color: var(--paper-sheet);
   font-family: var(--font-display);
   font-size: 1.35rem;
-  box-shadow: var(--lift-1);
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }
 
-.unlock__submit:active { transform: translateY(2px) scale(0.98); }
-.unlock__submit:disabled { cursor: default; opacity: 0.55; }
+.unlock__submit:active { transform: translateY(2px); }
+.unlock__submit:disabled { cursor: default; opacity: 0.4; }
 
 .unlock__error {
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border: 2px dashed var(--seal-text);
+  border: 1.5px dashed var(--seal-text);
   border-radius: var(--radius-print);
-  background: var(--seal-wash);
   color: var(--seal-text);
-  text-align: center;
 }
 
 .unlock__back {
-  justify-self: center;
-  padding: var(--space-2);
+  justify-self: start;
+  padding: var(--space-2) 0;
   color: var(--ink-soft);
   font-size: var(--text-small);
+  text-underline-offset: 4px;
+}
+
+@media (orientation: portrait) {
+  .unlock__sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    width: min(100%, 560px);
+    padding: var(--space-6);
+  }
+
+  .unlock__seal {
+    width: 220px;
+  }
 }
