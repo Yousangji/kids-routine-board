@@ -11,10 +11,6 @@ const BY_ID: ReadonlyMap<string, CatalogItem> = new Map(ITEMS.map((item) => [ite
 
 export const SECTION_IDS: readonly SectionId[] = ROUTINE.map((section) => section.id);
 
-export function isItemId(value: string): value is ItemId {
-  return BY_ID.has(value);
-}
-
 export function isSectionId(value: string): value is SectionId {
   return (SECTION_IDS as readonly string[]).includes(value);
 }

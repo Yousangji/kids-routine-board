@@ -1,6 +1,6 @@
 import postgres, { type Sql, type TransactionSql } from "postgres";
 import { z } from "zod";
-import { dayConfigSchema, routineEventSchema } from "@/lib/api/schemas";
+import { recordedDayConfigSchema, recordedEventSchema } from "@/lib/api/schemas";
 import { loadDbEnv } from "@/lib/env";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 import type { DayConfig, RoutineEvent } from "@/lib/routine/types";
@@ -45,7 +45,7 @@ async function upsertOne(sql: Executor, config: DayConfig): Promise<void> {
 
 function toEvent(row: z.infer<typeof eventRowSchema>): RoutineEvent | null {
   const occurredAt = row.occurred_at instanceof Date ? row.occurred_at.toISOString() : new Date(row.occurred_at).toISOString();
-  const parsed = routineEventSchema.safeParse({
+  const parsed = recordedEventSchema.safeParse({
     id: row.id,
     day: row.day,
     kind: row.kind,
@@ -57,14 +57,14 @@ function toEvent(row: z.infer<typeof eventRowSchema>): RoutineEvent | null {
 }
 
 function toConfig(row: z.infer<typeof configRowSchema>): DayConfig | null {
-  const parsed = dayConfigSchema.safeParse({ day: row.day, items: row.items });
+  const parsed = recordedDayConfigSchema.safeParse({ day: row.day, items: row.items });
   return parsed.success ? parsed.data : null;
 }
 
 function keepValid<T>(what: string, rows: readonly (T | null)[]): readonly T[] {
   const valid = rows.filter((row): row is T => row !== null);
   if (valid.length < rows.length) {
-    console.error(`[db] ${rows.length - valid.length} ${what} row(s) did not match the current routine config and were left out`);
+    console.error(`[db] ${rows.length - valid.length} ${what} row(s) were malformed and left out`);
   }
   return valid;
 }

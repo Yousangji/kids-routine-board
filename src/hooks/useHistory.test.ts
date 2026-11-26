@@ -2,7 +2,7 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addDays, asRoutineDay, weekOf } from "@/lib/day/seoulDay";
-import { doneAll, fullDayConfig } from "@/lib/routine/testing";
+import { doneAll, fullDayConfig, itemEvent } from "@/lib/routine/testing";
 import type { RoutineEvent } from "@/lib/routine/types";
 import { historyRange, useHistory } from "./useHistory";
 
@@ -33,6 +33,15 @@ describe("useHistory", () => {
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(fetchImpl).toHaveBeenCalledWith(expect.stringContaining(`from=${historyRange(THIS_WEEK.end).from}&to=${THIS_WEEK.end}`), expect.anything());
     expect(result.current.history.weeks).toHaveLength(8);
+    expect(result.current.history.weeks.at(-1)?.days[0]?.state).toBe("kept");
+  });
+
+  it("reads days whose stored items were removed from the routine since", async () => {
+    const monday = THIS_WEEK.start;
+    const oldConfig = { day: monday, items: { morning: ["morning.removed"], outing: [], evening: [] } };
+    const body = { ok: true, data: { events: [itemEvent(monday, "done", "morning.removed", 1)], dayConfigs: [oldConfig] }, error: null };
+    const { result } = renderHook(() => useHistory({ to: THIS_WEEK.end, today: TODAY, fetchImpl: server([], 200, body) }));
+    await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.history.weeks.at(-1)?.days[0]?.state).toBe("kept");
   });
 

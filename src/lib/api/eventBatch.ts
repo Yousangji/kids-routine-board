@@ -1,11 +1,11 @@
 import { z } from "zod";
 import type { ErrorBody } from "./response";
 import {
-  dayConfigSchema,
+  recordedDayConfigSchema,
+  recordedEventSchema,
   isDayWithinWindow,
   MAX_DAY_CONFIGS_PER_BATCH,
   MAX_EVENTS_PER_BATCH,
-  routineEventSchema,
 } from "./schemas";
 import type { DayConfig, RoutineEvent } from "@/lib/routine/types";
 
@@ -37,7 +37,7 @@ export function parseEventBatch(raw: unknown, now: Date): ParsedBatch {
   const shell = shellSchema.safeParse(raw);
   if (!shell.success) return fail({ code: "invalid_body" });
 
-  const checked = shell.data.events.map((candidate) => ({ candidate, result: routineEventSchema.safeParse(candidate) }));
+  const checked = shell.data.events.map((candidate) => ({ candidate, result: recordedEventSchema.safeParse(candidate) }));
   const rejected = checked.filter(({ result }) => !result.success).map(({ candidate }) => candidate);
   if (rejected.length > 0) return fail({ code: "invalid_event", eventIds: idsOf(rejected) });
   const events = checked.flatMap(({ result }) => (result.success ? [result.data] : []));
@@ -45,7 +45,7 @@ export function parseEventBatch(raw: unknown, now: Date): ParsedBatch {
   const outOfRange = events.filter((event) => !isDayWithinWindow(event.day, now));
   if (outOfRange.length > 0) return fail({ code: "day_out_of_range", eventIds: outOfRange.map((event) => event.id) });
 
-  const configs = shell.data.dayConfigs.map((candidate) => dayConfigSchema.safeParse(candidate));
+  const configs = shell.data.dayConfigs.map((candidate) => recordedDayConfigSchema.safeParse(candidate));
   const dayConfigs = configs.flatMap((result) => (result.success ? [result.data] : []));
   if (dayConfigs.length < configs.length) return fail({ code: "invalid_day_config" });
   if (dayConfigs.some((config) => !isDayWithinWindow(config.day, now))) return fail({ code: "day_out_of_range" });

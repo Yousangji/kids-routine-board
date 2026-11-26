@@ -2,7 +2,13 @@ import type { ROUTINE } from "@/config/routine";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 
 export type SectionId = (typeof ROUTINE)[number]["id"];
+/** An item on the board today: only ids in the routine config. New presses use this. */
 export type ItemId = (typeof ROUTINE)[number]["items"][number]["id"];
+/**
+ * An item id as stored in the history: `<section>.<name>`. It may name an item that has since been
+ * removed from the routine config, so reading history never checks it against the config.
+ */
+export type RecordedItemId = `${SectionId}.${string}`;
 
 export type ItemEventKind = "done" | "undo" | "skip" | "unskip";
 export type DayEventKind = "rest" | "unrest";
@@ -18,7 +24,7 @@ type EventBase = {
 export type ItemEvent = EventBase & {
   readonly kind: ItemEventKind;
   readonly section: SectionId;
-  readonly itemId: ItemId;
+  readonly itemId: RecordedItemId;
 };
 
 /** `rest` and `unrest` apply to the whole day, so they carry no section or item. */
@@ -34,7 +40,7 @@ export type RoutineEvent = ItemEvent | DayEvent;
 /** The items that were on the board on a given day, per section. */
 export type DayConfig = {
   readonly day: RoutineDay;
-  readonly items: Readonly<Record<SectionId, readonly ItemId[]>>;
+  readonly items: Readonly<Record<SectionId, readonly RecordedItemId[]>>;
 };
 
 export type ItemState = "done" | "todo" | "skipped";

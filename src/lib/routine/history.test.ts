@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, asRoutineDay, weekOf } from "@/lib/day/seoulDay";
 import { buildHistory } from "./history";
-import { dayEvent, doneAll, fullDayConfig } from "./testing";
+import { dayEvent, doneAll, fullDayConfig, itemEvent } from "./testing";
 
 const TODAY = asRoutineDay("2026-11-25"); // Wednesday
 const THIS_WEEK = weekOf(TODAY);
@@ -27,6 +27,14 @@ describe("buildHistory", () => {
     const narrowed = { day: monday, items: { ...fullDayConfig(monday).items, morning: ["morning.wash"] as const, outing: [], evening: [] } };
     const events = doneAll(monday, ["morning"]).filter((event) => event.itemId === "morning.wash");
     const history = buildHistory({ from: THIS_WEEK.start, to: THIS_WEEK.end, events, dayConfigs: [narrowed], today: TODAY });
+    expect(history.weeks[0]?.days[0]?.state).toBe("kept");
+  });
+
+  it("keeps a past day kept when its stored config lists an item removed from the routine since", () => {
+    const monday = THIS_WEEK.start;
+    const oldConfig = { day: monday, items: { morning: ["morning.removed"], outing: [], evening: [] } } as const;
+    const events = [itemEvent(monday, "done", "morning.removed", 1)];
+    const history = buildHistory({ from: THIS_WEEK.start, to: THIS_WEEK.end, events, dayConfigs: [oldConfig], today: TODAY });
     expect(history.weeks[0]?.days[0]?.state).toBe("kept");
   });
 

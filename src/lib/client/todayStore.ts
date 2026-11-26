@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { routineDaySchema, routineEventSchema } from "@/lib/api/schemas";
+import { recordedEventSchema, routineDaySchema } from "@/lib/api/schemas";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 import type { RoutineEvent } from "@/lib/routine/types";
 import { deviceKv } from "./deviceStore";
 
 const KEY = "today:v1";
 
-const storedSchema = z.object({ day: routineDaySchema, events: z.array(routineEventSchema) });
+const storedSchema = z.object({ day: routineDaySchema, events: z.array(recordedEventSchema) });
 
 let writes: Promise<unknown> = Promise.resolve();
 

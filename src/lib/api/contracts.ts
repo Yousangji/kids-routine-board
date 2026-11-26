@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { dayConfigSchema, routineEventSchema } from "./schemas";
+import { recordedDayConfigSchema, recordedEventSchema } from "./schemas";
 
 /** What the server functions answer, as the screens parse it. */
 
 export const eventsReplySchema = z.object({
-  events: z.array(routineEventSchema),
-  dayConfigs: z.array(dayConfigSchema),
+  events: z.array(recordedEventSchema),
+  dayConfigs: z.array(recordedDayConfigSchema),
 });
 
 export const calendarReplySchema = z.object({

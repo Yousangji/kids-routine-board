@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { addDays, asRoutineDay, toRoutineDay, type RoutineDay } from "@/lib/day/seoulDay";
-import { isItemId, isSectionId, SECTION_IDS, sectionOfItem } from "@/lib/routine/catalog";
-import type { ItemId, SectionId } from "@/lib/routine/types";
+import { isSectionId, SECTION_IDS } from "@/lib/routine/catalog";
+import type { RecordedItemId, SectionId } from "@/lib/routine/types";
 
 export const MAX_EVENTS_PER_BATCH = 100;
 export const MAX_DAY_CONFIGS_PER_BATCH = 62;
@@ -25,7 +25,18 @@ const dayText = z
 export const routineDaySchema = dayText.transform((value) => asRoutineDay(value));
 
 const sectionIdSchema = z.custom<SectionId>((value) => typeof value === "string" && isSectionId(value));
-const itemIdSchema = z.custom<ItemId>((value) => typeof value === "string" && isItemId(value));
+
+/** `<section>.<name>`, the shape every item id has, whether or not the routine config still lists it. */
+const RECORDED_ITEM_ID = /^[a-z]+\.[a-z0-9][a-z0-9_-]{0,63}$/;
+
+function isRecordedItemIdOf(section: SectionId, value: unknown): value is RecordedItemId {
+  return typeof value === "string" && RECORDED_ITEM_ID.test(value) && value.startsWith(`${section}.`);
+}
+
+const recordedItemIdSchema = z.custom<RecordedItemId>(
+  (value) => SECTION_IDS.some((section) => isRecordedItemIdOf(section, value)),
+  "not a well-formed item id",
+);
 
 const eventBase = {
   id: z.uuid(),
@@ -38,9 +49,9 @@ const itemEventSchema = z
     ...eventBase,
     kind: z.enum(["done", "undo", "skip", "unskip"]),
     section: sectionIdSchema,
-    itemId: itemIdSchema,
+    itemId: recordedItemIdSchema,
   })
-  .refine((event) => sectionOfItem(event.itemId) === event.section, "item does not belong to the section");
+  .refine((event) => isRecordedItemIdOf(event.section, event.itemId), "item does not belong to the section");
 
 const dayEventSchema = z.object({
   ...eventBase,
@@ -49,17 +60,23 @@ const dayEventSchema = z.object({
   itemId: z.null(),
 });
 
-export const routineEventSchema = z.union([itemEventSchema, dayEventSchema]);
+/**
+ * A press as it is stored and sent: checks shape only, never the current routine config.
+ * History outlives config edits, so an item removed since is still a valid record.
+ * Presses made on the board are limited to today's items by the `ItemId` type instead.
+ */
+export const recordedEventSchema = z.union([itemEventSchema, dayEventSchema]);
 
-const itemList = z.array(itemIdSchema).max(30);
+const itemList = z.array(recordedItemIdSchema).max(30);
 
-export const dayConfigSchema = z
+/** The items a day had, as stored. Like `recordedEventSchema`, it does not consult the current config. */
+export const recordedDayConfigSchema = z
   .object({
     day: routineDaySchema,
     items: z.object({ morning: itemList, outing: itemList, evening: itemList }),
   })
   .refine(
-    (config) => SECTION_IDS.every((section) => config.items[section].every((id) => sectionOfItem(id) === section)),
+    (config) => SECTION_IDS.every((section) => config.items[section].every((id) => isRecordedItemIdOf(section, id))),
     "item listed under the wrong section",
   );
 

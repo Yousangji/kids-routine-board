@@ -4,8 +4,8 @@ import type {
   DayConfig,
   DayDerived,
   DayState,
-  ItemId,
   ItemState,
+  RecordedItemId,
   RoutineEvent,
   SectionId,
   SectionState,
@@ -25,15 +25,15 @@ function ordered(events: readonly RoutineEvent[], day: RoutineDay): readonly Rou
     .map(({ event }) => event);
 }
 
-function lastKindByItem(events: readonly RoutineEvent[]): ReadonlyMap<ItemId, RoutineEvent["kind"]> {
-  const done = new Map<ItemId, RoutineEvent["kind"]>();
-  const skip = new Map<ItemId, RoutineEvent["kind"]>();
+function lastKindByItem(events: readonly RoutineEvent[]): ReadonlyMap<RecordedItemId, RoutineEvent["kind"]> {
+  const done = new Map<RecordedItemId, RoutineEvent["kind"]>();
+  const skip = new Map<RecordedItemId, RoutineEvent["kind"]>();
   for (const event of events) {
     if (event.itemId === null) continue;
     if (event.kind === "done" || event.kind === "undo") done.set(event.itemId, event.kind);
     if (event.kind === "skip" || event.kind === "unskip") skip.set(event.itemId, event.kind);
   }
-  const merged = new Map<ItemId, RoutineEvent["kind"]>(done);
+  const merged = new Map<RecordedItemId, RoutineEvent["kind"]>(done);
   for (const [id, kind] of skip) if (kind === "skip") merged.set(id, "skip");
   return merged;
 }
@@ -43,7 +43,7 @@ function itemState(last: RoutineEvent["kind"] | undefined): ItemState {
   return last === "done" ? "done" : "todo";
 }
 
-function sectionState(ids: readonly ItemId[], last: ReadonlyMap<ItemId, RoutineEvent["kind"]>): SectionState {
+function sectionState(ids: readonly RecordedItemId[], last: ReadonlyMap<RecordedItemId, RoutineEvent["kind"]>): SectionState {
   const items = Object.fromEntries(ids.map((id) => [id, itemState(last.get(id))]));
   const states = Object.values(items);
   const applicable = states.filter((state) => state !== "skipped");

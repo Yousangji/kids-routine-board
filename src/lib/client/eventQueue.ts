@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { routineEventSchema } from "@/lib/api/schemas";
+import { recordedEventSchema } from "@/lib/api/schemas";
 import { currentDayConfig } from "@/lib/routine/dayConfig";
 import type { DayConfig, RoutineEvent } from "@/lib/routine/types";
 import type { RoutineDay } from "@/lib/day/seoulDay";
@@ -26,7 +26,7 @@ type Options = {
   readonly dayConfigFor?: (day: RoutineDay) => DayConfig;
 };
 
-const queueSchema = z.array(routineEventSchema);
+const queueSchema = z.array(recordedEventSchema);
 
 const okReply = z.object({ ok: z.literal(true), data: z.object({ acceptedIds: z.array(z.string()) }) });
 const errorReply = z.object({

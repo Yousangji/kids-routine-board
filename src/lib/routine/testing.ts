@@ -1,7 +1,7 @@
 import { asRoutineDay } from "@/lib/day/seoulDay";
-import { itemIdsOf, sectionOfItem } from "./catalog";
+import { itemIdsOf } from "./catalog";
 import { currentDayConfig } from "./dayConfig";
-import type { DayEvent, DayEventKind, ItemEvent, ItemEventKind, ItemId, RoutineEvent, SectionId } from "./types";
+import type { DayEvent, DayEventKind, ItemEvent, ItemEventKind, RecordedItemId, RoutineEvent, SectionId } from "./types";
 
 /** Builders for tests. Not imported by app code. */
 
@@ -13,13 +13,14 @@ function minuteToIso(minute: number): string {
   return new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString();
 }
 
-export function itemEvent(day: string, kind: ItemEventKind, itemId: ItemId, minute: number, id?: string): ItemEvent {
+/** `itemId` may be one that is no longer in the routine config, as old history can hold. */
+export function itemEvent(day: string, kind: ItemEventKind, itemId: RecordedItemId, minute: number, id?: string): ItemEvent {
   counter += 1;
   return {
     id: id ?? `00000000-0000-4000-8000-${String(counter).padStart(12, "0")}`,
     day: asRoutineDay(day),
     kind,
-    section: sectionOfItem(itemId),
+    section: itemId.slice(0, itemId.indexOf(".")) as SectionId,
     itemId,
     occurredAt: minuteToIso(minute),
   };

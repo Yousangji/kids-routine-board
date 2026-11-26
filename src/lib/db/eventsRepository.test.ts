@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import postgres, { type Sql } from "postgres";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { asRoutineDay } from "@/lib/day/seoulDay";
 import { dayEvent, doneAll, fullDayConfig, itemEvent } from "@/lib/routine/testing";
 import type { RoutineEvent } from "@/lib/routine/types";
@@ -89,15 +89,12 @@ describe("events", () => {
     expect((await repository.findEventsByDayRange(DAY, NEXT)).map((e) => e.id)).toEqual([early.id, nextDay.id, late.id]);
   });
 
-  it("leaves out rows for items that are no longer in the routine config and says so", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    await sql`insert into routine_events (id, day, section, item_id, kind, occurred_at)
-              values (gen_random_uuid(), '2026-11-24', 'morning', 'morning.removed', 'done', now())`;
-    const kept = itemEvent(DAY, "done", "morning.wash", 1);
-    await repository.insertEvents([kept]);
-    expect(await repository.findEventsByDayRange(DAY, DAY)).toEqual([kept]);
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("1 routine_events row(s)"));
-    error.mockRestore();
+  it("returns presses and day configs for items removed from the routine config since", async () => {
+    const removed = itemEvent(DAY, "done", "morning.removed", 1);
+    const oldConfig = { day: DAY, items: { morning: ["morning.removed"], outing: [], evening: [] } } as const;
+    await repository.saveBatch([removed], [oldConfig]);
+    expect(await repository.findEventsByDayRange(DAY, DAY)).toEqual([removed]);
+    expect(await repository.findDayConfigs(DAY, DAY)).toEqual([oldConfig]);
   });
 
   it("refuses a rest event that carries an item (database constraint)", async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayEvent, fullDayConfig, itemEvent } from "@/lib/routine/testing";
 import { asRoutineDay } from "@/lib/day/seoulDay";
+import { SECTION_IDS } from "@/lib/routine/catalog";
 import { parseEventBatch } from "./eventBatch";
 
 const NOW = new Date("2026-11-25T08:00:00+09:00");
@@ -13,6 +14,12 @@ describe("parseEventBatch", () => {
     expect(result).toEqual({ ok: true, value: { events, dayConfigs: [fullDayConfig(DAY)] } });
   });
 
+  it("accepts a press for every item in the routine config, so a config edit cannot make new presses unsendable", () => {
+    const config = fullDayConfig(DAY);
+    const events = SECTION_IDS.flatMap((section) => config.items[section].map((itemId, i) => itemEvent(DAY, "done", itemId, i)));
+    expect(parseEventBatch({ events, dayConfigs: [config] }, NOW).ok).toBe(true);
+  });
+
   it("rejects a body that is not an object with the two lists", () => {
     expect(parseEventBatch(null, NOW)).toEqual({ ok: false, error: { code: "invalid_body" } });
     expect(parseEventBatch({ events: [], dayConfigs: [] }, NOW)).toEqual({ ok: false, error: { code: "invalid_body" } });
@@ -20,9 +27,18 @@ describe("parseEventBatch", () => {
 
   it("names the malformed press and leaves the others alone", () => {
     const good = itemEvent(DAY, "done", "morning.wash", 1);
-    const bad = { ...itemEvent(DAY, "done", "morning.brush", 2), itemId: "morning.unknown" };
+    const bad = { ...itemEvent(DAY, "done", "morning.brush", 2), itemId: "morning.Not An Id" };
     const result = parseEventBatch({ events: [good, bad], dayConfigs: [] }, NOW);
     expect(result).toEqual({ ok: false, error: { code: "invalid_event", eventIds: [bad.id] } });
+  });
+
+  it("accepts a press and day config for an item removed from the routine since (a long-queued device)", () => {
+    const removed = itemEvent(DAY, "done", "morning.removed", 1);
+    const oldConfig = { day: DAY, items: { morning: ["morning.removed"], outing: [], evening: [] } };
+    expect(parseEventBatch({ events: [removed], dayConfigs: [oldConfig] }, NOW)).toEqual({
+      ok: true,
+      value: { events: [removed], dayConfigs: [oldConfig] },
+    });
   });
 
   it("rejects an item that belongs to another section", () => {
