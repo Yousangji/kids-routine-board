@@ -5,6 +5,7 @@
 import { writeFile } from "node:fs/promises";
 import { MARK_PICTURES, SEAL_SHAPES } from "./pictures/markPictures";
 import { renderPicture, type Picture } from "./pictures/render";
+import { ROAD_PICTURES } from "./pictures/roadPictures";
 import { ROUTINE_PICTURES } from "./pictures/routinePictures";
 import { WEATHER_PICTURES } from "./pictures/weatherPictures";
 
@@ -17,7 +18,7 @@ const ICON: Picture = {
   ],
 };
 
-const pictures = [...ROUTINE_PICTURES, ...WEATHER_PICTURES, ...MARK_PICTURES];
+const pictures = [...ROUTINE_PICTURES, ...WEATHER_PICTURES, ...MARK_PICTURES, ...ROAD_PICTURES];
 
 for (const picture of pictures) {
   await writeFile(new URL(`../public/pictures/${picture.file}`, import.meta.url), renderPicture(picture));

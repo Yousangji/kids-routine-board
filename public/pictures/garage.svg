@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>차고</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M8 54 L60 18 L112 54 Z"/></g>
+  <g fill="#5ec8e5" stroke="#5ec8e5" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="16" y="54" width="88" height="54"/></g>
+  <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><rect x="32" y="66" width="56" height="42" rx="4"/></g>
+  <g fill="#2f7fc4" stroke="#2f7fc4" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M32 66 H88 V76 H32 Z"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><g fill="none" stroke-width="2.8"><path d="M8 54 L60 18 L112 54 Z"/><rect x="16" y="54" width="88" height="54"/></g><path d="M32 108 V70 Q32 66 36 66 H84 Q88 66 88 70 V108" fill="none" stroke-width="3.4"/><path d="M36 76 H84 M36 86 H84 M36 96 H84" fill="none" stroke-width="2.4"/></g>
+  </g>
+</svg>

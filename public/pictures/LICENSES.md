@@ -47,6 +47,8 @@ node scripts/make-icons.mjs   # only when the icon changed
 | `history-rest.svg` | sleeping moon |
 | `history-future.svg` | a dotted slot not yet reached |
 | `gear.svg` | the parent menu's gear |
+| `car.svg` | the little car that drives along the road board ("길과 자동차" mode) |
+| `garage.svg` | the garage the car starts from |
 
 The large done stamp is not a file: it is drawn inline by `src/components/board/Seal.tsx` so its lettering uses
 the board's typeface.
