@@ -244,7 +244,7 @@
   column-gap: var(--space-3);
   padding: var(--space-3) var(--space-3) var(--space-1);
   border: 1.5px dashed var(--seal-text);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
 }
 
 .panel-failed__picture {

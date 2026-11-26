@@ -118,7 +118,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
   border: 1.5px dashed var(--seal-text);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
   color: var(--seal-text);
   font: var(--text-small) / 1.2 var(--font-body);

@@ -64,7 +64,11 @@
   transform: scale(1.12) rotate(-6deg);
 }
 
+/* On the open tab the halftone stays in the tab body; the word sits on a solid paper chip, never on dots. */
 .section-tab[aria-selected="true"] .section-tab__label {
+  padding: 1px var(--space-2) 2px;
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
   color: var(--ink);
 }
 
@@ -77,42 +81,47 @@
 }
 
 /* Board ----------------------------------------------------------------
- * The page is covered by rows of picture cards (낱말 카드): paper with a solid ink plate for the picture and
- * the word printed beneath. Rows of different lengths each fill the width (see src/lib/board/rows.ts).
+ * The page is a spread from a picture book. Each card is cut paper laid straight on the halftone page, a
+ * little crooked as a hand lays it; the picture is printed on the paper over a flat shape of the section's
+ * ink, and the word under it (or beside it, on a wide card). No plate, no shadow: the off-register look lives
+ * in the pictures' key lines. Each section has its own composition (src/lib/board/spreads.ts).
  */
 .board {
-  --gap: clamp(14px, 1.9vw, 24px);
-  --cols: var(--cols-land);
-  --rows: var(--rows-land);
+  --gap: clamp(14px, 1.9vw, 22px);
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  grid-template-areas: var(--areas-land);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
   gap: var(--gap);
   height: 100%;
 }
 
 .app__stage:has(> .board) {
-  padding: clamp(18px, 2.4vw, 28px) clamp(18px, 2.4vw, 28px) calc(clamp(18px, 2.4vw, 28px) + var(--slip-y));
+  padding: clamp(18px, 2.4vw, 28px);
 }
 
 .routine-button {
-  --plate: var(--plate-morning);
-  --second-ink: var(--riso-pink);
+  --ink-field: var(--plate-morning);
   position: relative;
-  grid-column: span var(--span-land);
-  container-type: size;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: var(--radius-card);
   background: none;
+  container-type: size;
+  transform: rotate(var(--tilt, -0.5deg));
 }
 
-.routine-button:nth-child(3n + 2) { --plate-radius: var(--radius-cut-alt); }
-.routine-button[data-section="outing"] { --plate: var(--plate-outing); --second-ink: var(--riso-blue); }
-.routine-button[data-section="evening"] { --plate: var(--plate-evening); --second-ink: var(--riso-pink); }
+/* laid by hand: no two cards at quite the same angle */
+.routine-button:nth-child(2n) { --tilt: 0.6deg; }
+.routine-button:nth-child(3n) { --tilt: -0.3deg; }
+.routine-button:nth-child(5n) { --tilt: 0.9deg; }
 
-/* The card itself: plain paper. */
+.routine-button[data-section="outing"] { --ink-field: var(--plate-outing); }
+.routine-button[data-section="evening"] { --ink-field: var(--plate-evening); }
+
+/* The card: plain paper. On a tall card the word is under the picture; on a wide card, beside it. */
 .routine-button__face {
   position: absolute;
   inset: 0;
@@ -123,58 +132,90 @@
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }
 
-.routine-button:active .routine-button__face {
-  transform: translateY(2px) scale(0.985);
-}
-
-/*
- * The plate is printed in the section ink, and a second ink under it slipped off register: a thin sliver
- * along two edges is the page's only depth. Pressed, the plates come into register and the sliver closes.
- */
-.routine-button__plate {
+.routine-button__art {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 0;
-  margin: max(8px, 4.5cqmin) max(8px, 4.5cqmin) 0;
-  padding: 5cqmin;
-  border-radius: var(--plate-radius, var(--radius-cut));
-  background: var(--plate);
-  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--second-ink);
+  container-type: size;
 }
 
-/* not animated: the sliver closes the instant the finger lands */
-.routine-button:active .routine-button__plate {
-  box-shadow: none;
+/* the flat ink shape the picture is printed over: a disc, an arch or a leaf, by the card's place */
+.routine-button__disc {
+  position: absolute;
+  width: 84cqmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink-field);
+  transform: translate(-3%, 2%);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.routine-button:nth-child(3n + 2) .routine-button__disc {
+  border-radius: 50% 50% 14% 14% / 56% 56% 14% 14%;
+  transform: translate(2%, 3%);
+}
+
+.routine-button:nth-child(3n) .routine-button__disc {
+  border-radius: 8% 50%;
+  transform: translate(-2%, -1%) rotate(-4deg);
 }
 
 .routine-button__picture {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+  position: relative;
+  width: 74cqmin;
+  height: 74cqmin;
   object-fit: contain;
   transition: transform var(--duration-normal) var(--ease-out-expo);
 }
 
-/* Done: the picture steps up and to the left to leave the lower right corner for the seal. */
+/* Done: the picture steps up and to the left, leaving the lower right for the seal. */
 .routine-button.is-done .routine-button__picture {
-  transform: translate(-9%, -7%) scale(0.86);
-}
-
-/* On a card about as wide as it is tall there is room beside the picture, so it moves further left. */
-@container (min-aspect-ratio: 9 / 10) {
-  .routine-button.is-done .routine-button__picture {
-    transform: translate(-21%, -3%) scale(0.84);
-  }
+  transform: translate(-10cqmin, -7cqmin) scale(0.9);
 }
 
 .routine-button__label {
-  padding: 0.42em var(--space-2) 0.5em;
+  padding: 0.1em var(--space-2) 0.5em;
   color: var(--ink);
   font-family: var(--font-display);
   font-size: var(--text-label);
   line-height: 1.1;
   text-align: center;
   white-space: nowrap;
+}
+
+/* a wide card: the picture on the left half, the word set large on the right, like a caption */
+@container (min-aspect-ratio: 3 / 2) {
+  .routine-button__face {
+    grid-template-columns: min(100cqh, 58%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .routine-button__label {
+    align-self: center;
+    padding: 0 var(--space-4) 0 var(--space-2);
+    font-size: min(calc(var(--text-label) * 1.4), 8cqw);
+    line-height: 1.15;
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+/* the big picture of the page gets a bigger word */
+@container (min-width: 380px) and (min-height: 360px) {
+  .routine-button__label {
+    font-size: calc(var(--text-label) * 1.35);
+  }
+}
+
+/* Pressed: the whole card gives under the finger and the ink shape spreads, before any stamp. */
+.routine-button:active .routine-button__face {
+  background: var(--paper-shade);
+  transform: scale(0.92);
+}
+
+.routine-button:active .routine-button__disc {
+  transform: scale(1.07);
 }
 
 .routine-button:focus-visible {
@@ -185,15 +226,14 @@
   box-shadow: var(--focus-ring);
 }
 
-/* Not today: the plate was never printed. Plain paper, a hatch where the ink would be, a faded picture. */
+/* Not today: the ink was never printed. Paper, the hatch where the ink would be, a faded picture. */
 .routine-button.is-skipped {
   cursor: default;
 }
 
-.routine-button.is-skipped .routine-button__plate {
+.routine-button.is-skipped .routine-button__disc {
   background: var(--hatch), var(--paper-sheet);
   box-shadow: inset 0 0 0 1.5px var(--ink-hairline);
-  /* nothing printed, so nothing to slip */
 }
 
 .routine-button.is-skipped .routine-button__picture {
@@ -212,7 +252,7 @@
   z-index: 1;
   padding: 3px var(--space-3);
   border: 2px solid var(--ink);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
   color: var(--ink);
   font-size: var(--text-small);
@@ -220,13 +260,30 @@
   transform: translateX(-50%) rotate(-4deg);
 }
 
+/*
+ * Where a spread leaves the page bare (the outing page in landscape), the section's own picture is printed
+ * straight on the halftone, like the vignette at the head of a chapter: coming home.
+ */
+.board {
+  position: relative;
+}
+
+.board__vignette {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  width: min(30%, 210px);
+  height: auto;
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+
 @media (orientation: portrait) {
   .board {
-    --cols: var(--cols-port);
-    --rows: var(--rows-port);
+    grid-template-areas: var(--areas-port);
   }
 
-  .routine-button {
-    grid-column: span var(--span-port);
+  .board__vignette {
+    display: none;
   }
 }

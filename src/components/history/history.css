@@ -23,7 +23,7 @@
   display: flex;
   padding: 3px;
   border: 2px solid var(--ink);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
 }
 
@@ -51,7 +51,7 @@
   height: 44px;
   padding: 0;
   border: 2px solid var(--ink);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
   font-family: var(--font-display);
   font-size: 1.6rem;
@@ -67,7 +67,7 @@
 .history__month {
   min-width: 7ch;
   padding: 2px var(--space-3);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
   font-family: var(--font-display);
   font-size: var(--text-title);
@@ -80,7 +80,7 @@
   gap: var(--space-2);
   margin: 0 0 0 auto;
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
   color: var(--ink-soft);
   font-size: var(--text-small);
@@ -98,7 +98,7 @@
   margin: 0 0 var(--space-2);
   padding: var(--space-2) var(--space-3);
   border: 1.5px dashed var(--seal-text);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   color: var(--seal-text);
   font-size: var(--text-small);
 }
@@ -191,7 +191,7 @@
   place-items: center;
   width: 64px;
   height: 64px;
-  border-radius: var(--radius-cut);
+  border-radius: var(--radius-card);
   background: var(--plate);
   vertical-align: middle;
 }
@@ -357,7 +357,7 @@
   min-height: 48px;
   padding: 0 var(--space-4);
   border: 2px solid var(--ink);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
   font-size: var(--text-body);
   transition: transform var(--duration-fast) var(--ease-out-expo);

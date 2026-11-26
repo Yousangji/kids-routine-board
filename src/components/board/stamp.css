@@ -1,14 +1,15 @@
 /*
- * The done stamp, printed over the lower right of the card at about three quarters of its width, so the
- * picture stays at full ink beside it. Pressed fresh: the wooden 도장 drops in from above, its shadow
- * tightening on the paper; on the frame it touches, the impression is there and the paper gives; then it
- * lifts away and a few sparks jump. Reopened, only the printed seal is there. Only transform and opacity move.
+ * The done stamp, printed over the lower right of the picture. Its size comes from the picture area's short
+ * side (62%) and it sits 5% in from that area's corner, so on every card shape, in both orientations, it stays
+ * inside the card. Pressed fresh: the wooden 도장 drops in from above while its halftone shadow tightens on
+ * the paper; on the frame it touches the impression is there and the paper gives; then it lifts straight off,
+ * opaque until it has left the card. Undone: the impression lifts away. Only transform and opacity move.
  */
 .stamp {
-  --seal-size: min(76cqw, 58cqh);
+  --seal-size: 62cqmin;
   position: absolute;
-  right: 2cqw;
-  bottom: 5cqh;
+  right: 5cqmin;
+  bottom: 5cqmin;
   z-index: 2;
   display: grid;
   width: var(--seal-size);
@@ -36,21 +37,27 @@
   animation: stamp-mark var(--duration-stamp) linear both;
 }
 
+.stamp[data-lifting] .stamp__mark {
+  animation: stamp-lift var(--duration-lift) var(--ease-out-expo) both;
+}
+
+/* the 도장's shadow, printed as a halftone screen like the page, hard-edged, never blurred */
 .stamp__shadow {
   align-self: end;
   justify-self: center;
-  width: 96%;
-  height: 30%;
-  margin-bottom: 2%;
+  width: 92%;
+  height: 26%;
+  margin-bottom: 3%;
   border-radius: 50%;
-  background: var(--ink-hairline);
+  background: radial-gradient(circle, var(--ink-soft) 1.3px, transparent 1.8px) 0 0 / 5px 5px;
+  opacity: 0.55;
   animation: stamp-shadow var(--duration-stamp) linear both;
 }
 
 .stamp__handle {
   align-self: end;
   width: 100%;
-  margin-bottom: 14%;
+  margin-bottom: 12%;
   overflow: visible;
   transform-origin: 50% 100%;
   animation: stamp-handle var(--duration-stamp) linear both;
@@ -58,14 +65,16 @@
 
 .stamp__wood { fill: var(--riso-wood); }
 .stamp__band { fill: var(--riso-orange); mix-blend-mode: multiply; }
-.stamp__shine { fill: var(--paper-sheet); opacity: 0.6; }
 .stamp__face { fill: var(--seal); }
+.stamp__light { fill: var(--paper-sheet); }
 
 .stamp__key {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 2.4;
+  stroke-width: 2.6;
+  stroke-linecap: round;
   mix-blend-mode: multiply;
+  transform: translate(2.4px, 1.8px);
 }
 
 .stamp__spark {
@@ -87,21 +96,21 @@
   animation: paper-give var(--duration-stamp) linear both;
 }
 
-/* 0–38% falling (speeding up), 38% touches, 38–54% presses and settles, 56–100% lifts away. */
+/* 0–38% falling (speeding up), 38% touches, 38–54% presses and settles, 56–94% lifts off, then gone. */
 @keyframes stamp-handle {
-  0% { transform: translateY(-140%) scale(1.15); opacity: 0; animation-timing-function: var(--ease-press); }
-  7% { opacity: 1; }
-  38% { transform: translateY(0) scale(1); opacity: 1; animation-timing-function: ease-out; }
+  0% { transform: translateY(-150%) scale(1.12); opacity: 1; animation-timing-function: var(--ease-press); }
+  38% { transform: translateY(0) scale(1); animation-timing-function: ease-out; }
   45% { transform: translateY(3%) scale(1.03, 0.93); }
-  56% { transform: translateY(0) scale(1); opacity: 1; animation-timing-function: var(--ease-out-expo); }
-  100% { transform: translateY(-150%) scale(1.08) rotate(5deg); opacity: 0; }
+  56% { transform: translateY(0) scale(1); animation-timing-function: var(--ease-out-expo); }
+  93% { transform: translateY(-190%) scale(1.06) rotate(4deg); opacity: 1; }
+  100% { transform: translateY(-200%) scale(1.06) rotate(4deg); opacity: 0; }
 }
 
 @keyframes stamp-shadow {
-  0% { transform: scale(0.4); opacity: 0; animation-timing-function: var(--ease-press); }
-  38% { transform: scale(1); opacity: 1; }
-  56% { transform: scale(1); opacity: 1; animation-timing-function: var(--ease-out-expo); }
-  80%, 100% { transform: scale(0.5); opacity: 0; }
+  0% { transform: scale(0.35); opacity: 0; animation-timing-function: var(--ease-press); }
+  38% { transform: scale(1); opacity: 0.55; }
+  56% { transform: scale(1); opacity: 0.55; animation-timing-function: var(--ease-out-expo); }
+  80%, 100% { transform: scale(0.4); opacity: 0; }
 }
 
 @keyframes stamp-mark {
@@ -111,9 +120,14 @@
   100% { transform: rotate(-12deg) scale(1); opacity: 1; }
 }
 
+@keyframes stamp-lift {
+  from { transform: rotate(-12deg) scale(1); opacity: 1; }
+  to { transform: translateY(-8%) rotate(-12deg) scale(0.82); opacity: 0; }
+}
+
 @keyframes paper-give {
   0%, 38% { transform: none; }
-  45% { transform: translateY(3px) scale(0.99); }
+  45% { transform: translateY(3px) scale(0.985); }
   60%, 100% { transform: none; }
 }
 
@@ -126,7 +140,8 @@
 @media (prefers-reduced-motion: reduce) {
   .stamp__handle,
   .stamp__shadow,
-  .stamp__spark {
+  .stamp__spark,
+  .stamp[data-lifting] {
     display: none;
   }
 

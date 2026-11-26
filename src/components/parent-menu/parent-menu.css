@@ -131,7 +131,7 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border: 1.5px solid var(--ink-hairline);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-control);
   background: var(--paper-sheet);
   color: var(--ink);
   font-size: var(--text-body);

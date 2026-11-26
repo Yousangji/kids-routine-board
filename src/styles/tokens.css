@@ -74,13 +74,12 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* shape: cut paper for the child, square-ish print for the parent */
-  --radius-page: 30px;
-  --radius-cut: 24px 19px 26px 17px / 19px 25px 18px 24px;
-  --radius-cut-alt: 18px 26px 20px 24px / 25px 18px 24px 19px;
-  --radius-card: 14px 12px 15px 11px;
-  --radius-tab: 18px 22px 0 0;
-  --radius-print: 6px;
+  /* shape: one corner scale for the whole app. Controls 6, cards 12, surfaces (pages, sheets) 20. */
+  --radius-control: 6px;
+  --radius-card: 12px;
+  --radius-surface: 20px;
+  --radius-page: var(--radius-surface);
+  --radius-tab: var(--radius-card) var(--radius-card) 0 0;
   --radius-pill: 999px;
   --rule: 1px solid var(--ink-hairline);
   --rule-heavy: 3px solid var(--ink);
@@ -95,6 +94,7 @@
   --duration-fast: 140ms;
   --duration-normal: 280ms;
   --duration-stamp: 1050ms;
+  --duration-lift: 260ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-press: cubic-bezier(0.5, 0, 0.75, 0);
   --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
