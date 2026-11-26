@@ -45,10 +45,6 @@
   /* the halftone screen a section's field is printed in (dot ink is set where it is used) */
   --halftone-pitch: 8px;
   --halftone-dot: 1.2px;
-  /* how far the key plate slips off register: the print's only "shadow" */
-  --slip-x: 3px;
-  --slip-y: 2px;
-  --slip-line: 2px;
 
   /* history marks */
   --rest-wash: color-mix(in srgb, var(--riso-lavender) 22%, var(--paper-sheet));

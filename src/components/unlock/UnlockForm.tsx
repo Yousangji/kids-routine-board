@@ -45,7 +45,7 @@ export function UnlockForm() {
           <p className="unlock__kicker">부모님 확인</p>
           <h1 className="unlock__title">처음 한 번만 암호 문구를 입력해요</h1>
           <p className="unlock__hint">부모님 확인용이에요. 이 기기에는 400일 동안 기억돼요.</p>
-          <label className="visually-hidden" htmlFor="passphrase">
+          <label className="unlock__label" htmlFor="passphrase">
             암호 문구
           </label>
           <input
@@ -56,6 +56,7 @@ export function UnlockForm() {
             autoComplete="current-password"
             value={passphrase}
             onChange={(event) => setPassphrase(event.target.value)}
+            placeholder="부모님만 아는 문구"
             required
           />
           {message ? (

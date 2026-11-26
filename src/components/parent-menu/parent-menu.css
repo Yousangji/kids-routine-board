@@ -1,6 +1,7 @@
 /*
- * The parent menu is the book's colophon page: plain paper, print rules, Gowun Dodum. Toggles are
- * printed boxes; an "on" toggle is inked solid.
+ * The parent menu is the book's colophon page: plain paper, print rules, Gowun Dodum. Each toggle is a little
+ * card from the board; "오늘은 아님" prints it the way the board does (hatch, faded picture, a tag), and a
+ * rest day prints the chip in lavender with the sleeping moon.
  */
 .gear {
   flex: none;
@@ -52,10 +53,8 @@
   max-height: 100%;
   overflow-y: auto;
   padding: var(--space-5) var(--space-6) var(--space-6);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-surface);
   background: var(--paper-sheet);
-  /* lifted only by the slipped ink plate under it, as everywhere else */
-  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--ink);
   -webkit-user-select: text;
   user-select: text;
   animation: menu-rise var(--duration-normal) var(--ease-out-expo) both;
@@ -156,7 +155,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 9px 7px 10px 6px;
+  border-radius: 50%;
   background: var(--plate);
 }
 
@@ -175,13 +174,20 @@
   transform: scale(0.96);
 }
 
-/* Off for today: the plate is unprinted hatch, as on the board, and the word is struck through. */
+/* Off for today: the board's not-today print. Hatch over the whole chip, the ink disc never printed, the
+ * picture faded, and the same tilted tag the board card wears. */
+.parent-menu__chip {
+  position: relative;
+}
+
 .parent-menu__chip[aria-pressed="true"] {
-  border-color: var(--ink);
+  border-style: dashed;
+  border-color: var(--ink-soft);
+  background: var(--hatch), var(--paper-sheet);
 }
 
 .parent-menu__chip[aria-pressed="true"] .parent-menu__swatch {
-  background: var(--hatch), var(--paper-sheet);
+  background: var(--paper-sheet);
   box-shadow: inset 0 0 0 1.5px var(--ink-hairline);
 }
 
@@ -192,14 +198,27 @@
 
 .parent-menu__chip[aria-pressed="true"] .parent-menu__chip-label {
   color: var(--ink-soft);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
 }
 
-/* A rest day is not "off": the moon's plate stays printed and the chip is inked round. */
+.parent-menu__tag {
+  position: absolute;
+  top: -13px;
+  right: -8px;
+  padding: 0 var(--space-1);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  color: var(--ink);
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: rotate(4deg);
+}
+
+/* A rest day is not "off": the whole chip is printed in lavender, the moon on paper. */
 .parent-menu__chip[data-section="rest"][aria-pressed="true"] {
-  border-width: 2px;
-  background: var(--rest-wash);
+  border: 1.5px solid transparent;
+  background: var(--plate-evening);
 }
 
 .parent-menu__chip[data-section="rest"][aria-pressed="true"] .parent-menu__swatch {
@@ -214,7 +233,6 @@
 
 .parent-menu__chip[data-section="rest"][aria-pressed="true"] .parent-menu__chip-label {
   color: var(--ink);
-  text-decoration: none;
 }
 
 .parent-menu__facts {
@@ -233,6 +251,25 @@
 .parent-menu__facts dt {
   padding-right: var(--space-5);
   color: var(--ink-soft);
+}
+
+.parent-menu__errors {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parent-menu__errors li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.parent-menu__error-time {
+  flex: none;
+  font-family: var(--font-display);
+  color: var(--ink);
 }
 
 .parent-menu__facts dd {

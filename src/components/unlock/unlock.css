@@ -19,8 +19,6 @@
   padding: var(--space-7) var(--space-7) var(--space-7) var(--space-6);
   border-radius: var(--radius-page);
   background: var(--paper-sheet);
-  /* the pink plate under the sheet, slipped off register */
-  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--riso-pink);
 }
 
 .unlock__seal {
@@ -60,15 +58,24 @@
   font-size: var(--text-small);
 }
 
-/* the field is a ruled line to write on, as in a printed form */
+.unlock__label {
+  margin: var(--space-2) 0 calc(var(--space-3) * -1);
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+/*
+ * The field is a ruled line to write on, as in a printed form: a paper-shade box so it is visibly a field,
+ * one ink underline, and on focus only that underline thickens (no ring on top of it).
+ */
 .unlock__input {
   width: 100%;
   min-height: 52px;
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2) var(--space-3);
   border: 0;
-  border-bottom: 2px solid var(--ink);
-  border-radius: 0;
-  background: transparent;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: var(--paper-shade);
+  box-shadow: inset 0 -2px 0 var(--ink);
   color: var(--ink);
   font: inherit;
   font-size: 1.25rem;
@@ -76,9 +83,15 @@
   user-select: text;
 }
 
+.unlock__input::placeholder {
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+}
+
+.unlock__input:focus,
 .unlock__input:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 4px;
+  outline: none;
+  box-shadow: inset 0 -4px 0 var(--ink);
 }
 
 .unlock__submit {

@@ -43,6 +43,11 @@ function Toggle({ picture, section, label, pressed, onClick, skip }: ToggleProps
         <img src={picture} alt="" width={30} height={30} draggable={false} />
       </span>
       <span className="parent-menu__chip-label">{label}</span>
+      {pressed && skip ? (
+        <span className="parent-menu__tag" aria-hidden="true">
+          오늘은 아님
+        </span>
+      ) : null}
     </button>
   );
 }
