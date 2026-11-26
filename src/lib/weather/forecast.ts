@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { WEATHER_RULES, type WeatherRules } from "@/config/weatherRules";
-import { UpstreamError } from "@/lib/api/upstream";
+import { UPSTREAM_TIMEOUT_MS, UpstreamError } from "@/lib/api/upstream";
 import type { CalendarDay } from "@/lib/day/seoulDay";
 
 /** The day reduced to what the board needs. `null` means the service had no value for the window. */
@@ -13,7 +13,7 @@ export type Forecast = {
   readonly airQualityAvailable: boolean;
 };
 
-type Deps = { readonly fetchImpl?: typeof fetch; readonly rules?: WeatherRules };
+type Deps = { readonly fetchImpl?: typeof fetch; readonly rules?: WeatherRules; readonly timeoutMs?: number };
 
 const hourly = z.array(z.number().nullable());
 
@@ -38,10 +38,11 @@ function windowQuery(day: CalendarDay, rules: WeatherRules, hourlyFields: string
   }).toString();
 }
 
-async function getJson(url: string, fetchImpl: typeof fetch, prefix: "weather" | "air"): Promise<unknown> {
+/** Calls one service with a time limit; a timeout is reported like any other network failure. */
+async function getJson(url: string, fetchImpl: typeof fetch, prefix: "weather" | "air", timeoutMs: number): Promise<unknown> {
   let response: Response;
   try {
-    response = await fetchImpl(url);
+    response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
   } catch {
     throw new UpstreamError(`${prefix}_network`);
   }
@@ -60,10 +61,10 @@ function inWindow(times: readonly string[], values: readonly (number | null)[], 
 const maxOf = (values: readonly number[]) => (values.length ? Math.max(...values) : null);
 const minOf = (values: readonly number[]) => (values.length ? Math.min(...values) : null);
 
-async function fetchAirQuality(day: CalendarDay, rules: WeatherRules, fetchImpl: typeof fetch): Promise<number | null | undefined> {
+async function fetchAirQuality(day: CalendarDay, rules: WeatherRules, fetchImpl: typeof fetch, timeoutMs: number): Promise<number | null | undefined> {
   try {
     const url = `https://air-quality-api.open-meteo.com/v1/air-quality?${windowQuery(day, rules, "pm2_5")}`;
-    const parsed = airSchema.safeParse(await getJson(url, fetchImpl, "air"));
+    const parsed = airSchema.safeParse(await getJson(url, fetchImpl, "air", timeoutMs));
     if (!parsed.success) return undefined;
     return maxOf(inWindow(parsed.data.hourly.time, parsed.data.hourly.pm2_5, rules));
   } catch {
@@ -78,9 +79,10 @@ async function fetchAirQuality(day: CalendarDay, rules: WeatherRules, fetchImpl:
 export async function fetchOutingForecast(day: CalendarDay, deps: Deps = {}): Promise<Forecast> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const rules = deps.rules ?? WEATHER_RULES;
+  const timeoutMs = deps.timeoutMs ?? UPSTREAM_TIMEOUT_MS;
   const forecastUrl = `https://api.open-meteo.com/v1/forecast?${windowQuery(day, rules, "precipitation_probability,apparent_temperature")}`;
 
-  const [raw, pm25] = await Promise.all([getJson(forecastUrl, fetchImpl, "weather"), fetchAirQuality(day, rules, fetchImpl)]);
+  const [raw, pm25] = await Promise.all([getJson(forecastUrl, fetchImpl, "weather", timeoutMs), fetchAirQuality(day, rules, fetchImpl, timeoutMs)]);
   const parsed = forecastSchema.safeParse(raw);
   if (!parsed.success) throw new UpstreamError("weather_shape");
 

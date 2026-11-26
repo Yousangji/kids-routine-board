@@ -5,6 +5,13 @@ import { fetchTodayEvents } from "./googleCalendar";
 
 const DAY = asCalendarDay("2026-11-25");
 
+/** A service that never answers: the call only ends when its signal aborts it. */
+const hangingFetch = (async (_url: string, init?: RequestInit) =>
+  new Promise<Response>((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+  })) as unknown as typeof fetch;
+
+
 function deps(reply: { status?: number; body?: unknown; throws?: boolean }) {
   const fetchImpl = vi.fn(async () => {
     if (reply.throws) throw new TypeError("Load failed");
@@ -99,5 +106,10 @@ describe("fetchTodayEvents", () => {
     const d = deps({ status: 403, body: { error: { message: "secret detail" } } });
     const error = await fetchTodayEvents(DAY, d).catch((e: unknown) => e);
     expect(String((error as Error).message)).not.toContain("secret detail");
+  });
+
+  it("gives up on a call that does not answer in time and fails with 'google_network'", async () => {
+    const d = { ...deps({ body: {} }), fetchImpl: hangingFetch, timeoutMs: 20 };
+    expect(await codeOf(fetchTodayEvents(DAY, d))).toBe("google_network");
   });
 });

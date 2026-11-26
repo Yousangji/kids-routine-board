@@ -4,6 +4,13 @@ import { asCalendarDay } from "@/lib/day/seoulDay";
 import { fetchOutingForecast } from "./forecast";
 
 const DAY = asCalendarDay("2026-11-25");
+
+/** A service that never answers: the call only ends when its signal aborts it. */
+const hangingFetch = (async (_url: string, init?: RequestInit) =>
+  new Promise<Response>((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+  })) as unknown as typeof fetch;
+
 const HOURS = Array.from({ length: 24 }, (_, hour) => `2026-11-25T${String(hour).padStart(2, "0")}:00`);
 
 function forecastBody(precip: (number | null)[], apparent: (number | null)[]) {
@@ -104,5 +111,9 @@ describe("fetchOutingForecast", () => {
   it("treats an air quality reply of the wrong shape like a missing air quality service", async () => {
     const { fetchImpl } = fetchBy({ body: forecastBody(flat(0), flat(20)) }, { body: { hourly: { pm2_5: "x" } } });
     expect(await fetchOutingForecast(DAY, { fetchImpl })).toMatchObject({ airQualityAvailable: false, maxPm25: null });
+  });
+
+  it("gives up on services that do not answer in time and fails with 'weather_network'", async () => {
+    expect(await codeOf(fetchOutingForecast(DAY, { fetchImpl: hangingFetch, timeoutMs: 20 }))).toBe("weather_network");
   });
 });

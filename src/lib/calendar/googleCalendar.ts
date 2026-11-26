@@ -1,7 +1,7 @@
 import { JWT } from "google-auth-library";
 import { z } from "zod";
 import type { TodayEvent } from "@/lib/api/contracts";
-import { UpstreamError } from "@/lib/api/upstream";
+import { UPSTREAM_TIMEOUT_MS, UpstreamError } from "@/lib/api/upstream";
 import { addDays, type CalendarDay } from "@/lib/day/seoulDay";
 import { loadGoogleEnv, type GoogleEnv } from "@/lib/env";
 
@@ -22,6 +22,7 @@ export type CalendarDeps = {
   readonly fetchImpl?: typeof fetch;
   readonly calendarId?: string;
   readonly getAccessToken?: () => Promise<string>;
+  readonly timeoutMs?: number;
 };
 
 let tokenProvider: { readonly key: string; readonly get: () => Promise<string> } | undefined;
@@ -87,7 +88,10 @@ export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarD
 
   let response: Response;
   try {
-    response = await (deps.fetchImpl ?? fetch)(url, { headers: { Authorization: `Bearer ${token}` } });
+    response = await (deps.fetchImpl ?? fetch)(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(deps.timeoutMs ?? UPSTREAM_TIMEOUT_MS),
+    });
   } catch {
     throw new UpstreamError("google_network");
   }
