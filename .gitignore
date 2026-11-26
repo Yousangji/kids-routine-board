@@ -28,3 +28,6 @@ blob-report/
 
 # local preview settings
 .claude/
+
+# design loop working files
+gan-harness/
