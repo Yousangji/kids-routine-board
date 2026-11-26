@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <title>태블릿</title>
+  <rect x="20" y="38" width="160" height="124" rx="20" fill="#3b4a6b"/>
+  <rect x="33" y="51" width="134" height="98" rx="9" fill="#bfe3ff"/>
+  <circle cx="100" cy="100" r="30" fill="#ff9f1c"/>
+  <polygon points="92,84 92,116 119,100" fill="#ffffff"/>
+  <circle cx="174" cy="100" r="3.5" fill="#8fa0c4"/>
+</svg>

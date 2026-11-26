@@ -1,0 +1,176 @@
+// @vitest-environment jsdom
+import "fake-indexeddb/auto";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { asRoutineDay } from "@/lib/day/seoulDay";
+import { deviceKv } from "@/lib/client/deviceStore";
+import { appendToday, loadToday, todayWritesSettled } from "@/lib/client/todayStore";
+import { doneAll } from "@/lib/routine/testing";
+import type { RoutineEvent } from "@/lib/routine/types";
+import { useRoutineDay } from "./useRoutineDay";
+
+const DAY = asRoutineDay("2026-11-25");
+
+let clock = 0;
+let sequence = 0;
+const recorded: RoutineEvent[] = [];
+
+async function setup(seed: readonly RoutineEvent[] = []) {
+  for (const event of seed) await appendToday(DAY, event);
+  return renderHook(() =>
+    useRoutineDay(DAY, {
+      now: () => new Date(Date.UTC(2026, 10, 25, 0, 0, 0) + clock),
+      newId: () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}`,
+      onRecord: (event) => {
+        recorded.push(event);
+      },
+    }),
+  );
+}
+
+afterEach(async () => {
+  cleanup();
+  await todayWritesSettled();
+});
+
+beforeEach(async () => {
+  await deviceKv.clear();
+  clock = 0;
+  sequence = 0;
+  recorded.length = 0;
+});
+
+describe("useRoutineDay presses", () => {
+  it("shows a press as done right away and records it with day, section, item and kind", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("morning.wash"));
+    expect(result.current.derived.sections.morning.items["morning.wash"]).toBe("done");
+    expect(recorded).toMatchObject([{ day: DAY, section: "morning", itemId: "morning.wash", kind: "done" }]);
+  });
+
+  it("stores the press on the device so a reopened app restores it", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("morning.wash"));
+    await waitFor(async () => expect(await loadToday(DAY)).toHaveLength(1));
+    const reopened = await setup();
+    await waitFor(() => expect(reopened.result.current.derived.sections.morning.items["morning.wash"]).toBe("done"));
+  });
+
+  it("ignores a second touch on the same button within 1.5 seconds", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("morning.wash"));
+    clock += 1400;
+    act(() => result.current.press("morning.wash"));
+    expect(recorded).toHaveLength(1);
+    expect(result.current.derived.sections.morning.items["morning.wash"]).toBe("done");
+  });
+
+  it("undoes a done item when pressed again after the cooldown", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("morning.wash"));
+    clock += 1600;
+    act(() => result.current.press("morning.wash"));
+    expect(recorded.map((e) => e.kind)).toEqual(["done", "undo"]);
+    expect(result.current.derived.sections.morning.items["morning.wash"]).toBe("todo");
+  });
+
+  it("does not block a different button during another button's cooldown", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("morning.wash"));
+    act(() => result.current.press("morning.brush"));
+    expect(recorded).toHaveLength(2);
+  });
+
+  it("ignores presses on an item marked not applicable today", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.toggleSkip("morning.medicine"));
+    clock += 5000;
+    act(() => result.current.press("morning.medicine"));
+    expect(recorded.map((e) => e.kind)).toEqual(["skip"]);
+  });
+});
+
+describe("useRoutineDay parent actions", () => {
+  it("toggles not-applicable on and off", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.toggleSkip("morning.medicine"));
+    expect(result.current.derived.sections.morning.items["morning.medicine"]).toBe("skipped");
+    act(() => result.current.toggleSkip("morning.medicine"));
+    expect(result.current.derived.sections.morning.items["morning.medicine"]).toBe("todo");
+    expect(recorded.map((e) => e.kind)).toEqual(["skip", "unskip"]);
+  });
+
+  it("toggles the rest day on and off with events that carry no section or item", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.toggleRest());
+    expect(result.current.derived.state).toBe("rest");
+    act(() => result.current.toggleRest());
+    expect(result.current.derived.state).toBe("future");
+    expect(recorded).toMatchObject([
+      { kind: "rest", section: null, itemId: null },
+      { kind: "unrest", section: null, itemId: null },
+    ]);
+  });
+});
+
+describe("useRoutineDay section completion", () => {
+  it("announces a section when its last item is pressed, and can dismiss it", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("outing.coat"));
+    expect(result.current.completed).toBeNull();
+    clock += 10;
+    act(() => result.current.press("outing.handwash"));
+    expect(result.current.completed).toBe("outing");
+    act(() => result.current.dismissCompleted());
+    expect(result.current.completed).toBeNull();
+  });
+
+  it("announces the morning once the last applicable item is done after skipping one (CUJ 5)", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.toggleSkip("morning.medicine"));
+    const items = ["wakeup", "breakfast", "wash", "dress", "brush", "bag"] as const;
+    for (const name of items) act(() => result.current.press(`morning.${name}`));
+    expect(result.current.completed).toBe("morning");
+  });
+
+  it("does not announce a section that was already complete when the app opened", async () => {
+    const seed = doneAll(DAY, ["outing"]);
+    const { result } = await setup(seed);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.derived.sections.outing.status).toBe("complete");
+    expect(result.current.completed).toBeNull();
+  });
+
+  it("does not announce when a press undoes a completed section", async () => {
+    const seed = doneAll(DAY, ["outing"]);
+    const { result } = await setup(seed);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("outing.coat"));
+    expect(result.current.completed).toBeNull();
+    expect(result.current.derived.sections.outing.status).toBe("incomplete");
+  });
+});
+
+describe("useRoutineDay persistence failure", () => {
+  it("still shows the press when the device store throws", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    const spy = vi.spyOn(deviceKv, "set").mockRejectedValue(new Error("quota"));
+    act(() => result.current.press("morning.wash"));
+    expect(result.current.derived.sections.morning.items["morning.wash"]).toBe("done");
+    await waitFor(() => expect(error).toHaveBeenCalled());
+    spy.mockRestore();
+    error.mockRestore();
+  });
+});

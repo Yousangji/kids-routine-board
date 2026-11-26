@@ -1,0 +1,40 @@
+.app {
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "tabs panel"
+    "stage panel";
+  gap: var(--space-3) var(--space-4);
+  height: 100dvh;
+  padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4) var(--space-4);
+}
+
+.app__tabs { grid-area: tabs; }
+.app__stage { grid-area: stage; position: relative; min-height: 0; }
+.app__panel { grid-area: panel; min-height: 0; }
+
+@media (orientation: portrait) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "tabs" "stage" "panel";
+  }
+}
+
+.app__loading {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
+
+.app__loading img {
+  width: 96px;
+  height: 96px;
+  animation: loading-bob 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes loading-bob {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(-14px) rotate(6deg); }
+}

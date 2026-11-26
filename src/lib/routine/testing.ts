@@ -1,17 +1,13 @@
-import { asRoutineDay, type RoutineDay } from "@/lib/day/seoulDay";
-import { itemIdsOf, SECTION_IDS, sectionOfItem } from "./catalog";
-import type { DayConfig, DayEvent, DayEventKind, ItemEvent, ItemEventKind, ItemId, RoutineEvent, SectionId } from "./types";
+import { asRoutineDay } from "@/lib/day/seoulDay";
+import { itemIdsOf, sectionOfItem } from "./catalog";
+import { currentDayConfig } from "./dayConfig";
+import type { DayEvent, DayEventKind, ItemEvent, ItemEventKind, ItemId, RoutineEvent, SectionId } from "./types";
 
 /** Builders for tests. Not imported by app code. */
 
 let counter = 0;
 
-export function fullDayConfig(day: RoutineDay): DayConfig {
-  return {
-    day,
-    items: Object.fromEntries(SECTION_IDS.map((section) => [section, itemIdsOf(section)])) as DayConfig["items"],
-  };
-}
+export const fullDayConfig = currentDayConfig;
 
 function minuteToIso(minute: number): string {
   return new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString();

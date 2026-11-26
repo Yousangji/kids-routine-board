@@ -1,0 +1,37 @@
+import { HISTORY_TAB, ROUTINE } from "@/config/routine";
+import type { Tab } from "@/hooks/useRoutineClock";
+import "./board.css";
+
+type Props = {
+  readonly tab: Tab;
+  readonly onSelect: (tab: Tab) => void;
+};
+
+const TABS = [
+  ...ROUTINE.map(({ id, label, picture }) => ({ id: id as Tab, label, picture })),
+  { id: HISTORY_TAB.id as Tab, label: HISTORY_TAB.label, picture: HISTORY_TAB.picture },
+];
+
+export function SectionTabs({ tab, onSelect }: Props) {
+  return (
+    <nav aria-label="섹션">
+      <div className="section-tabs" role="tablist">
+        {TABS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            role="tab"
+            className="section-tab"
+            data-tab={entry.id}
+            aria-selected={tab === entry.id}
+            onClick={() => onSelect(entry.id)}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={entry.picture} alt="" width={52} height={52} draggable={false} />
+            <span className="section-tab__label">{entry.label}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
