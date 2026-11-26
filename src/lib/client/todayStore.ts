@@ -6,31 +6,61 @@ import { deviceKv } from "./deviceStore";
 
 const KEY = "today:v1";
 
-const storedSchema = z.object({ day: routineDaySchema, events: z.array(recordedEventSchema) });
+export type TodayRecord = {
+  readonly events: readonly RoutineEvent[];
+  /** Stored values this device could not read. They stay in the store, untouched. */
+  readonly unreadable: number;
+};
+
+type Stored = { readonly day: RoutineDay | null; readonly events: readonly RoutineEvent[]; readonly unreadable: readonly unknown[] };
+
+const shellSchema = z.object({ day: routineDaySchema, events: z.array(z.unknown()), unreadable: z.array(z.unknown()).optional() });
 
 let writes: Promise<unknown> = Promise.resolve();
 
-async function readStored(): Promise<{ day: RoutineDay; events: RoutineEvent[] } | null> {
-  const parsed = storedSchema.safeParse(await deviceKv.get(KEY));
-  return parsed.success ? parsed.data : null;
+/** Parses each press on its own and keeps whatever it cannot read, so writing the result back loses nothing. */
+async function readStored(): Promise<Stored> {
+  const raw: unknown = await deviceKv.get(KEY);
+  if (raw === undefined) return { day: null, events: [], unreadable: [] };
+  const shell = shellSchema.safeParse(raw);
+  if (!shell.success) return { day: null, events: [], unreadable: [raw] };
+  const parsed = shell.data.events.map((event) => ({ event, result: recordedEventSchema.safeParse(event) }));
+  return {
+    day: shell.data.day,
+    events: parsed.flatMap(({ result }) => (result.success ? [result.data] : [])),
+    unreadable: [...(shell.data.unreadable ?? []), ...parsed.filter(({ result }) => !result.success).map(({ event }) => event)],
+  };
 }
 
-/** Presses made today on this device. Anything stored for another day is cleared. */
-export async function loadToday(day: RoutineDay): Promise<readonly RoutineEvent[]> {
+function write(stored: Stored & { readonly day: RoutineDay }): Promise<void> {
+  if (stored.events.length === 0 && stored.unreadable.length === 0) return deviceKv.del(KEY);
+  return deviceKv.set(KEY, stored);
+}
+
+function serialized(step: () => Promise<void>): Promise<void> {
+  const next = writes.then(step);
+  writes = next.catch(() => undefined);
+  return next;
+}
+
+/** Presses made today on this device. Presses stored for another day are cleared; unreadable values are kept. */
+export async function loadToday(day: RoutineDay): Promise<TodayRecord> {
   const stored = await readStored();
-  if (stored?.day === day) return stored.events;
-  if (stored) await deviceKv.del(KEY);
-  return [];
+  if (stored.day === day) return { events: stored.events, unreadable: stored.unreadable.length };
+  if (stored.day === null) return { events: [], unreadable: stored.unreadable.length };
+  await serialized(async () => {
+    const latest = await readStored();
+    if (latest.day !== null && latest.day !== day) await write({ day, events: [], unreadable: latest.unreadable });
+  });
+  return { events: [], unreadable: stored.unreadable.length };
 }
 
 export function appendToday(day: RoutineDay, event: RoutineEvent): Promise<void> {
-  const next = writes.then(async () => {
+  return serialized(async () => {
     const stored = await readStored();
-    const events = stored?.day === day ? [...stored.events, event] : [event];
-    await deviceKv.set(KEY, { day, events });
+    const events = stored.day === day ? [...stored.events, event] : [event];
+    await write({ day, events, unreadable: stored.unreadable });
   });
-  writes = next.catch(() => undefined);
-  return next;
 }
 
 /** Resolves once every append queued so far has reached the device store. */

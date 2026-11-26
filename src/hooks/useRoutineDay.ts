@@ -20,6 +20,8 @@ type Options = {
 export type RoutineDayApi = {
   readonly ready: boolean;
   readonly events: readonly RoutineEvent[];
+  /** Values in today's device store that could not be read. They are kept, not shown. */
+  readonly unreadable: number;
   readonly derived: DayDerived;
   readonly press: (itemId: ItemId) => void;
   readonly toggleSkip: (itemId: ItemId) => void;
@@ -32,12 +34,13 @@ export type RoutineDayApi = {
 type View = {
   readonly day: RoutineDay;
   readonly events: readonly RoutineEvent[];
+  readonly unreadable: number;
   readonly ready: boolean;
   readonly completed: SectionId | null;
 };
 
 function emptyView(day: RoutineDay): View {
-  return { day, events: [], ready: false, completed: null };
+  return { day, events: [], unreadable: 0, ready: false, completed: null };
 }
 
 function mergeById(first: readonly RoutineEvent[], second: readonly RoutineEvent[]): readonly RoutineEvent[] {
@@ -67,8 +70,13 @@ export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDa
     loadToday(day)
       .then((stored) => {
         if (cancelled) return;
-        eventsRef.current = mergeById(stored, eventsRef.current);
-        setView((previous) => ({ ...(previous.day === day ? previous : emptyView(day)), events: eventsRef.current, ready: true }));
+        eventsRef.current = mergeById(stored.events, eventsRef.current);
+        setView((previous) => ({
+          ...(previous.day === day ? previous : emptyView(day)),
+          events: eventsRef.current,
+          unreadable: stored.unreadable,
+          ready: true,
+        }));
       })
       .catch((cause: unknown) => {
         reportFailure("could not read today's presses from the device", cause);
@@ -135,6 +143,7 @@ export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDa
   return {
     ready: current.ready,
     events: current.events,
+    unreadable: current.unreadable,
     derived,
     press,
     toggleSkip,

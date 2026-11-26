@@ -124,6 +124,8 @@ export function ParentMenu({ routine, sync, panel }: Props) {
               <dl className="parent-menu__facts">
                 <dt>보내지 못한 누름</dt>
                 <dd data-testid="pending-count">{sync.pending}개</dd>
+                <dt>따로 둔 기록</dt>
+                <dd data-testid="set-aside-count">{sync.setAside + routine.unreadable}개</dd>
                 <dt>최근 오류</dt>
                 <dd>{errors.length ? errors.join(" / ") : "없음"}</dd>
                 <dt>빌드 버전</dt>

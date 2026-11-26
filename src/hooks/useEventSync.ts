@@ -9,22 +9,24 @@ const RETRY_MS = 20_000;
 export type EventSync = {
   /** Number of presses not yet confirmed by the server. */
   readonly pending: number;
+  /** Presses kept on the device that will not be sent: refused by the server or unreadable. */
+  readonly setAside: number;
   /** True when the server refused the device's cookie, so the passphrase must be entered again. */
   readonly unauthorized: boolean;
   readonly record: (event: RoutineEvent) => Promise<void>;
   readonly recentErrors: EventQueue["recentErrors"];
 };
 
-type State = { readonly pending: number; readonly unauthorized: boolean };
+type State = { readonly pending: number; readonly setAside: number; readonly unauthorized: boolean };
 
 /** Keeps the send queue moving: on open, on every press, when the network or the page comes back, and on a timer. */
 export function useEventSync(queue: EventQueue = sharedQueue): EventSync {
-  const [state, setState] = useState<State>({ pending: 0, unauthorized: false });
+  const [state, setState] = useState<State>({ pending: 0, setAside: 0, unauthorized: false });
 
   const sync = useCallback((): Promise<void> => {
     return queue
       .flush()
-      .then((result) => setState({ pending: result.pending, unauthorized: result.status === "unauthorized" }))
+      .then((result) => setState({ pending: result.pending, setAside: result.setAside, unauthorized: result.status === "unauthorized" }))
       .catch((cause: unknown) => {
         console.error("[sync] could not send presses", cause instanceof Error ? cause.message : "unknown error");
       });

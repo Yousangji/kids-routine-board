@@ -7,6 +7,7 @@ import { deviceKv } from "./deviceStore";
 import { createEventQueue } from "./eventQueue";
 
 const DAY = asRoutineDay("2026-11-25");
+const QUEUE_KEY = "queue:v1";
 
 type Reply = { status: number; body: unknown } | "offline";
 
@@ -64,7 +65,7 @@ describe("eventQueue", () => {
     const queue = createEventQueue({ fetchImpl: server.fetchImpl });
     for (const press of [first!, second!, third!]) await queue.enqueue(press);
     expect(await queue.flush()).toMatchObject({ status: "retry", pending: 2 });
-    expect(await queue.pendingCount()).toBe(2);
+    expect(await queue.counts()).toMatchObject({ pending: 2 });
   });
 
   it("resends after a failure and finally empties the queue", async () => {
@@ -73,9 +74,9 @@ describe("eventQueue", () => {
     const queue = createEventQueue({ fetchImpl: server.fetchImpl });
     await queue.enqueue(press);
     await queue.flush();
-    expect(await queue.pendingCount()).toBe(1);
+    expect(await queue.counts()).toMatchObject({ pending: 1 });
     await queue.flush();
-    expect(await queue.pendingCount()).toBe(0);
+    expect(await queue.counts()).toMatchObject({ pending: 0 });
     expect(server.calls.map((call) => call.events[0]?.id)).toEqual([press.id, press.id]);
   });
 
@@ -128,7 +129,7 @@ describe("eventQueue", () => {
   it("survives an app restart: a new queue instance still has the pending presses", async () => {
     const press = itemEvent(DAY, "done", "morning.wash", 1);
     await createEventQueue({ fetchImpl: fakeServer().fetchImpl }).enqueue(press);
-    expect(await createEventQueue({ fetchImpl: fakeServer().fetchImpl }).pendingCount()).toBe(1);
+    expect(await createEventQueue({ fetchImpl: fakeServer().fetchImpl }).counts()).toMatchObject({ pending: 1 });
   });
 
   it("stops without looping when the server confirms nothing", async () => {
@@ -143,5 +144,32 @@ describe("eventQueue", () => {
     const queue = createEventQueue({ fetchImpl: server.fetchImpl });
     await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
     expect(await queue.flush()).toMatchObject({ status: "retry", pending: 1 });
+  });
+
+  it("keeps every readable press when one stored press is unreadable, and sets the bad one aside", async () => {
+    const [first, second] = doneAll(DAY, ["outing"]);
+    await deviceKv.set(QUEUE_KEY, [first, { nonsense: true }]);
+    const queue = createEventQueue({ fetchImpl: fakeServer().fetchImpl });
+    expect(await queue.counts()).toEqual({ pending: 1, setAside: 1 });
+    await queue.enqueue(second!);
+    expect(await queue.counts()).toEqual({ pending: 2, setAside: 1 });
+    expect(JSON.stringify(await deviceKv.get(QUEUE_KEY))).toContain("nonsense");
+  });
+
+  it("reads the earlier stored format (a bare list of presses) without losing any", async () => {
+    const presses = doneAll(DAY, ["outing"]);
+    await deviceKv.set(QUEUE_KEY, presses);
+    const server = fakeServer();
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    expect(await queue.flush()).toMatchObject({ status: "sent", pending: 0 });
+    expect(server.calls[0]?.events.map((e) => e.id)).toEqual(presses.map((e) => e.id));
+  });
+
+  it("never overwrites a stored value it cannot read at all", async () => {
+    await deviceKv.set(QUEUE_KEY, "not a queue");
+    const queue = createEventQueue({ fetchImpl: fakeServer().fetchImpl });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    expect(await queue.counts()).toEqual({ pending: 1, setAside: 1 });
+    expect(JSON.stringify(await deviceKv.get(QUEUE_KEY))).toContain("not a queue");
   });
 });

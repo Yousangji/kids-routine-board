@@ -53,7 +53,7 @@ describe("useRoutineDay presses", () => {
     const { result } = await setup();
     await waitFor(() => expect(result.current.ready).toBe(true));
     act(() => result.current.press("morning.wash"));
-    await waitFor(async () => expect(await loadToday(DAY)).toHaveLength(1));
+    await waitFor(async () => expect((await loadToday(DAY)).events).toHaveLength(1));
     const reopened = await setup();
     await waitFor(() => expect(reopened.result.current.derived.sections.morning.items["morning.wash"]).toBe("done"));
   });
@@ -162,6 +162,15 @@ describe("useRoutineDay section completion", () => {
 });
 
 describe("useRoutineDay persistence failure", () => {
+  it("counts stored values it could not read, and still restores the readable presses", async () => {
+    const [good] = doneAll(DAY, ["outing"]);
+    await deviceKv.set("today:v1", { day: DAY, events: [good, { nonsense: true }] });
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.unreadable).toBe(1);
+    expect(result.current.derived.sections.outing.items["outing.coat"]).toBe("done");
+  });
+
   it("still shows the press when the device store throws", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { result } = await setup();

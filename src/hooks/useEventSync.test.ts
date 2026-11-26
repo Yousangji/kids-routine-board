@@ -9,8 +9,8 @@ function fakeQueue(results: FlushResult[]) {
   const replies = [...results];
   const queue = {
     enqueue: vi.fn(async () => undefined),
-    flush: vi.fn(async () => replies.shift() ?? { status: "idle" as const, pending: 0 }),
-    pendingCount: vi.fn(async () => 0),
+    flush: vi.fn(async () => replies.shift() ?? { status: "idle" as const, pending: 0, setAside: 0 }),
+    counts: vi.fn(async () => ({ pending: 0, setAside: 0 })),
     recentErrors: vi.fn(() => []),
   };
   return queue satisfies EventQueue;
@@ -27,15 +27,15 @@ afterEach(() => {
 
 describe("useEventSync", () => {
   it("flushes once when the app opens", async () => {
-    const queue = fakeQueue([{ status: "idle", pending: 0 }]);
+    const queue = fakeQueue([{ status: "idle", pending: 0, setAside: 0 }]);
     renderHook(() => useEventSync(queue));
     await waitFor(() => expect(queue.flush).toHaveBeenCalledTimes(1));
   });
 
   it("queues a press and then flushes, and shows what is still pending", async () => {
     const queue = fakeQueue([
-      { status: "idle", pending: 0 },
-      { status: "retry", pending: 1 },
+      { status: "idle", pending: 0, setAside: 0 },
+      { status: "retry", pending: 1, setAside: 0 },
     ]);
     const { result } = renderHook(() => useEventSync(queue));
     await waitFor(() => expect(queue.flush).toHaveBeenCalledTimes(1));
@@ -71,8 +71,8 @@ describe("useEventSync", () => {
 
   it("retries on a timer while presses are pending and stops when the queue is empty", async () => {
     const queue = fakeQueue([
-      { status: "retry", pending: 2 },
-      { status: "sent", pending: 0 },
+      { status: "retry", pending: 2, setAside: 0 },
+      { status: "sent", pending: 0, setAside: 0 },
     ]);
     renderHook(() => useEventSync(queue));
     await waitFor(() => expect(queue.flush).toHaveBeenCalledTimes(1));
@@ -86,8 +86,14 @@ describe("useEventSync", () => {
     expect(queue.flush).toHaveBeenCalledTimes(2);
   });
 
+  it("shows how many presses were set aside", async () => {
+    const queue = fakeQueue([{ status: "idle", pending: 0, setAside: 2 }]);
+    const { result } = renderHook(() => useEventSync(queue));
+    await waitFor(() => expect(result.current.setAside).toBe(2));
+  });
+
   it("reports that the device needs the passphrase when the server answers 401", async () => {
-    const queue = fakeQueue([{ status: "unauthorized", pending: 3 }]);
+    const queue = fakeQueue([{ status: "unauthorized", pending: 3, setAside: 0 }]);
     const { result } = renderHook(() => useEventSync(queue));
     await waitFor(() => expect(result.current.unauthorized).toBe(true));
     expect(result.current.pending).toBe(3);
