@@ -84,6 +84,14 @@ describe("recentErrorLines", () => {
     ]);
   });
 
+  it("gives each failure of one press its own line, with the same time", () => {
+    const lines = recentErrorLines([{ at: "2026-11-24T22:30:00Z", message: "기기에 저장하지 못함: quota / 보낼 줄에 저장하지 못함: quota" }], []);
+    expect(lines).toEqual([
+      { time: "07:30", text: "기기에 저장하지 못함 · 저장 공간이 부족해요" },
+      { time: "07:30", text: "보낼 기록을 저장하지 못함 · 저장 공간이 부족해요" },
+    ]);
+  });
+
   it("keeps only the latest few", () => {
     const entries = Array.from({ length: 9 }, (_, index) => ({ at: `2026-11-24T22:0${index}:00Z`, message: "no connection" }));
     expect(recentErrorLines(entries, [])).toHaveLength(4);

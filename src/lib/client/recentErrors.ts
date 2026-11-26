@@ -66,12 +66,14 @@ export function describePanelFailure(source: PanelProblem["source"], code: strin
   return `${PANEL_SOURCE[source]} · ${cause}`;
 }
 
-/** The newest few timed errors first, then what the side panel could not fetch right now. */
+/** The newest few timed errors first, one line per failure (a press can fail twice), then what the side panel could not fetch right now. */
 export function recentErrorLines(entries: readonly ErrorEntry[], problems: readonly PanelProblem[]): readonly ErrorLine[] {
   const timed = [...entries]
     .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, MAX_LINES)
-    .map((entry) => ({ time: formatErrorTime(entry.at), text: describeError(entry.message) }));
+    .flatMap((entry) =>
+      entry.message.split(" / ").map((message) => ({ time: formatErrorTime(entry.at), text: describeOne(message) })),
+    )
+    .slice(0, MAX_LINES);
   const untimed = problems.map((problem) => ({ time: null, text: describePanelFailure(problem.source, problem.code) }));
   return [...timed, ...untimed];
 }
