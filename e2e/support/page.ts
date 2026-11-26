@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 export const WEDNESDAY_0730 = new Date("2026-11-25T07:30:00+09:00");
 
@@ -20,19 +20,20 @@ export async function openParentMenu(page: Page): Promise<void> {
 
 /** Waits until the service worker controls the page and has finished keeping the app on the device. */
 export async function waitForOfflineReady(page: Page): Promise<void> {
-  await page.waitForFunction(
-    async () => {
-      const registration = await navigator.serviceWorker.getRegistration();
-      if (!registration?.active || !navigator.serviceWorker.controller) return false;
-      const names = await caches.keys();
-      const precache = names.find((name) => name.includes("precache"));
-      if (!precache) return false;
-      const keys = await (await caches.open(precache)).keys();
-      return keys.some((request) => new URL(request.url).pathname === "/") && keys.length > 50;
-    },
-    undefined,
-    { timeout: 30_000, polling: 250 },
-  );
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          if (!registration?.active || !navigator.serviceWorker.controller) return false;
+          const precache = (await caches.keys()).find((name) => name.includes("precache"));
+          if (!precache) return false;
+          const keys = await (await caches.open(precache)).keys();
+          return keys.some((request) => new URL(request.url).pathname === "/") && keys.length > 50;
+        }),
+      { timeout: 30_000, intervals: [250] },
+    )
+    .toBe(true);
 }
 
 /** Cuts the network for the whole context (requests from the page and from the service worker). */
