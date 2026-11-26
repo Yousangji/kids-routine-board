@@ -105,17 +105,25 @@ export const ROUTINE_PICTURES: readonly Picture[] = [
     file: "coat.svg",
     title: "외투 걸기",
     layers: [
-      { ink: "orange", shapes: `<path d="M32 46 L48 40 Q60 48 72 40 L88 46 L100 110 H20 Z"/>` },
-      { ink: "pink", shapes: `<path d="M48 40 L60 66 L72 40 Q60 48 48 40 Z"/><rect x="28" y="84" width="18" height="12" rx="3"/><rect x="74" y="84" width="18" height="12" rx="3"/>` },
+      // the coat, its sleeves hanging at its sides
+      { ink: "orange", shapes: `<path d="M36 50 L50 45 Q60 54 70 45 L84 50 L94 108 Q94 114 88 114 H32 Q26 114 26 108 Z"/>` },
+      {
+        ink: "pink",
+        shapes:
+          `<path d="M36 50 Q24 54 20 66 L13 100 Q12 106 18 106 H25 L33 70 Z"/><path d="M84 50 Q96 54 100 66 L107 100 Q108 106 102 106 H95 L87 70 Z"/>` +
+          `<rect x="35" y="86" width="16" height="11" rx="3"/><rect x="69" y="86" width="16" height="11" rx="3"/>`,
+      },
+      { ink: "paper", shapes: `<path d="M50 45 L60 70 L70 45 Q60 54 50 45 Z"/>` },
       {
         ink: "key",
         shapes:
-          `<rect x="20" y="6" width="80" height="7" rx="3.5"/>` +
-          line("M60 13 V20 Q60 26 54 26", 4.5) +
-          line("M60 26 L26 46 H94 Z", 4.5) +
-          line("M60 66 V110", 4) +
-          circle(66, 76, 3.5) +
-          circle(66, 94, 3.5),
+          // a wall rail, the hook curled over it, the hanger's shoulders
+          `<rect x="8" y="10" width="104" height="6" rx="3"/>` +
+          line("M60 40 V27 Q60 4 71 4 Q81 4 81 14 Q81 20 76 21", 4.5) +
+          line("M60 40 L30 52 M60 40 L90 52", 5) +
+          line("M60 70 V112", 3.5) +
+          circle(65, 80, 3.2) +
+          circle(65, 96, 3.2),
       },
     ],
   },
@@ -123,10 +131,33 @@ export const ROUTINE_PICTURES: readonly Picture[] = [
     file: "handwash.svg",
     title: "손 씻기",
     layers: [
-      { ink: "orange", shapes: `<path d="M20 116 L25 70 Q27 56 40 55 Q54 55 55 69 L56 116 Z"/><ellipse cx="22" cy="80" rx="8" ry="13" transform="rotate(-24 22 80)"/><path d="M100 116 L95 70 Q93 56 80 55 Q66 55 65 69 L64 116 Z"/><ellipse cx="98" cy="80" rx="8" ry="13" transform="rotate(24 98 80)"/>` },
-      { ink: "aqua", shapes: circle(40, 32, 13) + circle(70, 20, 9) + circle(86, 41, 13) + circle(60, 50, 7) + circle(16, 44, 7) + circle(104, 16, 6) },
-      { ink: "paper", shapes: circle(35, 27, 4) + circle(67, 17, 2.6) + circle(81, 36, 4) + circle(58, 48, 2) + circle(14, 42, 2) },
-      { ink: "key", shapes: line("M36 62 V72 M44 61 V71 M76 62 V72 M84 61 V71", 3.5) },
+      // two open hands, palms out, thumbs meeting in the middle where the soap is
+      {
+        ink: "orange",
+        shapes:
+          `<g transform="rotate(4 40 112)">` +
+          `<rect x="20" y="62" width="34" height="38" rx="13"/><rect x="26" y="94" width="22" height="26" rx="5"/>` +
+          `<rect x="20" y="40" width="8" height="32" rx="4"/><rect x="29" y="31" width="8.5" height="38" rx="4.25"/><rect x="38.5" y="30" width="8.5" height="38" rx="4.25"/><rect x="48" y="38" width="8" height="32" rx="4"/>` +
+          `<rect x="54" y="62" width="9" height="24" rx="4.5" transform="rotate(38 58 80)"/>` +
+          `</g>`,
+      },
+      {
+        ink: "pink",
+        shapes:
+          `<g transform="rotate(-4 80 112)">` +
+          `<rect x="66" y="62" width="34" height="38" rx="13"/><rect x="72" y="94" width="22" height="26" rx="5"/>` +
+          `<rect x="92" y="40" width="8" height="32" rx="4"/><rect x="82.5" y="31" width="8.5" height="38" rx="4.25"/><rect x="73" y="30" width="8.5" height="38" rx="4.25"/><rect x="64" y="38" width="8" height="32" rx="4"/>` +
+          `<rect x="57" y="62" width="9" height="24" rx="4.5" transform="rotate(-38 62 80)"/>` +
+          `</g>`,
+      },
+      { ink: "aqua", shapes: circle(22, 20, 8) + circle(46, 12, 6) + circle(76, 14, 9) + circle(100, 24, 7) + circle(60, 26, 5) + drop(10, 64, 6) + drop(110, 60, 6) + drop(8, 90, 4.5) + drop(112, 88, 4.5) },
+      {
+        ink: "paper",
+        shapes:
+          // soap suds where the hands rub, and the shine on each bubble
+          circle(52, 82, 7) + circle(60, 76, 8) + circle(68, 83, 7) + circle(58, 88, 6) + circle(46, 74, 5) + circle(74, 74, 5) +
+          circle(19, 17, 2.6) + circle(44, 10, 2) + circle(73, 11, 3) + circle(98, 21, 2.4),
+      },
     ],
   },
   {
