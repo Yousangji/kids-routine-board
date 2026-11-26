@@ -7,6 +7,7 @@ import { monthOf, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
 import type { RoutineEvent } from "@/lib/routine/types";
 import { MonthGrid } from "./MonthGrid";
 import { WeekGrid } from "./WeekGrid";
+import { WeekStrip } from "./WeekStrip";
 import { WeekTally } from "./WeekTally";
 import "./history.css";
 
@@ -35,7 +36,7 @@ export function HistoryView({ today, localEvents }: Props) {
       : state.history.weeks.filter((week) => week.days.some((day) => day.day >= month.first && day.day <= month.last));
 
   return (
-    <section className="history" aria-label="기록">
+    <section className="history" aria-label="기록" data-mode={mode}>
       <div className="history__bar">
         <div className="history__modes" role="tablist" aria-label="기록 보기">
           <button type="button" role="tab" className="history__mode" aria-selected={mode === "week"} onClick={() => setMode("week")}>
@@ -78,6 +79,7 @@ export function HistoryView({ today, localEvents }: Props) {
         {mode === "week" && shownWeeks[0] ? <WeekTally week={shownWeeks[0]} today={today} /> : null}
         {mode === "month" ? <MonthGrid weeks={shownWeeks} month={monthStart.slice(0, 7)} today={today} /> : null}
       </div>
+      {mode === "week" ? <WeekStrip weeks={state.history.weeks} today={today} /> : null}
     </section>
   );
 }

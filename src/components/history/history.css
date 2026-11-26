@@ -12,6 +12,11 @@
   padding: var(--space-5);
 }
 
+/* week view: the bar, the week's card at its own height, and the ribbon of recent weeks taking the rest */
+.history[data-mode="week"] {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
 .history__bar {
   display: flex;
   flex-wrap: wrap;
@@ -371,6 +376,81 @@
   color: var(--paper-sheet);
 }
 
+/* Recent weeks ribbon -------------------------------------------------
+ * A paper ribbon under the card: one mark per week joined by a dashed thread, kept weeks sealed. It takes
+ * the rest of the page, so no bare halftone band is left under the card; its marks sit in its middle.
+ */
+.week-strip {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--paper-sheet);
+  container-type: size;
+}
+
+.week-strip__title {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  letter-spacing: var(--tracking-caption);
+}
+
+.week-strip__marks {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the thread the weeks hang on, through the middle of the marks */
+.week-strip__marks::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 10px);
+  right: 6%;
+  left: 6%;
+  border-top: 1.5px dashed var(--ink-hairline);
+}
+
+.week-strip__mark {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.week-strip__mark img {
+  width: clamp(36px, calc(100cqh - 76px), 72px);
+  height: auto;
+  border-radius: 50%;
+  background: var(--paper-sheet);
+}
+
+.week-strip__mark[data-state="kept"] img { transform: rotate(-8deg); }
+.week-strip__mark[data-state="kept"]:nth-child(2n) img { transform: rotate(5deg); }
+
+.week-strip__mark[data-current="true"] img {
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+
+.week-strip__label {
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  line-height: 1.2;
+}
+
+.week-strip__mark[data-current="true"] .week-strip__label {
+  color: var(--ink);
+}
+
 /* Completion overlay --------------------------------------------------
  * The whole page turns to this week's card (the halftone ground comes from app.css), so nothing of the
  * board shows round it. The card is laid down a little crooked and the big seal is printed on it.
@@ -380,14 +460,17 @@
   inset: 0;
   z-index: 20;
   display: grid;
-  align-content: center;
+  align-content: start;
   overflow: hidden;
+  container-type: size;
   padding: clamp(18px, 2.4vw, 28px);
   border-radius: var(--radius-page);
   animation: overlay-in var(--duration-normal) var(--ease-out-expo) both;
 }
 
 .completion__card {
+  /* the card's title, day row, tally and paddings, and the page's padding: what the slot rows do not get */
+  --completion-fixed: 258px;
   position: relative;
   gap: var(--space-3);
   min-height: 0;
@@ -480,7 +563,21 @@
 
 @media (orientation: portrait) {
   .week-grid tbody > tr > * {
-    height: 100px;
+    height: 104px;
+  }
+
+  /* slots as large as the columns allow: about 88px */
+  .week-grid td img {
+    width: min(88px, 96%);
+  }
+
+  .week-grid td[data-today="true"] img {
+    width: min(96px, 100%);
+  }
+
+  /* the overlay card hangs from the top of the page and its rows share the page's height: no bands */
+  .completion .week-grid tbody > tr > * {
+    height: clamp(104px, calc((100cqh - var(--completion-fixed)) / 3), 184px);
   }
 
   .history__streak {
