@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { ItemId, ItemState, SectionId } from "@/lib/routine/types";
 import { Stamp } from "./Stamp";
 
@@ -9,8 +9,9 @@ type Props = {
   readonly picture: string;
   readonly state: ItemState;
   readonly onPress: (id: ItemId) => void;
-  /** The card's grid area in its section's spread (see src/lib/board/spreads.ts). */
-  readonly area: string;
+  /** The card's CSS grid-area in each orientation (see src/lib/board/spreads.ts). */
+  readonly areaLand: string;
+  readonly areaPort: string;
 };
 
 /** How long an undone seal takes to lift off the card (matches `stamp-lift` in stamp.css). */
@@ -32,7 +33,7 @@ function useLifting(done: boolean): boolean {
   return lifting && !done;
 }
 
-export function RoutineButton({ id, section, label, picture, state, onPress, area }: Props) {
+export function RoutineButton({ id, section, label, picture, state, onPress, areaLand, areaPort }: Props) {
   // Only a press made on this screen brings the 도장 down; reopening the app shows the seal already printed.
   const [pressedHere, setPressedHere] = useState(false);
   const done = state === "done";
@@ -54,7 +55,7 @@ export function RoutineButton({ id, section, label, picture, state, onPress, are
       aria-disabled={skipped}
       aria-label={skipped ? `${label}, 오늘은 아님` : done ? `${label}, 완료` : label}
       onClick={press}
-      style={{ gridArea: area }}
+      style={{ "--area-land": areaLand, "--area-port": areaPort } as CSSProperties}
     >
       <span className="routine-button__face">
         <span className="routine-button__art">

@@ -81,17 +81,17 @@
 }
 
 /* Board ----------------------------------------------------------------
- * The page is a spread from a picture book. Each card is cut paper laid straight on the halftone page, a
- * little crooked as a hand lays it; the picture is printed on the paper over a flat shape of the section's
- * ink, and the word under it (or beside it, on a wide card). No plate, no shadow: the off-register look lives
- * in the pictures' key lines. Each section has its own composition (src/lib/board/spreads.ts).
+ * The page is one routine read as a sequence (src/lib/board/spreads.ts): equal paper cards in reading order,
+ * in even rows, a short last row centred, laid square on the halftone page. A dotted path printed on the
+ * page runs behind them from the first card to the last and shows in the gutters. On each card the picture
+ * is printed over the same arch of the section's ink, the word under it (beside it, on a wide card).
  */
 .board {
-  --gap: clamp(14px, 1.9vw, 22px);
+  --gap: clamp(18px, 2.4vw, 28px);
+  position: relative;
   display: grid;
-  grid-template-areas: var(--areas-land);
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--columns-land), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows-land), minmax(0, 1fr));
   gap: var(--gap);
   height: 100%;
 }
@@ -100,9 +100,40 @@
   padding: clamp(18px, 2.4vw, 28px);
 }
 
+/* The path: round dots of Federal Blue, a thread through the steps; an open ring where it ends. */
+.board__path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.board__path[data-for="port"] {
+  display: none;
+}
+
+.board__trail {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 6px;
+  stroke-dasharray: 0 14px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.board__end {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 22px;
+  stroke-linecap: round;
+}
+
 .routine-button {
   --ink-field: var(--plate-morning);
   position: relative;
+  grid-area: var(--area-land);
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -110,13 +141,7 @@
   border-radius: var(--radius-card);
   background: none;
   container-type: size;
-  transform: rotate(var(--tilt, -0.5deg));
 }
-
-/* laid by hand: no two cards at quite the same angle */
-.routine-button:nth-child(2n) { --tilt: 0.6deg; }
-.routine-button:nth-child(3n) { --tilt: -0.3deg; }
-.routine-button:nth-child(5n) { --tilt: 0.9deg; }
 
 .routine-button[data-section="outing"] { --ink-field: var(--plate-outing); }
 .routine-button[data-section="evening"] { --ink-field: var(--plate-evening); }
@@ -140,31 +165,31 @@
   container-type: size;
 }
 
-/* the flat ink shape the picture is printed over: a disc, an arch or a leaf, by the card's place */
+/* the same arch of the section's ink on every card, as tall as the card allows, never a ribbon */
 .routine-button__disc {
   position: absolute;
-  width: 84cqmin;
-  aspect-ratio: 1;
-  border-radius: 50%;
+  width: min(88cqw, 96cqh);
+  height: min(94cqh, 160cqw);
+  border-radius: 50% 50% 10% 10% / 38% 38% 8% 8%;
   background: var(--ink-field);
-  transform: translate(-3%, 2%);
-  transition: transform var(--duration-fast) var(--ease-out-expo);
+  transition: translate var(--duration-fast) var(--ease-out-expo);
 }
 
-.routine-button:nth-child(3n + 2) .routine-button__disc {
-  border-radius: 50% 50% 14% 14% / 56% 56% 14% 14%;
-  transform: translate(2%, 3%);
-}
-
-.routine-button:nth-child(3n) .routine-button__disc {
-  border-radius: 8% 50%;
-  transform: translate(-2%, -1%) rotate(-4deg);
+/* the overprint a press leaves on the ink shape (see Pressed) */
+.routine-button__disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out-expo);
 }
 
 .routine-button__picture {
   position: relative;
-  width: 74cqmin;
-  height: 74cqmin;
+  width: min(82cqw, 80cqh);
+  height: min(82cqw, 80cqh);
   object-fit: contain;
   transition: transform var(--duration-normal) var(--ease-out-expo);
 }
@@ -184,38 +209,40 @@
   white-space: nowrap;
 }
 
-/* a wide card: the picture on the left half, the word set large on the right, like a caption */
+/* a wide card: the picture with the word set large beside it, like a caption, the pair centred on the card */
 @container (min-aspect-ratio: 3 / 2) {
   .routine-button__face {
-    grid-template-columns: min(100cqh, 58%) minmax(0, 1fr);
+    grid-template-columns: min(100cqh, 58%) minmax(0, max-content);
     grid-template-rows: minmax(0, 1fr);
+    justify-content: center;
+    column-gap: var(--space-4);
   }
 
   .routine-button__label {
     align-self: center;
-    padding: 0 var(--space-4) 0 var(--space-2);
-    font-size: min(calc(var(--text-label) * 1.4), 8cqw);
+    padding: 0 var(--space-4) 0 0;
+    font-size: min(calc(var(--text-label) * 1.9), 8cqw);
     line-height: 1.15;
     text-align: left;
     white-space: normal;
   }
 }
 
-/* the big picture of the page gets a bigger word */
-@container (min-width: 380px) and (min-height: 360px) {
-  .routine-button__label {
-    font-size: calc(var(--text-label) * 1.35);
-  }
-}
-
-/* Pressed: the whole card gives under the finger and the ink shape spreads, before any stamp. */
+/*
+ * Pressed: the paper gives under the finger. It keeps its colour and sinks a little (0.96), the ink shape is
+ * pushed 3px into the page, and a thin wash of Federal Blue overprints it, as if pressed darker into the ink.
+ * Transform and opacity only.
+ */
 .routine-button:active .routine-button__face {
-  background: var(--paper-shade);
-  transform: scale(0.92);
+  transform: scale(0.96);
 }
 
 .routine-button:active .routine-button__disc {
-  transform: scale(1.07);
+  translate: 0 3px;
+}
+
+.routine-button:active .routine-button__disc::after {
+  opacity: 0.14;
 }
 
 .routine-button:focus-visible {
@@ -260,30 +287,21 @@
   transform: translateX(-50%) rotate(-4deg);
 }
 
-/*
- * Where a spread leaves the page bare (the outing page in landscape), the section's own picture is printed
- * straight on the halftone, like the vignette at the head of a chapter: coming home.
- */
-.board {
-  position: relative;
-}
-
-.board__vignette {
-  position: absolute;
-  top: 4%;
-  right: 6%;
-  width: min(30%, 210px);
-  height: auto;
-  transform: rotate(-6deg);
-  pointer-events: none;
-}
-
 @media (orientation: portrait) {
   .board {
-    grid-template-areas: var(--areas-port);
+    grid-template-columns: repeat(var(--columns-port), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows-port), minmax(0, 1fr));
   }
 
-  .board__vignette {
+  .routine-button {
+    grid-area: var(--area-port);
+  }
+
+  .board__path[data-for="land"] {
     display: none;
+  }
+
+  .board__path[data-for="port"] {
+    display: block;
   }
 }

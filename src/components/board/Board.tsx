@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { ROUTINE } from "@/config/routine";
-import { areaName, gridAreas, SPREADS } from "@/lib/board/spreads";
+import { gridArea, gridTracks, placements, SPREADS } from "@/lib/board/spreads";
 import type { DayDerived, ItemId, SectionId } from "@/lib/routine/types";
+import { BoardPath } from "./BoardPath";
 import { RoutineButton } from "./RoutineButton";
 import "./board.css";
 
@@ -15,28 +16,38 @@ export function Board({ section, derived, onPress }: Props) {
   const config = ROUTINE.find((candidate) => candidate.id === section);
   if (!config) return null;
   const state = derived.sections[section];
+  const spread = SPREADS[section];
+  const land = gridTracks(spread.land);
+  const port = gridTracks(spread.port);
   const layout = {
-    "--areas-land": gridAreas(SPREADS[section].land),
-    "--areas-port": gridAreas(SPREADS[section].port),
+    "--columns-land": land.columns,
+    "--rows-land": land.rows,
+    "--columns-port": port.columns,
+    "--rows-port": port.rows,
   } as CSSProperties;
+  const landCards = placements(spread.land);
+  const portCards = placements(spread.port);
   return (
     <section className="board" aria-label={config.label} style={layout} data-section={section}>
-      {SPREADS[section].land.some((row) => row.includes(".")) ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="board__vignette" src={config.picture} alt="" width={210} height={210} draggable={false} />
-      ) : null}
-      {config.items.map((item, index) => (
-        <RoutineButton
-          key={item.id}
-          id={item.id}
-          section={section}
-          label={item.label}
-          picture={item.picture}
-          state={state.items[item.id] ?? "todo"}
-          onPress={onPress}
-          area={areaName(index)}
-        />
-      ))}
+      <BoardPath rows={spread.land} orientation="land" />
+      <BoardPath rows={spread.port} orientation="port" />
+      {config.items.map((item, index) => {
+        const landCard = landCards[index];
+        const portCard = portCards[index];
+        return (
+          <RoutineButton
+            key={item.id}
+            id={item.id}
+            section={section}
+            label={item.label}
+            picture={item.picture}
+            state={state.items[item.id] ?? "todo"}
+            onPress={onPress}
+            areaLand={landCard ? gridArea(landCard) : "auto"}
+            areaPort={portCard ? gridArea(portCard) : "auto"}
+          />
+        );
+      })}
     </section>
   );
 }
