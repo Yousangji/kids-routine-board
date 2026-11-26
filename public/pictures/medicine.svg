@@ -12,6 +12,6 @@
   <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="42" y="63" width="8" height="22" rx="2"/><rect x="35" y="70" width="22" height="8" rx="2"/></g>
   <g fill="#5ec8e5" stroke="#5ec8e5" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><ellipse cx="94" cy="90" rx="15" ry="10"/><rect x="90" y="36" width="8" height="48" rx="4" transform="rotate(-14 94 60)"/></g>
   <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M94 65 C98.3 70.6 98.3 76.3 94 76.3 C89.7 76.3 89.7 70.6 94 65 Z"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M38 16 V26 M46 16 V26 M54 16 V26" fill="none" stroke-width="3"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M38 16 V26 M46 16 V26 M54 16 V26" fill="none" stroke-width="3"/><g fill="none" stroke-width="2.8"><rect x="22" y="40" width="48" height="68" rx="13"/><ellipse cx="94" cy="90" rx="15" ry="10"/></g></g>
   </g>
 </svg>

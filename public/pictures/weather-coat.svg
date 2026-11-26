@@ -9,6 +9,6 @@
   <g fill="#2f7fc4" stroke="#2f7fc4" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M34 34 Q34 12 60 12 Q86 12 86 34 L104 44 Q112 48 110 60 L108 102 Q108 108 102 108 H18 Q12 108 12 102 L10 60 Q8 48 16 44 Z"/></g>
   <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><ellipse cx="60" cy="32" rx="16" ry="13"/></g>
   <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="56" y="58" width="8" height="12" rx="2"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M14 64 H106 M12 86 H108" fill="none" stroke-width="4"/><path d="M60 46 V108" fill="none" stroke-width="3.5"/><path d="M28 44 Q60 54 92 44" fill="none" stroke-width="4"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M14 64 H106 M12 86 H108" fill="none" stroke-width="4"/><path d="M60 46 V108" fill="none" stroke-width="3.5"/><path d="M28 44 Q60 54 92 44" fill="none" stroke-width="4"/></g>
   </g>
 </svg>

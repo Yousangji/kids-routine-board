@@ -7,6 +7,6 @@
   </filter></defs>
   <g style="isolation:isolate">
   <g fill="#a99ae0" stroke="#a99ae0" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M58 14 A46 46 0 1 0 106 80 A36 36 0 1 1 58 14 Z"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M74 22 H90 L74 40 H90 M92 48 H102 L92 60 H102" fill="none" stroke-width="4.5"/><path d="M34 66 q6 5 12 0" fill="none" stroke-width="4"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M74 22 H90 L74 40 H90 M92 48 H102 L92 60 H102" fill="none" stroke-width="4.5"/><path d="M34 66 q6 5 12 0" fill="none" stroke-width="4"/></g>
   </g>
 </svg>

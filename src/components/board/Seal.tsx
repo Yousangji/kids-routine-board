@@ -1,19 +1,23 @@
 import { useId } from "react";
+import { CHAM_PLACEMENT, CHAM_STROKES, CHAM_STROKE_WIDTH, SEAL_RING } from "./sealGlyph";
 import "./seal.css";
 
 type Props = {
   readonly className?: string;
+  /** The small seal (history slots, today's slot in the overlay): rings and 참 only, as in history-kept.svg. */
+  readonly small?: boolean;
 };
 
 /**
- * The 참 잘했어요 seal: a thick ring, a thin ring, and the words on two centred lines, set in the board's
- * typeface and printed in the `--seal` ink. No face, so it never fights the face in a picture underneath.
- * The ink filter roughens the edge a little and lets a few pores of paper through, the way rubber on
- * 인주 prints: even, slightly starved, never glittery.
+ * The 참 잘했어요 seal: a thick ring, a thin ring, 참 cut as round strokes and, on the big seal, 잘했어요 under
+ * it in the board's typeface, printed in the `--seal` ink. The ink filter roughens the edge a little and lets
+ * a few pores of paper through, the way rubber on 인주 prints: even, slightly starved, never glittery.
  */
-export function Seal({ className }: Props) {
+export function Seal({ className, small = false }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const filter = `seal-ink-${id}`;
+  const { cx, cy, outer, outerWidth, inner, innerWidth } = SEAL_RING;
+  const weight = small ? 1.25 : 1;
   return (
     <svg className={className} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
       <defs>
@@ -29,14 +33,22 @@ export function Seal({ className }: Props) {
         </filter>
       </defs>
       <g className="seal__ink" filter={`url(#${filter})`}>
-        <circle cx="60" cy="60" r="55" fill="none" strokeWidth="6.5" />
-        <circle cx="60" cy="60" r="47.5" fill="none" strokeWidth="1.8" />
-        <text className="seal__words" x="60" y="55" fontSize="29" textAnchor="middle" stroke="none">
-          참
-        </text>
-        <text className="seal__words" x="60" y="83" fontSize="21" textAnchor="middle" stroke="none">
-          잘했어요
-        </text>
+        <circle cx={cx} cy={cy} r={outer} fill="none" strokeWidth={outerWidth * weight} />
+        <circle cx={cx} cy={cy} r={inner} fill="none" strokeWidth={innerWidth * (small ? 1.6 : 1)} />
+        <path
+          className="seal__cham"
+          transform={small ? CHAM_PLACEMENT.alone : CHAM_PLACEMENT.withWords}
+          d={CHAM_STROKES}
+          fill="none"
+          strokeWidth={CHAM_STROKE_WIDTH}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {small ? null : (
+          <text className="seal__words" x="60" y="85" fontSize="21" textAnchor="middle" stroke="none">
+            잘했어요
+          </text>
+        )}
       </g>
     </svg>
   );

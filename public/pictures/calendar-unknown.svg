@@ -8,6 +8,6 @@
   <g style="isolation:isolate">
   <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><rect x="16" y="22" width="88" height="86" rx="8"/></g>
   <g fill="#2fae6a" stroke="#2fae6a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M16 30 Q16 22 24 22 H96 Q104 22 104 30 V46 H16 Z"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M40 12 V30 M80 12 V30" fill="none" stroke-width="6"/><rect x="16" y="22" width="88" height="86" rx="8" fill="none" stroke-width="4"/><path d="M50 64 Q50 55 60 55 Q70 55 70 64 Q70 70 63 73 Q60 75 60 81" fill="none" stroke-width="6"/><circle cx="60" cy="93" r="4"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M40 12 V30 M80 12 V30" fill="none" stroke-width="6"/><rect x="16" y="22" width="88" height="86" rx="8" fill="none" stroke-width="4"/><path d="M50 64 Q50 55 60 55 Q70 55 70 64 Q70 70 63 73 Q60 75 60 81" fill="none" stroke-width="6"/><circle cx="60" cy="93" r="4"/></g>
   </g>
 </svg>

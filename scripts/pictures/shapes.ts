@@ -55,3 +55,11 @@ export function smile(x: number, y: number, size: number, width: number): string
   const mouth = `M${round(x - e * 0.45)} ${round(y + e * 0.55)} q${round(e * 0.45)} ${round(e * 0.55)} ${round(e * 0.9)} 0`;
   return line(`${eyes} ${mouth}`, width);
 }
+
+/**
+ * A key line traced round colour shapes. The key plate is printed slipped off register, so this line sits
+ * a little beside the fill it outlines: the misregistration lives inside the picture.
+ */
+export function keyline(shapes: string, width = 2.8): string {
+  return `<g fill="none" stroke-width="${width}">${shapes}</g>`;
+}

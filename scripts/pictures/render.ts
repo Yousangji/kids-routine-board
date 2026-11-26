@@ -31,8 +31,8 @@ export type Picture = {
   readonly layers: readonly Layer[];
 };
 
-/** How far the key plate slips, in picture units (the canvas is 120 x 120). */
-const KEY_OFFSET = "translate(1.6 1.1)";
+/** How far the key plate slips, in picture units (the canvas is 120 x 120): about 5px on a board card. */
+const KEY_OFFSET = "translate(2.6 1.9)";
 
 const GRAIN_FILTER = `<filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
     <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>

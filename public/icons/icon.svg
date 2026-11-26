@@ -7,6 +7,6 @@
   </filter></defs>
   <g style="isolation:isolate">
   <g fill="#ffe14a" stroke="#ffe14a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect width="120" height="120"/></g>
-  <g fill="#e2452b" stroke="#e2452b" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><g transform="translate(60 61) scale(0.74) rotate(-8) translate(-60 -60)"><circle cx="60" cy="60" r="50" fill="none" stroke-width="8"/><circle cx="60" cy="60" r="40" fill="none" stroke-width="2.6"/><path d="M45 57 q5.3 -6 10.5 0 M64.5 57 q5.3 -6 10.5 0 M53.3 65.3 q6.8 8.3 13.5 0" fill="none" stroke-width="6"/></g></g>
+  <g fill="#e2452b" stroke="#e2452b" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><g transform="translate(60 61) scale(0.74) rotate(-8) translate(-60 -60)"><circle cx="60" cy="60" r="55" fill="none" stroke-width="8.125"/><circle cx="60" cy="60" r="47.5" fill="none" stroke-width="2.8800000000000003"/><path transform="translate(32 31) scale(0.56)" d="M27 8 H42 M9 23 H57 M33 25 Q31 41 9 53 M34 33 Q41 45 57 51 M78 3 V60 M78 31 H94 M19 70 H81 V95 H19 Z" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></g>
   </g>
 </svg>

@@ -9,6 +9,6 @@
   <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><rect x="12" y="18" width="96" height="88" rx="8"/></g>
   <g fill="#2fae6a" stroke="#2fae6a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M12 26 Q12 18 20 18 H100 Q108 18 108 26 V40 H12 Z"/></g>
   <g fill="#e2452b" stroke="#e2452b" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><circle cx="33" cy="60" r="10"/><circle cx="60" cy="60" r="10"/><circle cx="87" cy="60" r="10"/><circle cx="33" cy="87" r="10"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><rect x="12" y="18" width="96" height="88" rx="8" fill="none" stroke-width="4"/><circle cx="60" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/><circle cx="87" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><rect x="12" y="18" width="96" height="88" rx="8" fill="none" stroke-width="4"/><circle cx="60" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/><circle cx="87" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/></g>
   </g>
 </svg>

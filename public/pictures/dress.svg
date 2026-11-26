@@ -8,6 +8,6 @@
   <g style="isolation:isolate">
   <g fill="#5ec8e5" stroke="#5ec8e5" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M38 20 L22 28 L6 52 L25 63 L32 53 V106 H88 V53 L95 63 L114 52 L98 28 L82 20 Q60 38 38 20 Z"/></g>
   <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="32" y="62" width="56" height="10"/><rect x="32" y="82" width="56" height="10"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M38 21 Q60 38 82 21" fill="none" stroke-width="5"/><path d="M32 53 V64 M88 53 V64" fill="none" stroke-width="4"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M38 21 Q60 38 82 21" fill="none" stroke-width="5"/><path d="M32 53 V64 M88 53 V64" fill="none" stroke-width="4"/><g fill="none" stroke-width="2.8"><path d="M38 20 L22 28 L6 52 L25 63 L32 53 V106 H88 V53 L95 63 L114 52 L98 28 L82 20"/></g></g>
   </g>
 </svg>

@@ -8,6 +8,6 @@
   <g style="isolation:isolate">
   <g fill="#5ec8e5" stroke="#5ec8e5" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M40 20 L24 28 Q16 32 15 42 L10 94 H28 L33 54 V108 H87 V54 L92 94 H110 L105 42 Q104 32 96 28 L80 20 L60 34 Z"/></g>
   <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="38" y="78" width="16" height="5" rx="2.5"/><rect x="66" y="78" width="16" height="5" rx="2.5"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M40 21 L60 34 L80 21" fill="none" stroke-width="4"/><path d="M60 34 V108" fill="none" stroke-width="3"/><rect x="61" y="44" width="5" height="10" rx="2"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M40 21 L60 34 L80 21" fill="none" stroke-width="4"/><path d="M60 34 V108" fill="none" stroke-width="3"/><rect x="61" y="44" width="5" height="10" rx="2"/></g>
   </g>
 </svg>

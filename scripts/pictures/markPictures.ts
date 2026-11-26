@@ -1,14 +1,9 @@
+import { smallSealMarkup } from "../../src/components/board/sealGlyph";
 import type { Picture } from "./render";
 import { circle, line, rays, raysAt, smile, sparkle } from "./shapes";
 
-/**
- * The small seal for the stamp card and the icon: the same thick ring and thin ring as the board's seal,
- * with a smile in place of the words, which would be too small to read at this size.
- */
-export const SEAL_SHAPES =
-  `<circle cx="60" cy="60" r="50" fill="none" stroke-width="8"/>` +
-  `<circle cx="60" cy="60" r="40" fill="none" stroke-width="2.6"/>` +
-  smile(60, 57, 30, 6);
+/** The small seal for the stamp card and the icon: the board's seal with 참 alone (see sealGlyph.ts). */
+export const SEAL_SHAPES = smallSealMarkup();
 
 const GEAR_TEETH = rays(60, 60, 30, 50, 8, 18);
 
@@ -36,6 +31,8 @@ export const MARK_PICTURES: readonly Picture[] = [
     layers: [
       { ink: "blue", shapes: `<rect x="24" y="50" width="72" height="60" rx="4"/>` },
       { ink: "orange", shapes: `<path d="M10 58 L60 14 L110 58 Q110 62 106 62 H14 Q10 62 10 58 Z"/>` },
+      // the door knocked out of the blue first, so it prints yellow, not green
+      { ink: "paper", shapes: `<path d="M48 110 V82 Q48 70 60 70 Q72 70 72 82 V110 Z"/>` },
       { ink: "yellow", shapes: `<path d="M48 110 V82 Q48 70 60 70 Q72 70 72 82 V110 Z"/>` },
       { ink: "key", shapes: circle(66, 92, 2.8) + line("M30 62 H90", 3) },
     ],

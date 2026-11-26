@@ -7,8 +7,9 @@
   </filter></defs>
   <g style="isolation:isolate">
   <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><circle cx="60" cy="66" r="36"/></g>
+  <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><circle cx="41" cy="76" r="7"/><circle cx="79" cy="76" r="7"/></g>
   <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><circle cx="41" cy="76" r="7"/><circle cx="79" cy="76" r="7"/></g>
   <g fill="#5ec8e5" stroke="#5ec8e5" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M16 22 C23.4 31.6 23.4 41.4 16 41.4 C8.6 41.4 8.6 31.6 16 22 Z"/><path d="M103 20 C109.2 28 109.2 36.2 103 36.2 C96.8 36.2 96.8 28 103 20 Z"/><path d="M14 85 C19.6 92.2 19.6 99.6 14 99.6 C8.4 99.6 8.4 92.2 14 85 Z"/><path d="M106 81 C112.8 89.8 112.8 98.8 106 98.8 C99.2 98.8 99.2 89.8 106 81 Z"/><path d="M60 6 C65.6 13.2 65.6 20.6 60 20.6 C54.4 20.6 54.4 13.2 60 6 Z"/></g>
-  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M45 64 q5.3 -6 10.5 0 M64.5 64 q5.3 -6 10.5 0 M53.3 72.3 q6.8 8.3 13.5 0" fill="none" stroke-width="4.5"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M45 64 q5.3 -6 10.5 0 M64.5 64 q5.3 -6 10.5 0 M53.3 72.3 q6.8 8.3 13.5 0" fill="none" stroke-width="4.5"/><g fill="none" stroke-width="2.8"><circle cx="60" cy="66" r="36"/></g></g>
   </g>
 </svg>
