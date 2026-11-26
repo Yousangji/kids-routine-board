@@ -19,13 +19,16 @@ export type Orientation = "land" | "port";
 /** A card's width over its height, at the extremes the board allows (a wider card is capped and centred). */
 export const CARD_RATIO = { narrowest: 0.45, widest: 0.9 } as const;
 
-/** The gap between cards, rows and columns alike: room for the trail to show between them. */
-export const BOARD_GAP = 44;
+/**
+ * The gap between cards, rows and columns alike on the road board: room for the road and the car between them.
+ * The plain "cells" board has tighter gaps; both boards use the same spread, which this gap picks.
+ */
+export const BOARD_GAP = 64;
 
 export type Size = { readonly width: number; readonly height: number };
 
-/** The portrait board's card area on an iPad (820x1180), inside the room kept for the trail's turns. */
-export const PORT_BOARD: Size = { width: 684, height: 756 };
+/** The portrait road board's card area on an iPad (820x1180), inside the room kept for the road's turns. */
+export const PORT_BOARD: Size = { width: 636, height: 756 };
 
 export const MORNING_PORT_CHOICES: readonly (readonly number[])[] = [
   [3, 2, 2],

@@ -68,7 +68,7 @@
 
 .parent-menu__head { grid-area: head; }
 .parent-menu__today { grid-area: today; display: grid; gap: var(--space-4); align-content: start; }
-.parent-menu__device { grid-area: device; padding-top: var(--space-4); border-top: var(--rule); }
+.parent-menu__device { grid-area: device; display: grid; gap: var(--space-4); align-content: start; padding-top: var(--space-4); border-top: var(--rule); }
 
 /* Landscape: toggles on the left, the device's state on the right, nothing to scroll. */
 @media (orientation: landscape) {
@@ -112,6 +112,52 @@
 .parent-menu__device .parent-menu__group {
   padding-bottom: 0;
   border-bottom: 0;
+}
+
+.parent-menu__device .parent-menu__group + .parent-menu__group {
+  padding-top: var(--space-4);
+  border-top: var(--rule);
+}
+
+/* The board's shape: two printed choices side by side, the chosen one inked and ringed. */
+.parent-menu__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.parent-menu__choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--ink-hairline);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  color: var(--ink);
+  font-size: var(--text-body);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.parent-menu__choice:active {
+  transform: scale(0.96);
+}
+
+.parent-menu__choice:has(input:checked) {
+  border: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--plate-morning) 55%, var(--paper-sheet));
+}
+
+.parent-menu__choice:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.parent-menu__note {
+  margin: 0;
+  color: var(--seal-text);
+  font-size: var(--text-small);
 }
 
 .parent-menu__group h3 {

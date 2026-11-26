@@ -98,7 +98,7 @@ export function poseAt(route: Route, s: number, flip: boolean): Pose {
   return { ...here, flip: facingLeft, angle: Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6 ? 0 : angle };
 }
 
-const easeInOut = (t: number): number => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
  * The poses of a drive from distance `from` to `to`, a frame every few pixels of road, spaced so the car

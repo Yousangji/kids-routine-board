@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { PARENT_MENU_HOLD_MS, ROUTINE } from "@/config/routine";
+import type { BoardModeApi } from "@/hooks/useBoardMode";
 import type { EventSync } from "@/hooks/useEventSync";
 import type { PanelData } from "@/hooks/usePanelData";
 import type { RoutineDayApi } from "@/hooks/useRoutineDay";
+import { BOARD_MODES, type BoardMode } from "@/lib/board/boardMode";
 import { recentErrorLines, type ErrorLine, type PanelProblem } from "@/lib/client/recentErrors";
 import "./parent-menu.css";
 
@@ -12,6 +14,7 @@ type Props = {
   readonly routine: RoutineDayApi;
   readonly sync: EventSync;
   readonly panel: PanelData;
+  readonly boardMode: BoardModeApi;
 };
 
 const BUILD_VERSION = process.env.NEXT_PUBLIC_BUILD_VERSION ?? "unknown";
@@ -83,6 +86,26 @@ function TodayToggles({ routine }: { readonly routine: RoutineDayApi }) {
   );
 }
 
+const BOARD_MODE_LABELS: Readonly<Record<BoardMode, string>> = { cells: "칸", road: "길과 자동차" };
+
+/** How the board is laid out on this device: a radio group of two printed choices, applied at once. */
+function BoardModeChoice({ boardMode }: { readonly boardMode: BoardModeApi }) {
+  return (
+    <div className="parent-menu__group">
+      <h3 id="board-mode-heading">보드 모양</h3>
+      <div className="parent-menu__choices" role="radiogroup" aria-labelledby="board-mode-heading" data-testid="board-mode">
+        {BOARD_MODES.map((mode) => (
+          <label key={mode} className="parent-menu__choice">
+            <input type="radio" name="board-mode" value={mode} checked={boardMode.mode === mode} onChange={() => boardMode.choose(mode)} />
+            <span className="parent-menu__choice-label">{BOARD_MODE_LABELS[mode]}</span>
+          </label>
+        ))}
+      </div>
+      {boardMode.saveFailed ? <p className="parent-menu__note">이 기기에 저장하지 못했어요. 앱을 닫으면 처음 모양으로 돌아가요.</p> : null}
+    </div>
+  );
+}
+
 type DeviceFactsProps = { readonly routine: RoutineDayApi; readonly sync: EventSync; readonly errors: readonly ErrorLine[] };
 
 function DeviceFacts({ routine, sync, errors }: DeviceFactsProps) {
@@ -122,7 +145,7 @@ function DeviceFacts({ routine, sync, errors }: DeviceFactsProps) {
 }
 
 /** A small gear in the corner. Holding it for two seconds opens the menu, so a child's tap does nothing. */
-export function ParentMenu({ routine, sync, panel }: Props) {
+export function ParentMenu({ routine, sync, panel, boardMode }: Props) {
   const [open, setOpen] = useState(false);
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -185,7 +208,9 @@ export function ParentMenu({ routine, sync, panel }: Props) {
             <div className="parent-menu__today">
               <TodayToggles routine={routine} />
             </div>
+
             <div className="parent-menu__device">
+              <BoardModeChoice boardMode={boardMode} />
               <DeviceFacts routine={routine} sync={sync} errors={errors} />
             </div>
           </div>

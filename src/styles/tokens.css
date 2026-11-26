@@ -75,9 +75,16 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* the board: wide gutters so the printed trail shows between cards, room at the sides for its turns */
-  --board-gap: 44px; /* BOARD_GAP in src/lib/board/spreads.ts */
-  --trail-room: 36px;
+  /* the board, in its two shapes (data-board-mode). "cells": even tight gaps, cards as large as the page allows.
+     "road": gutters wide enough for the car (--car-width) to stand between cards, room at the sides for the
+     road's turns and the garage. The road mode's gap is BOARD_GAP in src/lib/board/spreads.ts. */
+  --board-gap-cells: 20px;
+  --board-room-cells: 12px;
+  --board-gap-road: 64px;
+  --board-room-road: 60px;
+  --road-width: 30px;
+  --road-edge-width: 34px;
+  --road-tint: color-mix(in srgb, var(--ink) 16%, var(--paper-sheet));
   --card-widest: 0.9; /* CARD_RATIO.widest: a card is never wider than this of its height */
 
   /* the parent's strip under the board in portrait: a fixed height, so its content never moves the board */

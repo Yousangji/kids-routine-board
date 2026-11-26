@@ -82,26 +82,47 @@
 
 /* Board ----------------------------------------------------------------
  * The page is one routine read as a sequence (src/lib/board/spreads.ts): equal paper cards in reading order,
- * in even rows, a short last row centred, laid square on the halftone page. A trail printed on the page
- * (src/lib/board/trail.ts) walks from a start ring through every card and ends at a flag: it shows in the
- * wide gutters, and turns from row to row in the open field at the sides, never under a card. On each card
- * the picture is printed over the same arch of the section's ink, the word under it.
+ * in even rows, a short last row centred, laid square on the halftone page. It has two shapes, set by the
+ * parent (data-board-mode):
+ * - "cells": the cards divided evenly with tight gaps and a hairline round each, as large as the page allows.
+ *   Nothing suggests a path.
+ * - "road": wide gutters, and a road printed on the page (src/lib/board/trail.ts) from a garage through every
+ *   card to a flag. It shows in the gutters and turns from row to row in the open field, never under a card.
+ *   A little car waits on it at the card still to be done (src/lib/board/progress.ts) and drives on as
+ *   cards are finished.
+ * On each card the picture is printed over the same arch of the section's ink, the word under it.
  */
 .board {
+  --gap: var(--board-gap-road);
+  --room: var(--board-room-road);
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--columns-land), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows-land), minmax(0, 1fr));
-  gap: var(--board-gap);
+  gap: var(--gap);
   height: 100%;
-  padding: var(--space-2) var(--trail-room);
+  padding: var(--space-2) var(--room);
+}
+
+.board[data-board-mode="cells"] {
+  --gap: var(--board-gap-cells);
+  --room: var(--board-room-cells);
 }
 
 .app__stage:has(> .board) {
   padding: var(--space-3);
 }
 
-/* The trail: bold Federal Blue dashes, an arrow in each gutter, a ring at the start, a flag at the end. */
+/* Cells: each card is a cell of the page, divided from its neighbours by a hairline in the key ink. */
+.board[data-board-mode="cells"] .routine-button__face {
+  box-shadow: inset 0 0 0 1.5px var(--ink-hairline);
+}
+
+.board[data-board-mode="cells"] .routine-button:focus-visible .routine-button__face {
+  box-shadow: var(--focus-ring);
+}
+
+/* The road: an ink band (key ink, slipped off register) with a paper dashed line down its middle. */
 .board__path {
   position: absolute;
   inset: 0;
@@ -111,26 +132,46 @@
   pointer-events: none;
 }
 
-.board__trail {
+.board__road-edge,
+.board__road,
+.board__road-line {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 6px;
-  stroke-dasharray: 10px 11px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.board__arrow {
-  fill: var(--ink);
+.board__road-edge {
   stroke: var(--ink);
-  stroke-width: 3px;
-  stroke-linejoin: round;
+  stroke-width: var(--road-edge-width);
+  transform: translate(1.5px, 1px);
 }
 
-.board__start {
-  fill: var(--paper-sheet);
-  stroke: var(--ink);
-  stroke-width: 6px;
+.board__road {
+  stroke: var(--road-tint);
+  stroke-width: var(--road-width);
+}
+
+.board__road-line {
+  stroke: var(--paper-sheet);
+  stroke-width: 3.5px;
+  stroke-dasharray: 11px 10px;
+}
+
+.board__garage {
+  pointer-events: none;
+}
+
+/* The car: a picture, never a control. It rides under the cards and takes no touch. */
+.board__car {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
 }
 
 .board__flag-pole {

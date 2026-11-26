@@ -7,6 +7,7 @@ import { HistoryView } from "@/components/history/HistoryView";
 import { ParentMenu } from "@/components/parent-menu/ParentMenu";
 import { SidePanel } from "@/components/side-panel/SidePanel";
 import { SectionTabs } from "@/components/board/SectionTabs";
+import { useBoardMode } from "@/hooks/useBoardMode";
 import { useEventSync } from "@/hooks/useEventSync";
 import { usePanelData } from "@/hooks/usePanelData";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
@@ -17,6 +18,7 @@ export function BoardApp() {
   const clock = useRoutineClock();
   const sync = useEventSync();
   const panel = usePanelData();
+  const boardMode = useBoardMode();
   const routine = useRoutineDay(clock.day, { onRecord: sync.record });
 
   const needsUnlock = sync.unauthorized || panel.unauthorized;
@@ -40,9 +42,9 @@ export function BoardApp() {
       <div className="app__stage">
         {clock.tab === "history" ? (
           <HistoryView today={clock.day} localEvents={routine.events} />
-        ) : (
-          <Board section={clock.tab} derived={routine.derived} onPress={routine.press} />
-        )}
+        ) : boardMode.ready ? (
+          <Board section={clock.tab} derived={routine.derived} mode={boardMode.mode} onPress={routine.press} />
+        ) : null}
         {routine.completed ? (
           <CompletionOverlay
             section={routine.completed}
@@ -61,7 +63,7 @@ export function BoardApp() {
             저장되지 않음 {routine.unsaved}개
           </p>
         ) : null}
-        <ParentMenu routine={routine} sync={sync} panel={panel} />
+        <ParentMenu routine={routine} sync={sync} panel={panel} boardMode={boardMode} />
       </div>
     </main>
   );
