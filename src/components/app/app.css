@@ -57,6 +57,8 @@
 }
 
 .rest-tag {
+  /* A label only: taps pass through to a tab it may overlap in portrait. */
+  pointer-events: none;
   flex: none;
   display: flex;
   align-items: center;
