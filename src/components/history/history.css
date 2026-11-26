@@ -9,7 +9,7 @@
   gap: var(--space-4);
   height: 100%;
   min-height: 0;
-  padding: var(--space-5) var(--space-5) calc(var(--space-5) + var(--slip-y));
+  padding: var(--space-5);
 }
 
 .history__bar {
@@ -112,8 +112,11 @@
   padding: var(--space-4) var(--space-5) var(--space-3);
   border-radius: var(--radius-card);
   background: var(--paper-sheet);
-  /* the green plate under the card, slipped off register like the plates on the board */
-  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--riso-green);
+}
+
+/* The week card is only as tall as its rows: it sits at the top of the page, not stretched over it. */
+.history__body[data-mode="week"] {
+  align-self: start;
 }
 
 /* The card's title, cut off from the slots by a perforation like a coupon stub. */
@@ -146,7 +149,23 @@
 }
 
 .week-grid {
+  flex: none;
   border-collapse: collapse;
+}
+
+/* rows packed like a real stamp card: one slot high, no dead bands */
+.week-grid tbody > tr > * {
+  height: 104px;
+}
+
+/* today's slots are drawn larger, and an empty one gets a full ink ring: "this is the one to fill" */
+.week-grid td[data-today="true"] img {
+  width: min(96px, 100%);
+}
+
+.week-grid td[data-today="true"][data-state="pending"] img {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2.5px var(--ink);
 }
 
 .week-grid thead th {
@@ -224,6 +243,69 @@
 .week-grid td:nth-child(4n)[data-state="kept"] img,
 .month-grid td:nth-child(4n)[data-state="kept"] img { transform: rotate(-2deg); }
 
+/* Today's seal, just earned, is pressed into its slot the way the 도장 presses on the board. */
+.week-grid td[data-landing] {
+  position: relative;
+}
+
+.week-grid td[data-landing] img {
+  position: relative;
+  z-index: 1;
+  animation: slot-press 620ms var(--ease-press) 360ms both;
+}
+
+/* two sparks jump off the slot as the seal lands */
+.week-grid td[data-landing]::before,
+.week-grid td[data-landing]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: var(--riso-pink);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: slot-spark 700ms var(--ease-out-expo) 760ms both;
+}
+
+.week-grid td[data-landing]::after {
+  --spark-angle: 30deg;
+  background: var(--riso-yellow);
+}
+
+@keyframes slot-spark {
+  0% { transform: rotate(var(--spark-angle, -140deg)) translateX(30px) scale(0.3); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: rotate(var(--spark-angle, -140deg)) translateX(64px) scale(1); opacity: 0; }
+}
+
+@keyframes slot-press {
+  0% { transform: translateY(-46%) scale(2.1) rotate(-9deg); opacity: 0; }
+  12% { opacity: 1; }
+  62% { transform: translateY(0) scale(0.94, 0.9) rotate(-9deg); opacity: 1; animation-timing-function: var(--ease-settle); }
+  100% { transform: scale(1) rotate(-9deg); opacity: 1; }
+}
+
+/* The tally printed along the card's foot, cut off by a perforation. */
+.week-tally {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1.5px dashed var(--ink-hairline);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.week-tally__count {
+  margin: 0 0.12em 0 0.3em;
+  color: var(--ink);
+  font-size: var(--text-figure);
+  font-weight: 400;
+  line-height: 1;
+}
+
 .week-grid td[data-state="rest"] img {
   border-radius: 50%;
   background: var(--rest-wash);
@@ -298,9 +380,9 @@
   inset: 0;
   z-index: 20;
   display: grid;
-  grid-template-rows: minmax(0, 1fr);
+  align-content: center;
   overflow: hidden;
-  padding: clamp(18px, 2.4vw, 28px) clamp(18px, 2.4vw, 28px) calc(clamp(18px, 2.4vw, 28px) + var(--slip-y));
+  padding: clamp(18px, 2.4vw, 28px);
   border-radius: var(--radius-page);
   animation: overlay-in var(--duration-normal) var(--ease-out-expo) both;
 }
@@ -314,26 +396,33 @@
   animation: card-in 520ms var(--ease-settle) both;
 }
 
-.completion__seal {
-  position: absolute;
-  top: 10px;
-  left: 14px;
-  width: 132px;
-  height: 132px;
-  color: var(--seal);
-  mix-blend-mode: multiply;
-  transform: rotate(-12deg);
-  animation: seal-land 460ms var(--ease-press) 300ms both;
-}
-
 .completion__title {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   column-gap: var(--space-4);
-  min-height: 128px;
-  padding-left: 150px;
+  padding-bottom: var(--space-3);
   border-bottom: 1.5px dashed var(--ink-hairline);
+}
+
+/* the finished section's own picture, printed on its ink disc as on the board */
+.completion__picture {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--plate-morning);
+  transform: rotate(-6deg);
+}
+
+.completion__picture[data-section="outing"] { background: var(--plate-outing); }
+.completion__picture[data-section="evening"] { background: var(--plate-evening); }
+
+.completion__picture img {
+  width: 64px;
+  height: 64px;
 }
 
 .completion__headline {
@@ -345,6 +434,7 @@
 
 .completion__sub {
   grid-row: 2;
+  grid-column: 2;
   margin: 0;
   color: var(--ink-soft);
   font-size: var(--text-small);
@@ -352,7 +442,7 @@
 
 .completion__close {
   grid-row: 1 / span 2;
-  grid-column: 2;
+  grid-column: 3;
   min-width: 88px;
   min-height: 48px;
   padding: 0 var(--space-4);
@@ -377,14 +467,22 @@
   to { transform: translateY(0) rotate(-0.8deg); opacity: 1; }
 }
 
-@keyframes seal-land {
-  0% { transform: rotate(-12deg) scale(1.5); opacity: 0; }
-  1% { opacity: 1; }
-  70% { transform: rotate(-12deg) scale(0.97); opacity: 1; }
-  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .week-grid td[data-landing] img {
+    animation: none;
+  }
+
+  .week-grid td[data-landing]::before,
+  .week-grid td[data-landing]::after {
+    display: none;
+  }
 }
 
 @media (orientation: portrait) {
+  .week-grid tbody > tr > * {
+    height: 100px;
+  }
+
   .history__streak {
     margin-left: 0;
   }

@@ -7,6 +7,7 @@ import { monthOf, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
 import type { RoutineEvent } from "@/lib/routine/types";
 import { MonthGrid } from "./MonthGrid";
 import { WeekGrid } from "./WeekGrid";
+import { WeekTally } from "./WeekTally";
 import "./history.css";
 
 type Props = {
@@ -74,6 +75,7 @@ export function HistoryView({ today, localEvents }: Props) {
           </h2>
         ) : null}
         {mode === "week" && shownWeeks[0] ? <WeekGrid week={shownWeeks[0]} today={today} /> : null}
+        {mode === "week" && shownWeeks[0] ? <WeekTally week={shownWeeks[0]} today={today} /> : null}
         {mode === "month" ? <MonthGrid weeks={shownWeeks} month={monthStart.slice(0, 7)} today={today} /> : null}
       </div>
     </section>
