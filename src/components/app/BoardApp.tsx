@@ -48,12 +48,14 @@ export function BoardApp() {
       <div className="app__panel">
         <SidePanel panel={panel} today={clock.day} />
       </div>
-      {routine.unsaved > 0 ? (
-        <p className="unsaved-badge" role="status" data-testid="unsaved-badge">
-          저장되지 않음 {routine.unsaved}개
-        </p>
-      ) : null}
-      <ParentMenu routine={routine} sync={sync} panel={panel} />
+      <div className="app__corner">
+        {routine.unsaved > 0 ? (
+          <p className="unsaved-badge" role="status" data-testid="unsaved-badge">
+            저장되지 않음 {routine.unsaved}개
+          </p>
+        ) : null}
+        <ParentMenu routine={routine} sync={sync} panel={panel} />
+      </div>
     </main>
   );
 }

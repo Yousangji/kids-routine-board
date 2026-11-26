@@ -8,10 +8,11 @@
   --dot: var(--riso-yellow);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 288px;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     "tabs panel"
-    "stage panel";
+    "stage panel"
+    "stage corner";
   column-gap: var(--space-6);
   height: 100dvh;
   /* the falling 도장 and its sparks may cross the page edge, never the screen's */
@@ -30,7 +31,8 @@
  */
 .app__stage,
 .section-tab[aria-selected="true"],
-.completion {
+.completion,
+.unlock {
   --dot-r: var(--halftone-dot);
   --dot-cell: var(--halftone-pitch) var(--halftone-pitch);
   background:
@@ -57,12 +59,31 @@
   min-height: 0;
 }
 
+/* The parent's corner: the gear, and the unsaved badge when there is one. Its own cell, so it never sits on text. */
+.app__corner {
+  grid-area: corner;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding-top: var(--space-2);
+}
+
 @media (orientation: portrait) {
   .app {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "tabs" "stage" "panel";
+    grid-template-areas:
+      "tabs corner"
+      "stage stage"
+      "panel panel";
     row-gap: var(--space-4);
+  }
+
+  .app__corner {
+    align-self: start;
+    padding-top: var(--space-1);
   }
 
   .app__tabs {
@@ -87,35 +108,40 @@
   45% { transform: translateY(0) rotate(-8deg) scale(0.96); opacity: 1; }
 }
 
-/* Shown on the board, not only in the parent menu, while a press is on screen but not stored on the device. */
+/*
+ * Shown on the board, not only in the parent menu, while a press is on screen but not stored on the device:
+ * a little slip with an un-inked seal (a dashed ring), because the seal on the card is not kept yet.
+ */
 .unsaved-badge {
-  position: fixed;
-  left: max(var(--space-4), env(safe-area-inset-left));
-  bottom: max(var(--space-4), env(safe-area-inset-bottom));
-  z-index: 30;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-  border: 2px solid var(--seal-text);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 1.5px dashed var(--seal-text);
   border-radius: var(--radius-print);
   background: var(--paper-sheet);
   color: var(--seal-text);
   font: var(--text-small) / 1.2 var(--font-body);
-  box-shadow: var(--lift-1);
+  white-space: nowrap;
   animation: badge-in var(--duration-normal) var(--ease-out-expo) both;
 }
 
 .unsaved-badge::before {
   content: "";
-  width: 10px;
-  height: 10px;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2.5px dashed var(--seal);
   border-radius: 50%;
-  background: var(--seal);
+  animation: badge-turn 6s linear infinite;
 }
 
 @keyframes badge-in {
-  from { transform: translateY(12px); opacity: 0; }
+  from { transform: translateY(8px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes badge-turn {
+  to { transform: rotate(360deg); }
 }
