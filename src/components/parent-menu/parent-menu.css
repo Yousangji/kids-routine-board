@@ -3,10 +3,7 @@
  * printed boxes; an "on" toggle is inked solid.
  */
 .gear {
-  position: fixed;
-  right: max(var(--space-3), env(safe-area-inset-right));
-  bottom: max(var(--space-3), env(safe-area-inset-bottom));
-  z-index: 30;
+  flex: none;
   width: 52px;
   height: 52px;
   padding: 10px;
@@ -48,17 +45,38 @@
 
 .parent-menu__card {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "today" "device";
+  gap: var(--space-4) var(--space-6);
   width: min(100%, 680px);
   max-height: 100%;
   overflow-y: auto;
   padding: var(--space-5) var(--space-6) var(--space-6);
-  border-radius: var(--radius-print);
+  border-radius: var(--radius-card);
   background: var(--paper-sheet);
-  box-shadow: var(--lift-2);
+  /* lifted only by the slipped ink plate under it, as everywhere else */
+  box-shadow: var(--slip-x) var(--slip-y) 0 0 var(--ink);
   -webkit-user-select: text;
   user-select: text;
   animation: menu-rise var(--duration-normal) var(--ease-out-expo) both;
+}
+
+.parent-menu__head { grid-area: head; }
+.parent-menu__today { grid-area: today; display: grid; gap: var(--space-4); align-content: start; }
+.parent-menu__device { grid-area: device; }
+
+/* Landscape: toggles on the left, the device's state on the right, nothing to scroll. */
+@media (orientation: landscape) {
+  .parent-menu__card {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-areas: "head head" "today device";
+    width: min(100%, 1040px);
+  }
+
+  .parent-menu__device {
+    padding-left: var(--space-5);
+    border-left: var(--rule);
+  }
 }
 
 .parent-menu__head {
@@ -83,7 +101,8 @@
   border-bottom: var(--rule);
 }
 
-.parent-menu__group:last-child {
+.parent-menu__today .parent-menu__group:last-child,
+.parent-menu__device .parent-menu__group {
   padding-bottom: 0;
   border-bottom: 0;
 }
@@ -109,13 +128,39 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1.5px solid var(--ink-soft);
+  border: 1.5px solid var(--ink-hairline);
   border-radius: var(--radius-print);
   background: var(--paper-sheet);
   color: var(--ink);
   font-size: var(--text-body);
   text-decoration: none;
   transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.parent-menu__chip {
+  --plate: var(--plate-morning);
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 4px var(--space-3) 4px 4px;
+}
+
+.parent-menu__chip[data-section="outing"] { --plate: var(--plate-outing); }
+.parent-menu__chip[data-section="evening"] { --plate: var(--plate-evening); }
+.parent-menu__chip[data-section="rest"] { --plate: var(--rest-wash); }
+
+/* the same plate the card has on the board */
+.parent-menu__swatch {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px 7px 10px 6px;
+  background: var(--plate);
+}
+
+.parent-menu__swatch img {
+  width: 30px;
+  height: 30px;
 }
 
 .parent-menu__button {
@@ -128,16 +173,45 @@
   transform: scale(0.96);
 }
 
+/* Off for today: the plate is unprinted hatch, as on the board, and the word is struck through. */
 .parent-menu__chip[aria-pressed="true"] {
   border-color: var(--ink);
-  background: var(--hatch), var(--paper-shade);
-  color: var(--ink);
+}
+
+.parent-menu__chip[aria-pressed="true"] .parent-menu__swatch {
+  background: var(--hatch), var(--paper-sheet);
+  box-shadow: inset 0 0 0 1.5px var(--ink-hairline);
+}
+
+.parent-menu__chip[aria-pressed="true"] .parent-menu__swatch img {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.parent-menu__chip[aria-pressed="true"] .parent-menu__chip-label {
+  color: var(--ink-soft);
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
 }
 
-.parent-menu__chip--rest[aria-pressed="true"] {
-  background: var(--field-evening);
+/* A rest day is not "off": the moon's plate stays printed and the chip is inked round. */
+.parent-menu__chip[data-section="rest"][aria-pressed="true"] {
+  border-width: 2px;
+  background: var(--rest-wash);
+}
+
+.parent-menu__chip[data-section="rest"][aria-pressed="true"] .parent-menu__swatch {
+  background: var(--paper-sheet);
+  box-shadow: none;
+}
+
+.parent-menu__chip[data-section="rest"][aria-pressed="true"] .parent-menu__swatch img {
+  opacity: 1;
+  filter: none;
+}
+
+.parent-menu__chip[data-section="rest"][aria-pressed="true"] .parent-menu__chip-label {
+  color: var(--ink);
   text-decoration: none;
 }
 

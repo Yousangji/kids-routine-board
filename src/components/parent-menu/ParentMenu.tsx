@@ -22,6 +22,86 @@ function panelProblems(panel: PanelData): string[] {
   return problems;
 }
 
+/** A toggle printed like a card on the board: its picture on the section's plate, or on hatch when it is off for today. */
+type ToggleProps = {
+  readonly picture: string;
+  /** A section id, or "rest" for the rest-day toggle. */
+  readonly section: string;
+  readonly label: string;
+  readonly pressed: boolean;
+  readonly onClick: () => void;
+  /** The item id, for items that can be off for today. */
+  readonly skip?: string;
+};
+
+function Toggle({ picture, section, label, pressed, onClick, skip }: ToggleProps) {
+  return (
+    <button type="button" className="parent-menu__chip" data-section={section} data-skip={skip} aria-pressed={pressed} onClick={onClick}>
+      <span className="parent-menu__swatch">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={picture} alt="" width={30} height={30} draggable={false} />
+      </span>
+      <span className="parent-menu__chip-label">{label}</span>
+    </button>
+  );
+}
+
+function TodayToggles({ routine }: { readonly routine: RoutineDayApi }) {
+  return (
+    <>
+      <div className="parent-menu__group">
+        <h3>오늘 하루</h3>
+        <div className="parent-menu__chips">
+          <Toggle picture="/pictures/history-rest.svg" section="rest" label="쉬는 날" pressed={routine.derived.state === "rest"} onClick={routine.toggleRest} />
+        </div>
+      </div>
+      {ROUTINE.map((section) => (
+        <div className="parent-menu__group" key={section.id}>
+          <h3>{section.label} · 오늘은 아님</h3>
+          <div className="parent-menu__chips">
+            {section.items.map((item) => (
+              <Toggle
+                key={item.id}
+                picture={item.picture}
+                section={section.id}
+                label={item.label}
+                skip={item.id}
+                pressed={routine.derived.sections[section.id].items[item.id] === "skipped"}
+                onClick={() => routine.toggleSkip(item.id)}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+type DeviceFactsProps = { readonly routine: RoutineDayApi; readonly sync: EventSync; readonly errors: readonly string[] };
+
+function DeviceFacts({ routine, sync, errors }: DeviceFactsProps) {
+  return (
+    <div className="parent-menu__group">
+      <h3>기기 상태</h3>
+      <dl className="parent-menu__facts">
+        <dt>보내지 못한 누름</dt>
+        <dd data-testid="pending-count">{sync.pending}개</dd>
+        <dt>저장되지 않은 누름</dt>
+        <dd data-testid="unsaved-count">{routine.unsaved}개</dd>
+        <dt>따로 둔 기록</dt>
+        <dd data-testid="set-aside-count">{sync.setAside + routine.unreadable}개</dd>
+        <dt>최근 오류</dt>
+        <dd data-testid="recent-errors">{errors.length ? errors.join(" / ") : "없음"}</dd>
+        <dt>빌드 버전</dt>
+        <dd data-testid="build-version">{BUILD_VERSION}</dd>
+      </dl>
+      <a className="parent-menu__button" href="/unlock">
+        암호 문구 다시 입력
+      </a>
+    </div>
+  );
+}
+
 /** A small gear in the corner. Holding it for two seconds opens the menu, so a child's tap does nothing. */
 export function ParentMenu({ routine, sync, panel }: Props) {
   const [open, setOpen] = useState(false);
@@ -59,7 +139,6 @@ export function ParentMenu({ routine, sync, panel }: Props) {
     ...[...routine.saveErrors, ...sync.recentErrors()].map((entry) => `${entry.at.slice(11, 16)} ${entry.message}`),
     ...panelProblems(panel),
   ];
-  const resting = routine.derived.state === "rest";
 
   return (
     <>
@@ -87,58 +166,11 @@ export function ParentMenu({ routine, sync, panel }: Props) {
                 닫기
               </button>
             </div>
-
-            <div className="parent-menu__group">
-              <h3>오늘 하루</h3>
-              <div className="parent-menu__chips">
-                <button
-                  type="button"
-                  className="parent-menu__chip parent-menu__chip--rest"
-                  aria-pressed={resting}
-                  onClick={routine.toggleRest}
-                >
-                  쉬는 날
-                </button>
-              </div>
+            <div className="parent-menu__today">
+              <TodayToggles routine={routine} />
             </div>
-
-            {ROUTINE.map((section) => (
-              <div className="parent-menu__group" key={section.id}>
-                <h3>{section.label} · 오늘은 아님</h3>
-                <div className="parent-menu__chips">
-                  {section.items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="parent-menu__chip"
-                      data-skip={item.id}
-                      aria-pressed={routine.derived.sections[section.id].items[item.id] === "skipped"}
-                      onClick={() => routine.toggleSkip(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            <div className="parent-menu__group">
-              <h3>기기 상태</h3>
-              <dl className="parent-menu__facts">
-                <dt>보내지 못한 누름</dt>
-                <dd data-testid="pending-count">{sync.pending}개</dd>
-                <dt>저장되지 않은 누름</dt>
-                <dd data-testid="unsaved-count">{routine.unsaved}개</dd>
-                <dt>따로 둔 기록</dt>
-                <dd data-testid="set-aside-count">{sync.setAside + routine.unreadable}개</dd>
-                <dt>최근 오류</dt>
-                <dd data-testid="recent-errors">{errors.length ? errors.join(" / ") : "없음"}</dd>
-                <dt>빌드 버전</dt>
-                <dd data-testid="build-version">{BUILD_VERSION}</dd>
-              </dl>
-              <a className="parent-menu__button" href="/unlock">
-                암호 문구 다시 입력
-              </a>
+            <div className="parent-menu__device">
+              <DeviceFacts routine={routine} sync={sync} errors={errors} />
             </div>
           </div>
         </div>
