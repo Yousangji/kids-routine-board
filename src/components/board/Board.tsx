@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { ROUTINE } from "@/config/routine";
 import { gridArea, gridTracks, placements, SPREADS } from "@/lib/board/spreads";
 import type { DayDerived, ItemId, SectionId } from "@/lib/routine/types";
@@ -13,6 +13,7 @@ type Props = {
 };
 
 export function Board({ section, derived, onPress }: Props) {
+  const boardRef = useRef<HTMLElement>(null);
   const config = ROUTINE.find((candidate) => candidate.id === section);
   if (!config) return null;
   const state = derived.sections[section];
@@ -28,9 +29,8 @@ export function Board({ section, derived, onPress }: Props) {
   const landCards = placements(spread.land);
   const portCards = placements(spread.port);
   return (
-    <section className="board" aria-label={config.label} style={layout} data-section={section}>
-      <BoardPath rows={spread.land} orientation="land" />
-      <BoardPath rows={spread.port} orientation="port" />
+    <section ref={boardRef} className="board" aria-label={config.label} style={layout} data-section={section}>
+      <BoardPath boardRef={boardRef} layoutKey={section} />
       {config.items.map((item, index) => {
         const landCard = landCards[index];
         const portCard = portCards[index];

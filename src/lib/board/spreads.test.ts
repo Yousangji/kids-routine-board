@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ROUTINE } from "@/config/routine";
-import { gridArea, gridTracks, pathPoints, placements, SPREADS } from "./spreads";
+import { bareField, CARD_RATIO, gridArea, gridTracks, MORNING_PORT_CHOICES, pickSpread, placements, PORT_BOARD, SPREADS } from "./spreads";
 
 const orientations = ["land", "port"] as const;
 
@@ -33,14 +33,6 @@ describe("SPREADS", () => {
           else expect(card.row).toBe(before.row + 1);
         });
       });
-
-      it(`${section.id} ${orientation}: the path visits every card centre in order`, () => {
-        const points = pathPoints(rows);
-        const centres = cards.map((card) => ({ x: card.column, y: card.row + 0.5 }));
-        const visited = centres.map((centre) => points.findIndex((point) => point.x === centre.x && point.y === centre.y));
-        visited.forEach((at) => expect(at).toBeGreaterThanOrEqual(0));
-        expect([...visited].sort((a, b) => a - b)).toEqual(visited);
-      });
     }
   }
 });
@@ -64,19 +56,47 @@ describe("gridArea", () => {
   });
 });
 
-describe("pathPoints", () => {
-  it("runs along a row, down into the gap, back to the next row's first card", () => {
-    expect(pathPoints([2, 1])).toEqual([
-      { x: 1, y: 0.5 },
-      { x: 3, y: 0.5 },
-      { x: 3, y: 1 },
-      { x: 2, y: 1 },
-      { x: 2, y: 1.5 },
-      { x: 3.5, y: 1.5 },
-    ]);
+describe("bareField", () => {
+  it("is the board left uncovered by equal cards in the rows", () => {
+    // 2 cards of 90x100 (gap 0) on a 180x100 board: nothing bare.
+    expect(bareField([2], { width: 180, height: 100 }, 0)).toBeCloseTo(0);
   });
 
-  it("ends on the last card when the last row is full", () => {
-    expect(pathPoints([1, 1]).at(-1)).toEqual({ x: 1, y: 1.5 });
+  it("caps a card that would be wider than CARD_RATIO.widest, leaving the rest bare", () => {
+    const board = { width: 400, height: 100 };
+    const cardWidth = 100 * CARD_RATIO.widest;
+    expect(bareField([1], board, 0)).toBeCloseTo(400 * 100 - cardWidth * 100);
+  });
+
+  it("caps a card that would be taller than CARD_RATIO.narrowest allows", () => {
+    const board = { width: 100, height: 1000 };
+    const cardHeight = 100 / CARD_RATIO.narrowest;
+    expect(bareField([1], board, 0)).toBeCloseTo(100 * 1000 - 100 * cardHeight);
+  });
+
+  it("counts the gaps as bare field", () => {
+    expect(bareField([2], { width: 220, height: 100 }, 40)).toBeCloseTo(40 * 100);
+  });
+});
+
+describe("pickSpread", () => {
+  it("keeps 3+2+2 for 오전 on the portrait board: it leaves less bare field than two columns", () => {
+    expect(pickSpread(MORNING_PORT_CHOICES, PORT_BOARD)).toEqual([3, 2, 2]);
+    expect(bareField([3, 2, 2], PORT_BOARD)).toBeLessThan(bareField([2, 2, 2, 1], PORT_BOARD));
+  });
+
+  it("would take two columns on a board much taller than it is wide", () => {
+    expect(pickSpread(MORNING_PORT_CHOICES, { width: 400, height: 1000 })).toEqual([2, 2, 2, 1]);
+  });
+
+  it("is what SPREADS uses for 오전 in portrait", () => {
+    expect(SPREADS.morning.port).toEqual(pickSpread(MORNING_PORT_CHOICES, PORT_BOARD));
+  });
+
+  it("only offers spreads in reading order with short rows last", () => {
+    MORNING_PORT_CHOICES.forEach((rows) => {
+      expect(rows.reduce((sum, length) => sum + length, 0)).toBe(7);
+      rows.slice(1).forEach((length, index) => expect(length).toBeLessThanOrEqual(rows[index] ?? 0));
+    });
   });
 });

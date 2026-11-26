@@ -70,6 +70,11 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
+  /* the board: wide gutters so the printed trail shows between cards, room at the sides for its turns */
+  --board-gap: 44px; /* BOARD_GAP in src/lib/board/spreads.ts */
+  --trail-room: 36px;
+  --card-widest: 0.9; /* CARD_RATIO.widest: a card is never wider than this of its height */
+
   /* the parent's strip under the board in portrait: a fixed height, so its content never moves the board */
   --panel-strip: 264px;
   /* the weather block in the landscape column: one height for every sky, bring list and state */

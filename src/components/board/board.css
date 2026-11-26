@@ -82,25 +82,26 @@
 
 /* Board ----------------------------------------------------------------
  * The page is one routine read as a sequence (src/lib/board/spreads.ts): equal paper cards in reading order,
- * in even rows, a short last row centred, laid square on the halftone page. A dotted path printed on the
- * page runs behind them from the first card to the last and shows in the gutters. On each card the picture
- * is printed over the same arch of the section's ink, the word under it (beside it, on a wide card).
+ * in even rows, a short last row centred, laid square on the halftone page. A trail printed on the page
+ * (src/lib/board/trail.ts) walks from a start ring through every card and ends at a flag: it shows in the
+ * wide gutters, and turns from row to row in the open field at the sides, never under a card. On each card
+ * the picture is printed over the same arch of the section's ink, the word under it.
  */
 .board {
-  --gap: clamp(18px, 2.4vw, 28px);
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--columns-land), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows-land), minmax(0, 1fr));
-  gap: var(--gap);
+  gap: var(--board-gap);
   height: 100%;
+  padding: var(--space-2) var(--trail-room);
 }
 
 .app__stage:has(> .board) {
-  padding: clamp(18px, 2.4vw, 28px);
+  padding: var(--space-3);
 }
 
-/* The path: round dots of Federal Blue, a thread through the steps; an open ring where it ends. */
+/* The trail: bold Federal Blue dashes, an arrow in each gutter, a ring at the start, a flag at the end. */
 .board__path {
   position: absolute;
   inset: 0;
@@ -110,30 +111,58 @@
   pointer-events: none;
 }
 
-.board__path[data-for="port"] {
-  display: none;
-}
-
 .board__trail {
   fill: none;
-  stroke: var(--ink-soft);
+  stroke: var(--ink);
   stroke-width: 6px;
-  stroke-dasharray: 0 14px;
+  stroke-dasharray: 10px 11px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.board__end {
+.board__arrow {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.board__start {
+  fill: var(--paper-sheet);
+  stroke: var(--ink);
+  stroke-width: 6px;
+}
+
+.board__flag-pole {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 22px;
+  stroke-width: 4px;
   stroke-linecap: round;
+}
+
+.board__flag-cloth {
+  fill: var(--riso-pink);
+  stroke: var(--riso-pink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  mix-blend-mode: multiply;
+  transform: translate(2px, 1px);
+}
+
+.board__flag-foot {
+  fill: var(--ink);
 }
 
 .routine-button {
   --ink-field: var(--plate-morning);
   position: relative;
   grid-area: var(--area-land);
+  justify-self: center;
+  /* never wider than --card-widest of its height (CARD_RATIO.widest): a wide cell gets a capped, centred card */
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  aspect-ratio: var(--card-widest);
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -146,7 +175,7 @@
 .routine-button[data-section="outing"] { --ink-field: var(--plate-outing); }
 .routine-button[data-section="evening"] { --ink-field: var(--plate-evening); }
 
-/* The card: plain paper. On a tall card the word is under the picture; on a wide card, beside it. */
+/* The card: plain paper, the picture over its arch, the word under it. */
 .routine-button__face {
   position: absolute;
   inset: 0;
@@ -207,25 +236,6 @@
   line-height: 1.1;
   text-align: center;
   white-space: nowrap;
-}
-
-/* a wide card: the picture with the word set large beside it, like a caption, the pair centred on the card */
-@container (min-aspect-ratio: 3 / 2) {
-  .routine-button__face {
-    grid-template-columns: min(100cqh, 58%) minmax(0, max-content);
-    grid-template-rows: minmax(0, 1fr);
-    justify-content: center;
-    column-gap: var(--space-4);
-  }
-
-  .routine-button__label {
-    align-self: center;
-    padding: 0 var(--space-4) 0 0;
-    font-size: min(calc(var(--text-label) * 1.9), 8cqw);
-    line-height: 1.15;
-    text-align: left;
-    white-space: normal;
-  }
 }
 
 /*
@@ -295,13 +305,5 @@
 
   .routine-button {
     grid-area: var(--area-port);
-  }
-
-  .board__path[data-for="land"] {
-    display: none;
-  }
-
-  .board__path[data-for="port"] {
-    display: block;
   }
 }
