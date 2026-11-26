@@ -1,7 +1,7 @@
 import type { PanelState } from "@/hooks/usePanelData";
 import type { TodayEvent } from "@/lib/api/contracts";
 import { formatSeoulTime } from "@/lib/day/seoulDay";
-import { EVENT_LIMIT, moreEventsLabel } from "@/lib/panel/eventList";
+import { capEvents, EVENT_CAP } from "@/lib/panel/eventList";
 import { PanelFailed, PanelLoading } from "./PanelFailed";
 import "./side-panel.css";
 
@@ -11,27 +11,33 @@ type Props = {
 };
 
 /**
- * Up to six events in the landscape column; in portrait the rows past three are hidden by CSS and a
- * "외 N개" line stands in for them, so the panel never grows into the child's board.
+ * The events, capped by one rule (capEvents) in each orientation. Both caps are worked out here; CSS shows the
+ * rows and the one "외 N개" line for the orientation on screen and removes the others with display: none.
  */
 function EventList({ events }: { readonly events: readonly TodayEvent[] }) {
-  const more = { land: moreEventsLabel(events.length, EVENT_LIMIT.land), port: moreEventsLabel(events.length, EVENT_LIMIT.port) };
+  const titles = events.map((event) => event.title);
+  const land = capEvents(titles, EVENT_CAP.land);
+  const port = capEvents(titles, EVENT_CAP.port);
   return (
     <ul className="today-events" data-testid="today-events">
-      {events.slice(0, EVENT_LIMIT.land).map((event, index) => (
-        <li key={`${index}-${event.title}`} data-beyond-port={index >= EVENT_LIMIT.port || undefined}>
+      {events.slice(0, Math.max(land.shown, port.shown)).map((event, index) => (
+        <li
+          key={`${index}-${event.title}`}
+          data-beyond-land={index >= land.shown || undefined}
+          data-beyond-port={index >= port.shown || undefined}
+        >
           <span className="today-events__when">{event.startsAt ? formatSeoulTime(event.startsAt) : "종일"}</span>
           <span className="today-events__title">{event.title}</span>
         </li>
       ))}
-      {more.port ? (
-        <li className="today-events__more" data-for="port">
-          {more.port}
+      {land.more ? (
+        <li className="today-events__more" data-for="land">
+          {land.more}
         </li>
       ) : null}
-      {more.land ? (
-        <li className="today-events__more" data-for="land">
-          {more.land}
+      {port.more ? (
+        <li className="today-events__more" data-for="port">
+          {port.more}
         </li>
       ) : null}
     </ul>

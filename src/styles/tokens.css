@@ -72,6 +72,8 @@
 
   /* the parent's strip under the board in portrait: a fixed height, so its content never moves the board */
   --panel-strip: 264px;
+  /* the weather block in the landscape column: one height for every sky, bring list and state */
+  --weather-block: 292px;
 
   /* shape: one corner scale for the whole app. Controls 6, cards 12, surfaces (pages, sheets) 20. */
   --radius-control: 6px;

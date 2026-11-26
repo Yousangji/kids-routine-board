@@ -9,7 +9,22 @@
   height: 100%;
   min-height: 0;
   padding-top: var(--space-1);
-  overflow-y: auto;
+  overflow: hidden;
+}
+
+/*
+ * Landscape column: the weather block has one fixed height whatever the sky, the bring list or the state, so
+ * nothing under it moves; the events take what is left and are cut by capEvents to fit it, never pushed up.
+ */
+.side-panel > [data-testid="weather-panel"] {
+  flex: none;
+  height: var(--weather-block);
+  overflow: hidden;
+}
+
+.side-panel > [data-testid="events-panel"] {
+  flex: 1 1 0;
+  overflow: hidden;
 }
 
 .side-panel__date {
@@ -153,8 +168,8 @@
 /* Weather: bare pictures, no border, smaller than the buttons, so they do not read as buttons. */
 .weather-pictures {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  flex-wrap: nowrap;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -175,6 +190,7 @@
 
 .weather-pictures span {
   font-size: var(--text-small);
+  white-space: nowrap;
 }
 
 .weather-pictures__more {
@@ -210,17 +226,29 @@
 
 .today-events__title {
   font-size: var(--text-body);
+  line-height: 1.35;
+}
+
+/* two lines at most per event (capEvents counts the same two), so a long title never runs on */
+.today-events__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* "외 3개": the rest of the list, said in one quiet line */
 .today-events li.today-events__more {
-  display: block;
+  grid-template-columns: 1fr;
   color: var(--ink-soft);
   font-size: var(--text-small);
   border-bottom: 0;
 }
 
-.today-events__more[data-for="port"] {
+/* each orientation shows its own cut and its own one "외 N개"; the other is removed, not moved */
+.today-events li[data-beyond-land],
+.today-events li[data-for="port"] {
   display: none;
 }
 
@@ -332,26 +360,22 @@
     grid-column: 1 / -1;
   }
 
-  .today-events li[data-beyond-port],
-  .today-events li.today-events__more[data-for="land"] {
-    display: none;
+  .side-panel > [data-testid="weather-panel"] {
+    height: auto;
   }
 
-  .today-events li.today-events__more[data-for="port"] {
-    display: block;
+  .today-events li[data-beyond-land],
+  .today-events li[data-for="port"] {
+    display: grid;
+  }
+
+  .today-events li[data-beyond-port],
+  .today-events li[data-for="land"] {
+    display: none;
   }
 
   .today-events li {
     padding: 5px 0;
-  }
-
-  /* two lines at most per event, so a long title never pushes the child's board smaller */
-  .today-events__title {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
   }
 
   .weather-day {
