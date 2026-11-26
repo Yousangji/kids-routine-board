@@ -8,11 +8,12 @@ html,
 body {
   height: 100%;
   margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 1.4;
+  word-break: keep-all;
   /* a child's hands: no zoom, no text selection, no long-press menu, no pull to refresh */
   touch-action: manipulation;
   -webkit-user-select: none;
@@ -24,9 +25,17 @@ body {
 
 body {
   overflow: hidden;
-  /* warm paper with a faint dotted grain */
-  background-image: radial-gradient(oklch(80% 0.05 80 / 0.35) 1.2px, transparent 1.4px);
-  background-size: 22px 22px;
+}
+
+/* Uncoated paper: a faint grain printed over everything, never in the way of a touch. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-image: var(--grain);
+  pointer-events: none;
+  mix-blend-mode: multiply;
 }
 
 img {
@@ -41,7 +50,7 @@ button {
 }
 
 :focus-visible {
-  outline: 4px solid var(--color-stamp);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 

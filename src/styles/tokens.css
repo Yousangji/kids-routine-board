@@ -1,54 +1,95 @@
-/* Design tokens. "Sticker book": warm paper, thick ink outlines, hard offset shadows, saturated section colours. */
+/*
+ * Design tokens. "Riso picture book": a few named risograph inks on uncoated paper, and the vermilion
+ * 참 잘했어요 seal. The ink values match scripts/pictures/render.ts, which draws every picture.
+ */
 :root {
-  /* surfaces and ink */
-  --color-paper: oklch(96.5% 0.035 88);
-  --color-paper-deep: oklch(92% 0.05 85);
-  --color-card: oklch(99% 0.01 90);
-  --color-ink: oklch(24% 0.045 40);
-  --color-ink-soft: oklch(44% 0.04 40);
-  --color-shadow: oklch(24% 0.045 40);
+  /* paper */
+  --paper: #fbfaf4;
+  --paper-shade: #f1efe6;
+  --paper-sheet: #fffefa;
 
-  /* one colour per section (button face / tab accent) */
-  --color-morning: oklch(88% 0.15 92);
-  --color-morning-deep: oklch(76% 0.16 80);
-  --color-outing: oklch(85% 0.09 232);
-  --color-outing-deep: oklch(70% 0.12 240);
-  --color-evening: oklch(80% 0.1 295);
-  --color-evening-deep: oklch(64% 0.14 295);
-  --color-history: oklch(88% 0.1 150);
-  --color-history-deep: oklch(70% 0.13 150);
+  /* ink: Federal Blue, the colour of all text and key lines */
+  --ink: #2b3768;
+  --ink-soft: #505b88;
+  --ink-hairline: rgb(43 55 104 / 0.2);
+  --ink-wash: rgb(43 55 104 / 0.06);
+  --ink-scrim: rgb(31 39 76 / 0.42);
 
-  /* meaning colours */
-  --color-stamp: oklch(56% 0.21 28);
-  --color-kept: oklch(72% 0.17 145);
-  --color-missed: oklch(76% 0.05 250);
-  --color-rest: oklch(82% 0.09 300);
-  --color-warn: oklch(62% 0.2 35);
+  /* riso inks */
+  --riso-yellow: #ffe14a;
+  --riso-orange: #ff8a3d;
+  --riso-pink: #ff5fa8;
+  --riso-aqua: #5ec8e5;
+  --riso-blue: #2f7fc4;
+  --riso-green: #2fae6a;
+  --riso-lavender: #a99ae0;
+  --riso-wood: #e9a66b;
+
+  /* the seal (done) and its darker shade for warnings the parent must read */
+  --seal: #e2452b;
+  --seal-text: #b02a14;
+  --seal-wash: rgb(226 69 43 / 0.08);
+
+  /* section fields: the colour a child reads as "which part of the day" */
+  --field-morning: var(--riso-yellow);
+  --field-outing: color-mix(in srgb, var(--riso-aqua) 62%, var(--paper-sheet));
+  --field-evening: color-mix(in srgb, var(--riso-lavender) 62%, var(--paper-sheet));
+  --field-history: color-mix(in srgb, var(--riso-green) 45%, var(--paper-sheet));
+  /* the page behind each section's buttons, a pale tint of its field */
+  --page-morning: color-mix(in srgb, var(--riso-yellow) 26%, var(--paper));
+  --page-outing: color-mix(in srgb, var(--riso-aqua) 20%, var(--paper));
+  --page-evening: color-mix(in srgb, var(--riso-lavender) 22%, var(--paper));
+  --page-history: color-mix(in srgb, var(--riso-green) 14%, var(--paper));
+
+  /* history marks */
+  --rest-wash: color-mix(in srgb, var(--riso-lavender) 22%, var(--paper-sheet));
+  --kept-wash: color-mix(in srgb, var(--seal) 7%, var(--paper-sheet));
 
   /* type */
-  --font-display: ui-rounded, "SF Pro Rounded", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
-  --font-body: "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
-  --text-label: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
-  --text-small: 0.875rem;
-  --text-body: 1.125rem;
-  --text-title: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+  --font-display: var(--font-jua), "Apple SD Gothic Neo", sans-serif;
+  --font-body: var(--font-gowun), "Apple SD Gothic Neo", sans-serif;
+  --text-caption: 0.8125rem;
+  --text-small: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-label: clamp(1.25rem, 1rem + 0.7vw, 1.6rem);
+  --text-title: clamp(1.4rem, 1.1rem + 0.9vw, 1.9rem);
+  --text-figure: clamp(1.6rem, 1.2rem + 1vw, 2.1rem);
+  --tracking-caption: 0.06em;
 
-  /* spacing and shape */
+  /* spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
-  --radius-card: 28px;
+  --space-7: 3rem;
+
+  /* shape: cut paper for the child, square-ish print for the parent */
+  --radius-page: 30px;
+  --radius-cut: 24px 19px 26px 17px / 19px 25px 18px 24px;
+  --radius-cut-alt: 18px 26px 20px 24px / 25px 18px 24px 19px;
+  --radius-tab: 18px 22px 0 0;
+  --radius-print: 6px;
   --radius-pill: 999px;
-  --outline: 5px;
-  --shadow-offset: 8px;
+  --rule: 1px solid var(--ink-hairline);
+  --rule-heavy: 3px solid var(--ink);
+  --focus-ring: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink);
+
+  /* depth: paper lifted off paper, never a hard offset shadow */
+  --lift-1: 0 1px 0 rgb(43 55 104 / 0.06), 0 6px 14px -8px rgb(43 55 104 / 0.28);
+  --lift-2: 0 1px 0 rgb(43 55 104 / 0.08), 0 18px 34px -18px rgb(43 55 104 / 0.45);
+  --lift-drop: drop-shadow(0 10px 8px rgb(43 55 104 / 0.25));
+
+  /* paper grain, printed once over the whole screen */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.21 0 0 0 0 0.4 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --hatch: repeating-linear-gradient(-45deg, var(--ink-wash) 0 2px, transparent 2px 9px);
 
   /* motion */
-  --duration-fast: 120ms;
-  --duration-normal: 260ms;
-  --duration-stamp: 520ms;
+  --duration-fast: 140ms;
+  --duration-normal: 280ms;
+  --duration-stamp: 980ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-press: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
