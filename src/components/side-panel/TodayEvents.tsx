@@ -1,7 +1,7 @@
 import type { PanelState } from "@/hooks/usePanelData";
 import type { TodayEvent } from "@/lib/api/contracts";
 import { formatSeoulTime } from "@/lib/day/seoulDay";
-import { PanelFailed } from "./PanelFailed";
+import { PanelFailed, PanelLoading } from "./PanelFailed";
 import "./side-panel.css";
 
 type Props = {
@@ -12,14 +12,9 @@ type Props = {
 function Body({ state, onRetry }: Props) {
   switch (state.status) {
     case "loading":
-      return (
-        <div className="panel-loading" role="status" aria-label="일정 불러오는 중">
-          <span />
-          <span />
-        </div>
-      );
+      return <PanelLoading label="일정 불러오는 중" picture="/pictures/calendar-page.svg" />;
     case "failed":
-      return <PanelFailed what="일정" onRetry={onRetry} />;
+      return <PanelFailed message="일정을 가져오지 못했어요" picture="/pictures/calendar-unknown.svg" onRetry={onRetry} />;
     case "empty":
       return <p className="panel-empty" data-testid="events-empty">오늘 일정 없음</p>;
     case "ready":

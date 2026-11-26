@@ -36,6 +36,15 @@ export function WeatherToday({ weather }: Props) {
             <dd data-level={weather.pm25Level}>{PM25_WORD[weather.pm25Level]}</dd>
           </div>
         ) : null}
+        {!weather.pm25Level && !weather.airQualityAvailable ? (
+          <div>
+            <dt>미세먼지</dt>{" "}
+            <dd data-level="unknown">
+              <span aria-hidden="true">—</span>
+              <span className="visually-hidden">정보를 가져오지 못했어요</span>
+            </dd>
+          </div>
+        ) : null}
       </dl>
     </div>
   );

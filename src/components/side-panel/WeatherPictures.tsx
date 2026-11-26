@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { PanelState } from "@/hooks/usePanelData";
 import type { WeatherPictureId, WeatherReply } from "@/lib/api/contracts";
 import { formatSeoulTime } from "@/lib/day/seoulDay";
-import { PanelFailed } from "./PanelFailed";
+import { PanelFailed, PanelLoading } from "./PanelFailed";
 import { WeatherToday } from "./WeatherToday";
 import { BRING } from "./weatherWords";
 import "./side-panel.css";
@@ -34,7 +34,6 @@ function Day({ weather, children }: { readonly weather: WeatherReply | undefined
       <div className="weather-bring">
         <h3 className="panel-subhead">챙길 것</h3>
         {children}
-        {weather && !weather.airQualityAvailable ? <p className="panel-note">미세먼지 정보를 가져오지 못했어요</p> : null}
       </div>
     </div>
   );
@@ -43,14 +42,9 @@ function Day({ weather, children }: { readonly weather: WeatherReply | undefined
 function Body({ state, onRetry }: Props) {
   switch (state.status) {
     case "loading":
-      return (
-        <div className="panel-loading" role="status" aria-label="날씨 불러오는 중">
-          <span />
-          <span />
-        </div>
-      );
+      return <PanelLoading label="날씨 불러오는 중" picture="/pictures/weather-cloudy.svg" />;
     case "failed":
-      return <PanelFailed what="날씨" onRetry={onRetry} extra={<Pictures ids={["unknown"]} />} />;
+      return <PanelFailed message="날씨를 가져오지 못했어요" picture={BRING.unknown.src} onRetry={onRetry} />;
     case "empty":
       return (
         <Day weather={state.data}>

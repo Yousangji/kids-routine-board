@@ -1,26 +1,43 @@
-import type { ReactNode } from "react";
 import "./side-panel.css";
 
 type Props = {
-  readonly what: string;
+  /** The whole sentence, written out for each panel (e.g. "날씨를 가져오지 못했어요"). */
+  readonly message: string;
+  /** A small picture of what is missing. */
+  readonly picture: string;
   readonly onRetry: () => void;
-  readonly extra?: ReactNode;
 };
 
-/** The "could not fetch" look. It must never be mistaken for the calm "nothing today" look. */
-export function PanelFailed({ what, onRetry, extra }: Props) {
+/**
+ * The "could not fetch" look: a dashed line in dark seal ink round a small picture and one sentence, and a
+ * retry set like a footnote link. It must never be mistaken for the calm "nothing today" line.
+ */
+export function PanelFailed({ message, picture, onRetry }: Props) {
   return (
     <div className="panel-failed" role="alert" data-testid="panel-failed">
-      <p className="panel-failed__message">
-        <span className="panel-failed__mark" aria-hidden="true">
-          !
-        </span>
-        <span>{what}을(를) 가져오지 못했어요</span>
-      </p>
-      {extra}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="panel-failed__picture" src={picture} alt="" width={44} height={44} draggable={false} />
+      <p className="panel-failed__message">{message}</p>
       <button type="button" className="panel-failed__retry" onClick={onRetry}>
-        다시 시도
+        다시 시도<span aria-hidden="true"> →</span>
       </button>
+    </div>
+  );
+}
+
+type LoadingProps = {
+  /** Read out by screen readers, e.g. "날씨 불러오는 중". */
+  readonly label: string;
+  readonly picture: string;
+};
+
+/** Loading, in print: a hairline, the small picture breathing, and "불러오는 중…". */
+export function PanelLoading({ label, picture }: LoadingProps) {
+  return (
+    <div className="panel-loading" role="status" aria-label={label}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="panel-loading__picture" src={picture} alt="" width={36} height={36} draggable={false} />
+      <span className="panel-loading__words">불러오는 중…</span>
     </div>
   );
 }

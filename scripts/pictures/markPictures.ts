@@ -12,6 +12,13 @@ export const SEAL_SHAPES =
 
 const GEAR_TEETH = rays(60, 60, 30, 50, 8, 18);
 
+/** A tear-off calendar page: green header, two binder rings, paper below. */
+const CALENDAR_PAGE = [
+  { ink: "paper", shapes: `<rect x="16" y="22" width="88" height="86" rx="8"/>` },
+  { ink: "green", shapes: `<path d="M16 30 Q16 22 24 22 H96 Q104 22 104 30 V46 H16 Z"/>` },
+] as const;
+const CALENDAR_RINGS = line("M40 12 V30 M80 12 V30", 6) + `<rect x="16" y="22" width="88" height="86" rx="8" fill="none" stroke-width="4"/>`;
+
 /** Section tabs, history marks and the parent's gear. */
 export const MARK_PICTURES: readonly Picture[] = [
   {
@@ -72,6 +79,18 @@ export const MARK_PICTURES: readonly Picture[] = [
     title: "아직",
     // a slot still waiting for its seal: the faintest printed ring
     layers: [{ ink: "key", shapes: `<circle cx="60" cy="60" r="49" fill="none" stroke-width="2" opacity="0.26"/>` }],
+  },
+  {
+    // today's events, waiting to arrive
+    file: "calendar-page.svg",
+    title: "일정",
+    layers: [...CALENDAR_PAGE, { ink: "key", shapes: CALENDAR_RINGS + line("M30 62 H70 M30 76 H88 M30 90 H60", 4) }],
+  },
+  {
+    // today's events could not be fetched
+    file: "calendar-unknown.svg",
+    title: "일정을 알 수 없음",
+    layers: [...CALENDAR_PAGE, { ink: "key", shapes: CALENDAR_RINGS + line("M50 64 Q50 55 60 55 Q70 55 70 64 Q70 70 63 73 Q60 75 60 81", 6) + circle(60, 93, 4) }],
   },
   {
     file: "gear.svg",
