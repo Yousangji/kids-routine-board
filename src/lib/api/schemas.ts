@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { addDays, asRoutineDay, toRoutineDay, type RoutineDay } from "@/lib/day/seoulDay";
 import { isItemId, isSectionId, SECTION_IDS, sectionOfItem } from "@/lib/routine/catalog";
-import type { DayConfig, ItemId, RoutineEvent, SectionId } from "@/lib/routine/types";
+import type { ItemId, SectionId } from "@/lib/routine/types";
 
 export const MAX_EVENTS_PER_BATCH = 100;
+export const MAX_DAY_CONFIGS_PER_BATCH = 62;
 export const MAX_RANGE_DAYS = 62;
 /** A press may be flushed long after it happened (offline, paused database), but never from the far future. */
 export const MAX_FUTURE_DAYS = 2;
@@ -52,7 +53,7 @@ export const routineEventSchema = z.union([itemEventSchema, dayEventSchema]);
 
 const itemList = z.array(itemIdSchema).max(30);
 
-const dayConfigSchema = z
+export const dayConfigSchema = z
   .object({
     day: routineDaySchema,
     items: z.object({ morning: itemList, outing: itemList, evening: itemList }),
@@ -61,13 +62,6 @@ const dayConfigSchema = z
     (config) => SECTION_IDS.every((section) => config.items[section].every((id) => sectionOfItem(id) === section)),
     "item listed under the wrong section",
   );
-
-export const eventBatchBodySchema = z.object({
-  events: z.array(routineEventSchema).min(1).max(MAX_EVENTS_PER_BATCH),
-  dayConfigs: z.array(dayConfigSchema).max(MAX_RANGE_DAYS),
-});
-
-export type EventBatchBody = { events: RoutineEvent[]; dayConfigs: DayConfig[] };
 
 /** True when `day` is not too far from the server's clock, so a broken device cannot write far-away days. */
 export function isDayWithinWindow(day: RoutineDay, now: Date): boolean {

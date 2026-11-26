@@ -2,13 +2,15 @@
 
 import { Board } from "@/components/board/Board";
 import { SectionTabs } from "@/components/board/SectionTabs";
+import { useEventSync } from "@/hooks/useEventSync";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
 import { useRoutineDay } from "@/hooks/useRoutineDay";
 import "./app.css";
 
 export function BoardApp() {
   const clock = useRoutineClock();
-  const routine = useRoutineDay(clock.day);
+  const sync = useEventSync();
+  const routine = useRoutineDay(clock.day, { onRecord: sync.record });
 
   return (
     <main className="app">

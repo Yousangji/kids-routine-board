@@ -1,0 +1,147 @@
+import "fake-indexeddb/auto";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { asRoutineDay } from "@/lib/day/seoulDay";
+import { doneAll, itemEvent } from "@/lib/routine/testing";
+import type { RoutineEvent } from "@/lib/routine/types";
+import { deviceKv } from "./deviceStore";
+import { createEventQueue } from "./eventQueue";
+
+const DAY = asRoutineDay("2026-11-25");
+
+type Reply = { status: number; body: unknown } | "offline";
+
+function fakeServer(...replies: Reply[]) {
+  const calls: { events: RoutineEvent[]; dayConfigs: { day: string }[] }[] = [];
+  const queue = [...replies];
+  const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => {
+    calls.push(JSON.parse(String(init?.body)));
+    const reply = queue.shift() ?? { status: 200, body: "echo" };
+    if (reply === "offline") throw new TypeError("Load failed");
+    const body =
+      reply.body === "echo"
+        ? { ok: true, data: { acceptedIds: calls.at(-1)!.events.map((event) => event.id) }, error: null }
+        : reply.body;
+    return new Response(JSON.stringify(body), { status: reply.status });
+  });
+  return { fetchImpl: fetchImpl as unknown as typeof fetch, calls, fetchSpy: fetchImpl };
+}
+
+const accepted = (events: RoutineEvent[]): Reply => ({
+  status: 200,
+  body: { ok: true, data: { acceptedIds: events.map((event) => event.id) }, error: null },
+});
+
+beforeEach(async () => {
+  await deviceKv.clear();
+});
+
+describe("eventQueue", () => {
+  it("collects presses while offline and sends them once, in one request, when the network returns", async () => {
+    const server = fakeServer("offline", { status: 200, body: "echo" });
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    const presses = doneAll(DAY, ["outing"]);
+    for (const press of presses) await queue.enqueue(press);
+
+    expect(await queue.flush()).toMatchObject({ status: "retry", pending: 2 });
+    expect(await queue.flush()).toMatchObject({ status: "sent", pending: 0 });
+    expect(server.calls[1]?.events.map((e) => e.id)).toEqual(presses.map((e) => e.id));
+    expect(await queue.flush()).toMatchObject({ status: "idle" });
+    expect(server.fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends the day config of every day in the batch", async () => {
+    const server = fakeServer();
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(itemEvent("2026-11-24", "done", "morning.wash", 1));
+    await queue.enqueue(itemEvent("2026-11-25", "done", "morning.wash", 2));
+    await queue.flush();
+    expect(server.calls[0]?.dayConfigs.map((config) => config.day)).toEqual(["2026-11-24", "2026-11-25"]);
+  });
+
+  it("keeps the presses the server did not confirm", async () => {
+    const [first, second, third] = doneAll(DAY, ["morning"]);
+    const server = fakeServer(accepted([first!]), { status: 500, body: { ok: false, data: null, error: { code: "save_failed" } } });
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    for (const press of [first!, second!, third!]) await queue.enqueue(press);
+    expect(await queue.flush()).toMatchObject({ status: "retry", pending: 2 });
+    expect(await queue.pendingCount()).toBe(2);
+  });
+
+  it("resends after a failure and finally empties the queue", async () => {
+    const press = itemEvent(DAY, "done", "morning.wash", 1);
+    const server = fakeServer({ status: 500, body: { ok: false, data: null, error: { code: "save_failed" } } }, { status: 200, body: "echo" });
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(press);
+    await queue.flush();
+    expect(await queue.pendingCount()).toBe(1);
+    await queue.flush();
+    expect(await queue.pendingCount()).toBe(0);
+    expect(server.calls.map((call) => call.events[0]?.id)).toEqual([press.id, press.id]);
+  });
+
+  it("stops and reports when the server says the device is not unlocked", async () => {
+    const server = fakeServer({ status: 401, body: { ok: false, data: null, error: { code: "unauthorized" } } });
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    expect(await queue.flush()).toMatchObject({ status: "unauthorized", pending: 1 });
+    expect(server.fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("sets aside a press the server names as malformed and sends the rest", async () => {
+    const [bad, good] = doneAll(DAY, ["outing"]);
+    const server = fakeServer(
+      { status: 400, body: { ok: false, data: null, error: { code: "invalid_event", eventIds: [bad!.id] } } },
+      { status: 200, body: "echo" },
+    );
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(bad!);
+    await queue.enqueue(good!);
+    expect(await queue.flush()).toMatchObject({ status: "sent", pending: 0 });
+    expect(server.calls[1]?.events.map((e) => e.id)).toEqual([good!.id]);
+    expect(queue.recentErrors().at(-1)?.message).toContain("invalid_event");
+  });
+
+  it("drops a batch the server rejects without naming a press, so it cannot block the queue forever", async () => {
+    const server = fakeServer({ status: 400, body: { ok: false, data: null, error: { code: "invalid_body" } } });
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    expect(await queue.flush()).toMatchObject({ pending: 0 });
+    expect(queue.recentErrors().at(-1)?.message).toContain("invalid_body");
+  });
+
+  it("shares one request between overlapping flush calls", async () => {
+    const server = fakeServer();
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    await Promise.all([queue.flush(), queue.flush(), queue.flush()]);
+    expect(server.fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a long queue in chunks", async () => {
+    const server = fakeServer();
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl, chunkSize: 2 });
+    for (const press of doneAll(DAY, ["morning"]).slice(0, 5)) await queue.enqueue(press);
+    await queue.flush();
+    expect(server.calls.map((call) => call.events.length)).toEqual([2, 2, 1]);
+  });
+
+  it("survives an app restart: a new queue instance still has the pending presses", async () => {
+    const press = itemEvent(DAY, "done", "morning.wash", 1);
+    await createEventQueue({ fetchImpl: fakeServer().fetchImpl }).enqueue(press);
+    expect(await createEventQueue({ fetchImpl: fakeServer().fetchImpl }).pendingCount()).toBe(1);
+  });
+
+  it("stops without looping when the server confirms nothing", async () => {
+    const server = fakeServer(accepted([]));
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    expect(await queue.flush()).toMatchObject({ status: "retry", pending: 1 });
+  });
+
+  it("treats an unreadable reply as a failure and keeps the presses", async () => {
+    const server = fakeServer({ status: 200, body: { surprise: true } });
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    expect(await queue.flush()).toMatchObject({ status: "retry", pending: 1 });
+  });
+});
