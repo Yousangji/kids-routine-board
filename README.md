@@ -11,7 +11,7 @@
 - 서버 함수: `/api/unlock`, `/api/events`, `/api/calendar`, `/api/weather`. `/api/unlock`을 뺀 모든 `/api/*`는 `src/proxy.ts`에서 쿠키를 확인한다.
 - 기록 저장소: Supabase의 Postgres (SQL로 직접 연결, 드라이버는 `postgres`)
 - 화면 파일은 서비스 워커(`@serwist/next`)가 기기에 저장해 네트워크 없이도 보드를 띄운다.
-- 그림: Fluent Emoji(MIT). 출처와 라이선스는 [`public/pictures/LICENSES.md`](public/pictures/LICENSES.md).
+- 그림: 이 프로젝트용으로 그린 리소 인쇄풍 그림 한 벌(`scripts/draw-pictures.ts`가 생성). 글꼴: 주아체·고운돋움(OFL, 빌드 때 `next/font`로 내려받아 자체 제공). 자세한 내용은 [`public/pictures/LICENSES.md`](public/pictures/LICENSES.md).
 
 루틴 항목, 그림, 섹션 경계 시각은 [`src/config/routine.ts`](src/config/routine.ts) 한 파일에서 고친다. 날씨 기준값은 [`src/config/weatherRules.ts`](src/config/weatherRules.ts)에 있다.
 

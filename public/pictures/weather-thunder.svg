@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>뇌우</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#a99ae0" stroke="#a99ae0" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path transform="translate(10 6) scale(1)" d="M18 62 Q2 62 2 47 Q2 32 18 32 Q21 13 41 11 Q58 10 66 24 Q72 19 81 20 Q97 23 97 39 Q100 62 80 62 Z"/></g>
+  <g fill="#2f7fc4" stroke="#2f7fc4" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path transform="translate(10 6) scale(1)" d="M18 62 Q2 62 2 47 Q2 32 18 32 Q21 13 41 11 Q58 10 66 24 Q72 19 81 20 Q97 23 97 39 Q100 62 80 62 Z" opacity="0.45"/></g>
+  <g fill="#ffe14a" stroke="#ffe14a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M62 56 L44 88 H58 L48 116 L80 78 H65 L74 56 Z"/></g>
+  <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M62 56 L44 88 H58 L48 116 L80 78 H65 L74 56 Z" fill="none" stroke-width="3"/></g>
+  </g>
+</svg>

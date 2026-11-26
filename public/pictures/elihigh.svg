@@ -1,8 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
-  <title>태블릿</title>
-  <rect x="20" y="38" width="160" height="124" rx="20" fill="#3b4a6b"/>
-  <rect x="33" y="51" width="134" height="98" rx="9" fill="#bfe3ff"/>
-  <circle cx="100" cy="100" r="30" fill="#ff9f1c"/>
-  <polygon points="92,84 92,116 119,100" fill="#ffffff"/>
-  <circle cx="174" cy="100" r="3.5" fill="#8fa0c4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>엘리하이</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#2f7fc4" stroke="#2f7fc4" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="10" y="22" width="88" height="72" rx="11" transform="rotate(-6 54 58)"/></g>
+  <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><rect x="18" y="30" width="72" height="52" rx="4" transform="rotate(-6 54 58)"/></g>
+  <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><circle cx="38" cy="58" r="11"/></g>
+  <g fill="#2fae6a" stroke="#2fae6a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M56 70 L68 46 L80 70 Z"/></g>
+  <g fill="#ffe14a" stroke="#ffe14a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M60 33 Q62 38 67 40 Q62 42 60 47 Q58 42 53 40 Q58 38 60 33 Z"/></g>
+  <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="92" y="50" width="11" height="58" rx="3" transform="rotate(26 97 79)"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M84 103 L91 112 L94 101 Z" transform="rotate(0)"/><circle cx="57" cy="88" r="2.4"/></g>
+  </g>
 </svg>

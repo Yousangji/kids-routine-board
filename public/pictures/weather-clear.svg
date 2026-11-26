@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>맑음</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#ffe14a" stroke="#ffe14a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(0 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(36 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(72 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(108 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(144 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(180 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(216 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(252 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(288 60 60)"/><rect x="55" y="6" width="10" height="20" rx="5" transform="rotate(324 60 60)"/></g>
+  <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><circle cx="60" cy="60" r="28"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(1.6 1.1)"><path d="M48 58 q4.2 -4.8 8.4 0 M63.6 58 q4.2 -4.8 8.4 0 M54.6 64.6 q5.4 6.6 10.8 0" fill="none" stroke-width="4"/></g>
+  </g>
+</svg>

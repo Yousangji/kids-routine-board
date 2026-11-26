@@ -1,0 +1,83 @@
+import type { Picture } from "./render";
+import { circle, line, rays, raysAt, smile, sparkle } from "./shapes";
+
+/** The small seal: a ring, a dotted inner ring and a smiling face, all in seal ink. */
+export const SEAL_SHAPES =
+  `<circle cx="60" cy="60" r="47" fill="none" stroke-width="9"/>` +
+  `<circle cx="60" cy="60" r="35" fill="none" stroke-width="3" stroke-dasharray="0.1 8.2"/>` +
+  smile(60, 56, 30, 6);
+
+const GEAR_TEETH = rays(60, 60, 30, 50, 8, 18);
+
+/** Section tabs, history marks and the parent's gear. */
+export const MARK_PICTURES: readonly Picture[] = [
+  {
+    file: "tab-morning.svg",
+    title: "오전",
+    layers: [
+      { ink: "pink", shapes: raysAt(60, 80, 42, 60, [-72, -36, 0, 36, 72], 9) },
+      { ink: "orange", shapes: `<path d="M26 82 A34 34 0 0 1 94 82 Z"/>` },
+      { ink: "key", shapes: line("M8 88 H112", 6) + smile(60, 68, 22, 4) },
+    ],
+  },
+  {
+    file: "tab-outing.svg",
+    title: "외출 후",
+    layers: [
+      { ink: "blue", shapes: `<rect x="24" y="50" width="72" height="60" rx="4"/>` },
+      { ink: "orange", shapes: `<path d="M10 58 L60 14 L110 58 Q110 62 106 62 H14 Q10 62 10 58 Z"/>` },
+      { ink: "yellow", shapes: `<path d="M48 110 V82 Q48 70 60 70 Q72 70 72 82 V110 Z"/>` },
+      { ink: "key", shapes: circle(66, 92, 2.8) + line("M30 62 H90", 3) },
+    ],
+  },
+  {
+    file: "tab-evening.svg",
+    title: "오후",
+    layers: [
+      { ink: "yellow", shapes: `<path d="M66 12 A48 48 0 1 0 110 84 A38 38 0 1 1 66 12 Z"/>` },
+      { ink: "pink", shapes: sparkle(86, 26, 10) + sparkle(102, 50, 6) },
+      { ink: "key", shapes: line("M36 64 q6 5 12 0", 4) + line("M44 80 q5 4 10 0", 3.5) },
+    ],
+  },
+  {
+    file: "tab-history.svg",
+    title: "기록",
+    layers: [
+      { ink: "paper", shapes: `<rect x="12" y="18" width="96" height="88" rx="8"/>` },
+      { ink: "green", shapes: `<path d="M12 26 Q12 18 20 18 H100 Q108 18 108 26 V40 H12 Z"/>` },
+      { ink: "seal", shapes: circle(33, 60, 10) + circle(60, 60, 10) + circle(87, 60, 10) + circle(33, 87, 10) },
+      { ink: "key", shapes: `<rect x="12" y="18" width="96" height="88" rx="8" fill="none" stroke-width="4"/>` + `<circle cx="60" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/><circle cx="87" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/>` },
+    ],
+  },
+  { file: "history-kept.svg", title: "도장", layers: [{ ink: "seal", shapes: SEAL_SHAPES }] },
+  {
+    file: "history-missed.svg",
+    title: "빈 칸",
+    layers: [
+      { ink: "aqua", shapes: circle(60, 60, 40) },
+      { ink: "paper", shapes: circle(60, 60, 30) },
+      { ink: "key", shapes: `<circle cx="60" cy="60" r="30" fill="none" stroke-width="3" stroke-dasharray="4 6"/>` },
+    ],
+  },
+  {
+    file: "history-rest.svg",
+    title: "쉬는 날",
+    layers: [
+      { ink: "lavender", shapes: `<path d="M58 14 A46 46 0 1 0 106 80 A36 36 0 1 1 58 14 Z"/>` },
+      { ink: "key", shapes: line("M74 22 H90 L74 40 H90 M92 48 H102 L92 60 H102", 4.5) + line("M34 66 q6 5 12 0", 4) },
+    ],
+  },
+  {
+    file: "history-future.svg",
+    title: "아직",
+    layers: [{ ink: "lavender", shapes: `<circle cx="60" cy="60" r="34" fill="none" stroke-width="4" stroke-dasharray="0.1 10"/>` }],
+  },
+  {
+    file: "gear.svg",
+    title: "부모 메뉴",
+    layers: [
+      { ink: "key", shapes: GEAR_TEETH + circle(60, 60, 36) },
+      { ink: "paper", shapes: circle(60, 60, 14) },
+    ],
+  },
+];
