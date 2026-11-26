@@ -1,0 +1,73 @@
+import { ROUTINE } from "@/config/routine";
+import type { RoutineDay } from "@/lib/day/seoulDay";
+import type { HistoryWeek } from "@/lib/routine/history";
+import type { DayDerived, SectionId } from "@/lib/routine/types";
+import "./history.css";
+
+type Props = {
+  readonly week: HistoryWeek;
+  readonly today: RoutineDay;
+};
+
+const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
+
+type CellState = "kept" | "missed" | "rest" | "pending" | "na";
+
+const CELL_PICTURE: Readonly<Record<Exclude<CellState, "na">, { src: string; alt: string }>> = {
+  kept: { src: "/pictures/history-kept.svg", alt: "했어요" },
+  missed: { src: "/pictures/history-missed.svg", alt: "못 했어요" },
+  rest: { src: "/pictures/history-rest.svg", alt: "쉬는 날" },
+  pending: { src: "/pictures/history-future.svg", alt: "아직" },
+};
+
+function cellState(day: DayDerived, section: SectionId, today: RoutineDay): CellState {
+  if (day.state === "rest") return "rest";
+  const status = day.sections[section].status;
+  if (status === "complete") return "kept";
+  if (status === "notApplicable") return "na";
+  return day.day < today ? "missed" : "pending";
+}
+
+export function WeekGrid({ week, today }: Props) {
+  return (
+    <table className="week-grid" data-testid="week-grid">
+      <caption className="visually-hidden">주간 기록</caption>
+      <thead>
+        <tr>
+          <th scope="col" className="week-grid__section">
+            <span className="visually-hidden">섹션</span>
+          </th>
+          {week.days.map((day, index) => (
+            <th key={day.day} scope="col" className="week-grid__day" data-today={day.day === today}>
+              {WEEKDAYS[index]} {Number(day.day.slice(8))}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {ROUTINE.map((section) => (
+          <tr key={section.id}>
+            <th scope="row" className="week-grid__section">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={section.picture} alt={section.label} width={36} height={36} />
+            </th>
+            {week.days.map((day) => {
+              const state = cellState(day, section.id, today);
+              const picture = state === "na" ? null : CELL_PICTURE[state];
+              return (
+                <td key={day.day} data-state={state} data-day={day.day} data-section={section.id}>
+                  {picture ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={picture.src} alt={picture.alt} width={48} height={48} />
+                  ) : (
+                    <span aria-label="해당 없음">–</span>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

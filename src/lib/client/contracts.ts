@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { dayConfigSchema, routineEventSchema } from "@/lib/api/schemas";
+
+/** What the server functions answer, as the screens parse it. */
+
+export const eventsReplySchema = z.object({
+  events: z.array(routineEventSchema),
+  dayConfigs: z.array(dayConfigSchema),
+});
+
+export const calendarReplySchema = z.object({
+  events: z.array(
+    z.object({
+      title: z.string(),
+      allDay: z.boolean(),
+      /** ISO instant for timed events, null for all-day events. */
+      startsAt: z.string().nullable(),
+    }),
+  ),
+  fetchedAt: z.iso.datetime({ offset: true }),
+});
+
+export const weatherPictureIds = ["umbrella", "thickCoat", "lightJacket", "mask", "unknown"] as const;
+
+export const weatherReplySchema = z.object({
+  pictures: z.array(z.enum(weatherPictureIds)),
+  summary: z.object({
+    maxPrecipitationPercent: z.number().nullable(),
+    minApparentC: z.number().nullable(),
+    maxApparentC: z.number().nullable(),
+    maxPm25: z.number().nullable(),
+  }),
+  airQualityAvailable: z.boolean(),
+  fetchedAt: z.iso.datetime({ offset: true }),
+});
+
+export type EventsReply = z.output<typeof eventsReplySchema>;
+export type CalendarReply = z.output<typeof calendarReplySchema>;
+export type WeatherReply = z.output<typeof weatherReplySchema>;
+export type TodayEvent = CalendarReply["events"][number];
+export type WeatherPictureId = (typeof weatherPictureIds)[number];

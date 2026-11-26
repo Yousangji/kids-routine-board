@@ -1,6 +1,8 @@
 "use client";
 
 import { Board } from "@/components/board/Board";
+import { CompletionOverlay } from "@/components/history/CompletionOverlay";
+import { HistoryView } from "@/components/history/HistoryView";
 import { SectionTabs } from "@/components/board/SectionTabs";
 import { useEventSync } from "@/hooks/useEventSync";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
@@ -18,7 +20,19 @@ export function BoardApp() {
         <SectionTabs tab={clock.tab} onSelect={clock.setTab} />
       </div>
       <div className="app__stage">
-        {clock.tab === "history" ? null : <Board section={clock.tab} derived={routine.derived} onPress={routine.press} />}
+        {clock.tab === "history" ? (
+          <HistoryView today={clock.day} localEvents={routine.events} />
+        ) : (
+          <Board section={clock.tab} derived={routine.derived} onPress={routine.press} />
+        )}
+        {routine.completed ? (
+          <CompletionOverlay
+            section={routine.completed}
+            today={clock.day}
+            localEvents={routine.events}
+            onClose={routine.dismissCompleted}
+          />
+        ) : null}
       </div>
     </main>
   );
