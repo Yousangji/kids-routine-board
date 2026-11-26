@@ -100,14 +100,24 @@ describe("eventQueue", () => {
     expect(await queue.flush()).toMatchObject({ status: "sent", pending: 0 });
     expect(server.calls[1]?.events.map((e) => e.id)).toEqual([good!.id]);
     expect(queue.recentErrors().at(-1)?.message).toContain("invalid_event");
+    const reopened = createEventQueue({ fetchImpl: fakeServer().fetchImpl });
+    expect(await reopened.counts()).toEqual({ pending: 0, setAside: 1 });
+    expect(JSON.stringify(await deviceKv.get(QUEUE_KEY))).toContain(bad!.id);
   });
 
-  it("drops a batch the server rejects without naming a press, so it cannot block the queue forever", async () => {
+  it("keeps the whole batch queued when the server rejects it without naming a press", async () => {
     const server = fakeServer({ status: 400, body: { ok: false, data: null, error: { code: "invalid_body" } } });
     const queue = createEventQueue({ fetchImpl: server.fetchImpl });
     await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
-    expect(await queue.flush()).toMatchObject({ pending: 0 });
+    expect(await queue.flush()).toEqual({ status: "retry", pending: 1, setAside: 0 });
     expect(queue.recentErrors().at(-1)?.message).toContain("invalid_body");
+  });
+
+  it("stops without looping when the server names presses that are not in the batch", async () => {
+    const server = fakeServer({ status: 400, body: { ok: false, data: null, error: { code: "invalid_event", eventIds: ["elsewhere"] } } });
+    const queue = createEventQueue({ fetchImpl: server.fetchImpl });
+    await queue.enqueue(itemEvent(DAY, "done", "morning.wash", 1));
+    expect(await queue.flush()).toEqual({ status: "retry", pending: 1, setAside: 0 });
   });
 
   it("shares one request between overlapping flush calls", async () => {

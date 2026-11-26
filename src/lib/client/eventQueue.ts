@@ -3,7 +3,7 @@ import { currentDayConfig } from "@/lib/routine/dayConfig";
 import type { DayConfig, RoutineEvent } from "@/lib/routine/types";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 import { deviceKv } from "./deviceStore";
-import { parseQueueState, type QueueState } from "./queueStorage";
+import { parseQueueState, setAsideRejected, type QueueState } from "./queueStorage";
 
 /** The key kept its first name; `parseQueueState` reads both the old and the current format. */
 const KEY = "queue:v1";
@@ -89,8 +89,12 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
     if (response.ok && ok.success) return { kind: "accepted", ids: ok.data.data.acceptedIds };
     const failure = errorReply.safeParse(json);
     if (response.status === 400 && failure.success) {
-      const named = failure.data.error.eventIds ?? [];
-      return { kind: "rejected", ids: named.length > 0 ? named : batch.map((event) => event.id), code: failure.data.error.code };
+      const { code, eventIds = [] } = failure.data.error;
+      const inBatch = new Set(batch.map((event) => event.id));
+      const named = eventIds.filter((id) => inBatch.has(id));
+      // Only presses the server names are set aside. Anything else keeps the batch queued.
+      if (named.length === 0) return { kind: "failed", reason: `${code}: server refused the batch without naming a press` };
+      return { kind: "rejected", ids: named, code };
     }
     return { kind: "failed", reason: `server answered ${response.status}` };
   };
@@ -115,7 +119,8 @@ export function createEventQueue({ fetchImpl, chunkSize = DEFAULT_CHUNK, dayConf
       }
       if (result.kind === "rejected") {
         remember(`${result.code}: ${result.ids.length} press(es) set aside`);
-        await remove(result.ids);
+        const ids = new Set(result.ids);
+        await update((current) => setAsideRejected(current, ids, result.code, new Date().toISOString()));
         continue;
       }
       if (result.ids.length === 0) {

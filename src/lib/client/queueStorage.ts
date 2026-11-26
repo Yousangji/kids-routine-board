@@ -5,7 +5,10 @@ import type { RoutineEvent } from "@/lib/routine/types";
 /** Stored data this device could not read. It is kept as it was, never overwritten. */
 export type Unreadable = { readonly kind: "unreadable"; readonly raw: unknown; readonly at: string };
 
-export type SetAside = Unreadable;
+/** A press the server named as one it will never accept. Kept so the record of it is not lost. */
+export type Rejected = { readonly kind: "rejected"; readonly event: RoutineEvent; readonly code: string; readonly at: string };
+
+export type SetAside = Unreadable | Rejected;
 
 /** What the send queue keeps in the device store. */
 export type QueueState = {
@@ -18,7 +21,8 @@ export type QueueState = {
 export const EMPTY_QUEUE: QueueState = { pending: [], setAside: [] };
 
 const unreadableSchema = z.object({ kind: z.literal("unreadable"), raw: z.unknown(), at: z.string() });
-const setAsideSchema = unreadableSchema;
+const rejectedSchema = z.object({ kind: z.literal("rejected"), event: recordedEventSchema, code: z.string(), at: z.string() });
+const setAsideSchema = z.union([unreadableSchema, rejectedSchema]);
 const shellSchema = z.object({ pending: z.array(z.unknown()), setAside: z.array(z.unknown()) });
 
 function unreadable(raw: unknown, at: string): Unreadable {
@@ -26,7 +30,7 @@ function unreadable(raw: unknown, at: string): Unreadable {
 }
 
 /** Each element on its own, so one bad entry is set aside instead of hiding the rest. */
-function parseEach<T>(raws: readonly unknown[], schema: z.ZodType<T>, at: string): { ok: T[]; bad: Unreadable[] } {
+function parseEach<T>(raws: readonly unknown[], schema: z.ZodType<T, unknown>, at: string): { ok: T[]; bad: Unreadable[] } {
   const results = raws.map((raw) => ({ raw, parsed: schema.safeParse(raw) }));
   return {
     ok: results.flatMap(({ parsed }) => (parsed.success ? [parsed.data] : [])),
@@ -50,4 +54,13 @@ export function parseQueueState(raw: unknown, at: string): QueueState {
   const pending = parseEach(shell.data.pending, recordedEventSchema, at);
   const setAside = parseEach(shell.data.setAside, setAsideSchema, at);
   return { pending: pending.ok, setAside: [...setAside.ok, ...setAside.bad, ...pending.bad] };
+}
+
+/** Moves the named presses from pending to set aside, as refused by the server with `code`. */
+export function setAsideRejected(state: QueueState, ids: ReadonlySet<string>, code: string, at: string): QueueState {
+  const rejected = state.pending.filter((event) => ids.has(event.id));
+  return {
+    pending: state.pending.filter((event) => !ids.has(event.id)),
+    setAside: [...state.setAside, ...rejected.map((event): Rejected => ({ kind: "rejected", event, code, at }))],
+  };
 }
