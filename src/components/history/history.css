@@ -167,13 +167,10 @@
 
 .week-grid td img,
 .month-grid td img {
-  width: min(100%, 60px);
+  width: 76px;
+  max-width: 100%;
   height: auto;
   vertical-align: middle;
-}
-
-.week-grid td img {
-  width: min(92%, 88px);
 }
 
 /* stamped by hand: each seal sits at its own small angle */
@@ -220,7 +217,7 @@
 }
 
 .month-grid td img {
-  width: min(78%, 46px);
+  width: 46px;
 }
 
 .month-grid td[data-state="rest"] {
