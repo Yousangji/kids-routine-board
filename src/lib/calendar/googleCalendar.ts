@@ -20,7 +20,7 @@ const replySchema = z.object({
 
 export type CalendarDeps = {
   readonly fetchImpl?: typeof fetch;
-  readonly calendarId?: string;
+  readonly calendarIds?: readonly string[];
   readonly getAccessToken?: () => Promise<string>;
   readonly timeoutMs?: number;
 };
@@ -62,19 +62,23 @@ function byStart(a: TodayEvent, b: TodayEvent): number {
   return (a.startsAt ?? "").localeCompare(b.startsAt ?? "");
 }
 
-/** Events of one Seoul calendar day from the shared calendar. Throws UpstreamError with a reason code only. */
-export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarDeps = {}): Promise<readonly TodayEvent[]> {
-  const env = deps.calendarId && deps.getAccessToken ? undefined : loadGoogleEnv();
-  const calendarId = deps.calendarId ?? env?.calendarId ?? "";
-  const getAccessToken = deps.getAccessToken ?? (env ? defaultTokenProvider(env) : async () => "");
+/** The same event seen through two calendars (an invitation, a copy) is shown once. */
+function withoutRepeats(events: readonly TodayEvent[]): TodayEvent[] {
+  const seen = new Set<string>();
+  return events.filter((event) => {
+    const key = `${event.allDay}|${event.startsAt ?? ""}|${event.title}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
-  let token: string;
-  try {
-    token = await getAccessToken();
-  } catch {
-    throw new UpstreamError("google_auth");
-  }
-
+async function fetchCalendarEvents(
+  calendarId: string,
+  calendarDay: CalendarDay,
+  token: string,
+  deps: CalendarDeps,
+): Promise<readonly TodayEvent[]> {
   const query = new URLSearchParams({
     singleEvents: "true",
     orderBy: "startTime",
@@ -99,8 +103,26 @@ export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarD
 
   const reply = replySchema.safeParse(await response.json().catch(() => null));
   if (!reply.success) throw new UpstreamError("google_shape");
-  return (reply.data.items ?? [])
-    .filter((item) => item.status !== "cancelled")
-    .map(toTodayEvent)
-    .sort(byStart);
+  return (reply.data.items ?? []).filter((item) => item.status !== "cancelled").map(toTodayEvent);
+}
+
+/**
+ * Events of one Seoul calendar day from every shared calendar, merged into one list.
+ * If any calendar cannot be read the whole call fails, so a missing calendar never looks like a free day.
+ * Throws UpstreamError with a reason code only.
+ */
+export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarDeps = {}): Promise<readonly TodayEvent[]> {
+  const env = deps.calendarIds && deps.getAccessToken ? undefined : loadGoogleEnv();
+  const calendarIds = deps.calendarIds ?? env?.calendarIds ?? [];
+  const getAccessToken = deps.getAccessToken ?? (env ? defaultTokenProvider(env) : async () => "");
+
+  let token: string;
+  try {
+    token = await getAccessToken();
+  } catch {
+    throw new UpstreamError("google_auth");
+  }
+
+  const perCalendar = await Promise.all(calendarIds.map((id) => fetchCalendarEvents(id, calendarDay, token, deps)));
+  return withoutRepeats(perCalendar.flat()).sort(byStart);
 }

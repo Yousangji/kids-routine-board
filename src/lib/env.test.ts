@@ -47,7 +47,7 @@ describe("loadGoogleEnv", () => {
 
   it("parses the service account JSON and the calendar id", () => {
     const env = loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: key, GOOGLE_CALENDAR_ID: "cal-id" });
-    expect(env.calendarId).toBe("cal-id");
+    expect(env.calendarIds).toEqual(["cal-id"]);
     expect(env.serviceAccount.client_email).toBe("board@project.iam.example");
   });
 
@@ -60,6 +60,15 @@ describe("loadGoogleEnv", () => {
   it("names the variable when the JSON lacks the account fields", () => {
     const run = () => loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: "{}", GOOGLE_CALENDAR_ID: "c" });
     expect(run).toThrowError(/GOOGLE_SERVICE_ACCOUNT_KEY/);
+  });
+
+  it("reads several calendar ids separated by commas, trimmed and without repeats", () => {
+    const env = loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: key, GOOGLE_CALENDAR_ID: "family@x.test, daycare@x.test,,family@x.test " });
+    expect(env.calendarIds).toEqual(["family@x.test", "daycare@x.test"]);
+  });
+
+  it("names the calendar id when it holds no id", () => {
+    expect(() => loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: key, GOOGLE_CALENDAR_ID: " , " })).toThrowError(/GOOGLE_CALENDAR_ID/);
   });
 
   it("names the calendar id when missing", () => {

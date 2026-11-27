@@ -46,9 +46,13 @@ const googleSchema = z
         return z.NEVER;
       }
     }),
-    GOOGLE_CALENDAR_ID: z.string().min(1),
+    /** One calendar id, or several separated by commas. */
+    GOOGLE_CALENDAR_ID: z
+      .string()
+      .transform((text) => [...new Set(text.split(",").map((id) => id.trim()).filter((id) => id !== ""))])
+      .pipe(z.array(z.string()).min(1)),
   })
-  .transform((env) => ({ serviceAccount: env.GOOGLE_SERVICE_ACCOUNT_KEY, calendarId: env.GOOGLE_CALENDAR_ID }));
+  .transform((env) => ({ serviceAccount: env.GOOGLE_SERVICE_ACCOUNT_KEY, calendarIds: env.GOOGLE_CALENDAR_ID }));
 
 export type AuthEnv = z.output<typeof authSchema>;
 export type DbEnv = z.output<typeof dbSchema>;
