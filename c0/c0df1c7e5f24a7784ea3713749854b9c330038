@@ -1,0 +1,24 @@
+.gitignore
+  s_37214221e5d2f5::t_c73eafda27bdfa 37-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c0c0df1c7e5f24a7784ea3713749854b9c330038",
+  "prompts": {},
+  "humans": {
+    "h_7178346f0029ec": {
+      "author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_37214221e5d2f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92018405-e9c2-40f6-8ba8-51203cea4f04",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
