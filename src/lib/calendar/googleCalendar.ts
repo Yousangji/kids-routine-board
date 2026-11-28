@@ -103,12 +103,18 @@ async function fetchCalendarDay(calendarId: string, calendarDay: CalendarDay, ca
   return (reply.data.items ?? []).filter((item) => item.status !== "cancelled").map(toTodayEvent);
 }
 
+/** Today's events, and how many of the configured calendars could not be read. */
+export type TodayAgenda = { readonly events: readonly TodayEvent[]; readonly unreadCalendars: number };
+
+const reasonOf = (error: unknown): string => (error instanceof UpstreamError ? error.code : "unknown");
+
 /**
- * Events of one Seoul calendar day from every shared calendar, merged into one list. If any calendar
- * cannot be read the whole call fails, so a missing event is never mistaken for a free day.
+ * Events of one Seoul calendar day from every shared calendar, merged into one list. A calendar that
+ * cannot be read is counted, not hidden, so the screen can say events may be missing; its place in the
+ * setting and the reason go to the server log, never its address. When none can be read the call fails.
  * Throws UpstreamError with a reason code only.
  */
-export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarDeps = {}): Promise<readonly TodayEvent[]> {
+export async function fetchTodayAgenda(calendarDay: CalendarDay, deps: CalendarDeps = {}): Promise<TodayAgenda> {
   const env = deps.calendarIds && deps.getAccessToken ? undefined : loadGoogleEnv();
   const calendarIds = deps.calendarIds ?? env?.calendarIds ?? [];
   const getAccessToken = deps.getAccessToken ?? (env ? defaultTokenProvider(env) : async () => "");
@@ -121,6 +127,16 @@ export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarD
   }
 
   const call: Call = { fetchImpl: deps.fetchImpl ?? fetch, token, timeoutMs: deps.timeoutMs ?? UPSTREAM_TIMEOUT_MS };
-  const perCalendar = await Promise.all(calendarIds.map((id) => fetchCalendarDay(id, calendarDay, call)));
-  return [...withoutRepeats(perCalendar.flat())].sort(byStart);
+  const results = await Promise.allSettled(calendarIds.map((id) => fetchCalendarDay(id, calendarDay, call)));
+  const read = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+  const failures = results.flatMap((result, index) => (result.status === "rejected" ? [{ index, reason: result.reason as unknown }] : []));
+
+  if (failures.length > 0 && calendarIds.length > 1) {
+    for (const { index, reason } of failures) {
+      console.error(`[calendar] calendar ${index + 1} of ${calendarIds.length} not read: ${reasonOf(reason)}`);
+    }
+  }
+  const first = failures[0];
+  if (first && read.length === 0) throw first.reason;
+  return { events: [...withoutRepeats(read.flat())].sort(byStart), unreadCalendars: failures.length };
 }

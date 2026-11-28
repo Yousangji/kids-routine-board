@@ -13,7 +13,7 @@ vi.mock("google-auth-library", () => ({
   },
 }));
 
-const { fetchTodayEvents } = await import("./googleCalendar");
+const { fetchTodayAgenda } = await import("./googleCalendar");
 
 const DAY = asCalendarDay("2026-11-25");
 
@@ -28,11 +28,11 @@ afterEach(() => vi.unstubAllEnvs());
 
 const okFetch = () => vi.fn(async () => new Response(JSON.stringify({ items: [] }), { status: 200 })) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
 
-describe("fetchTodayEvents with settings from the environment", () => {
+describe("fetchTodayAgenda with settings from the environment", () => {
   it("signs in as the service account with the read-only calendar scope and calls the configured calendar", async () => {
     getAccessToken.mockResolvedValue({ token: "access-token-for-test" });
     const fetchImpl = okFetch();
-    await fetchTodayEvents(DAY, { fetchImpl });
+    await fetchTodayAgenda(DAY, { fetchImpl });
     expect(constructed[0]).toMatchObject({
       email: "board@project.iam.example",
       scopes: ["https://www.googleapis.com/auth/calendar.readonly"],
@@ -46,7 +46,7 @@ describe("fetchTodayEvents with settings from the environment", () => {
     vi.stubEnv("GOOGLE_CALENDAR_ID", "family@example.test,daycare@example.test");
     getAccessToken.mockResolvedValue({ token: "t" });
     const fetchImpl = okFetch();
-    await fetchTodayEvents(DAY, { fetchImpl });
+    await fetchTodayAgenda(DAY, { fetchImpl });
     const urls = fetchImpl.mock.calls.map((call) => String(call[0]));
     expect(urls).toHaveLength(2);
     expect(urls.some((url) => url.includes(encodeURIComponent("daycare@example.test")))).toBe(true);
@@ -55,15 +55,15 @@ describe("fetchTodayEvents with settings from the environment", () => {
 
   it("keeps one sign-in client per service account across calls", async () => {
     getAccessToken.mockResolvedValue({ token: "t" });
-    await fetchTodayEvents(DAY, { fetchImpl: okFetch() });
+    await fetchTodayAgenda(DAY, { fetchImpl: okFetch() });
     const afterFirst = constructed.length;
-    await fetchTodayEvents(DAY, { fetchImpl: okFetch() });
+    await fetchTodayAgenda(DAY, { fetchImpl: okFetch() });
     expect(constructed).toHaveLength(afterFirst);
     expect(getAccessToken).toHaveBeenCalledTimes(2);
   });
 
   it("reports 'google_auth' when Google gives no token", async () => {
     getAccessToken.mockResolvedValue({ token: null });
-    await expect(fetchTodayEvents(DAY, { fetchImpl: okFetch() })).rejects.toMatchObject({ code: "google_auth" });
+    await expect(fetchTodayAgenda(DAY, { fetchImpl: okFetch() })).rejects.toMatchObject({ code: "google_auth" });
   });
 });

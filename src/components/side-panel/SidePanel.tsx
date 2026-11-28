@@ -17,7 +17,7 @@ export function SidePanel({ panel, today }: Props) {
         <span className="side-panel__weekday">{heading.weekday}</span>
       </p>
       <WeatherPictures state={panel.weather} onRetry={panel.reload} />
-      <TodayEvents state={panel.calendar} onRetry={panel.reload} />
+      <TodayEvents state={panel.calendar} unreadCalendars={panel.unreadCalendars} onRetry={panel.reload} />
     </aside>
   );
 }

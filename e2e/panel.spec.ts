@@ -72,6 +72,18 @@ test.describe("CUJ 4: information could not be fetched", () => {
     await expect(button(page, "morning.wash")).toHaveAttribute("data-state", "done", { timeout: 1000 });
   });
 
+  test("lists what was read and says so when one calendar could not be read", async ({ page, context }) => {
+    const backend = createBackend({
+      calendar: { kind: "ok", data: { events: [{ title: "체육복 입고 등원", allDay: true, startsAt: null }], unreadCalendars: 1, fetchedAt: FETCHED_AT } },
+    });
+    await installBackend(context, backend);
+    await page.clock.install({ time: WEDNESDAY_0730 });
+    await page.goto("/");
+    const events = page.getByTestId("events-panel");
+    await expect(events.getByText("체육복 입고 등원")).toBeVisible();
+    await expect(events.getByTestId("events-partial")).toContainText("캘린더 1개를 읽지 못했어요");
+  });
+
   test("retrying picks up the events once the server answers", async ({ page, context }) => {
     const backend = createBackend({ calendar: { kind: "fail", status: 502, code: "google_http" } });
     await installBackend(context, backend);

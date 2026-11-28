@@ -18,6 +18,8 @@ export const calendarReplySchema = z.object({
       startsAt: z.string().nullable(),
     }),
   ),
+  /** How many configured calendars could not be read. Added later: a reply without it means "all read". */
+  unreadCalendars: z.number().int().nonnegative().default(0),
   fetchedAt: z.iso.datetime({ offset: true }),
 });
 

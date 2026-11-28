@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UpstreamError } from "@/lib/api/upstream";
 import { EnvError } from "@/lib/env";
 
-const fetchTodayEvents = vi.fn();
+const fetchTodayAgenda = vi.fn();
 const getWeather = vi.fn();
 
-vi.mock("@/lib/calendar/googleCalendar", () => ({ fetchTodayEvents }));
+vi.mock("@/lib/calendar/googleCalendar", () => ({ fetchTodayAgenda }));
 vi.mock("@/lib/weather/outingWeather", () => ({ outingWeather: { get: getWeather } }));
 
 const calendar = await import("./calendar/route");
@@ -13,7 +13,7 @@ const weather = await import("./weather/route");
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
-  fetchTodayEvents.mockReset();
+  fetchTodayAgenda.mockReset();
   getWeather.mockReset();
 });
 
@@ -21,23 +21,24 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("GET /api/calendar", () => {
   it("returns today's events with the time they were fetched", async () => {
-    fetchTodayEvents.mockResolvedValue([{ title: "체육복 입고 등원", allDay: true, startsAt: null }]);
+    fetchTodayAgenda.mockResolvedValue({ events: [{ title: "체육복 입고 등원", allDay: true, startsAt: null }], unreadCalendars: 1 });
     const response = await calendar.GET();
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(body.data.events).toEqual([{ title: "체육복 입고 등원", allDay: true, startsAt: null }]);
+    expect(body.data.unreadCalendars).toBe(1);
     expect(Date.parse(body.data.fetchedAt)).not.toBeNaN();
   });
 
   it("answers 502 with the reason code when Google fails", async () => {
-    fetchTodayEvents.mockRejectedValue(new UpstreamError("google_denied"));
+    fetchTodayAgenda.mockRejectedValue(new UpstreamError("google_denied"));
     const response = await calendar.GET();
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ ok: false, data: null, error: { code: "google_denied" } });
   });
 
   it("answers 502 'not_configured' when the calendar settings are missing, without naming them", async () => {
-    fetchTodayEvents.mockRejectedValue(new EnvError(["GOOGLE_CALENDAR_ID"]));
+    fetchTodayAgenda.mockRejectedValue(new EnvError(["GOOGLE_CALENDAR_ID"]));
     const response = await calendar.GET();
     const text = await response.text();
     expect(response.status).toBe(502);
@@ -46,7 +47,7 @@ describe("GET /api/calendar", () => {
   });
 
   it("answers 502 with a generic code for anything unexpected and keeps the detail out of the body", async () => {
-    fetchTodayEvents.mockRejectedValue(new Error("calendar title: 비밀 병원 일정"));
+    fetchTodayAgenda.mockRejectedValue(new Error("calendar title: 비밀 병원 일정"));
     const response = await calendar.GET();
     const text = await response.text();
     expect(response.status).toBe(502);

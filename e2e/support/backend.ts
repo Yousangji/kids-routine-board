@@ -13,7 +13,7 @@ export type StoredEvent = {
 
 export type Panel<T> = { kind: "ok"; data: T } | { kind: "fail"; status: number; code: string };
 
-export type CalendarData = { events: { title: string; allDay: boolean; startsAt: string | null }[]; fetchedAt: string };
+export type CalendarData = { events: { title: string; allDay: boolean; startsAt: string | null }[]; unreadCalendars?: number; fetchedAt: string };
 export type WeatherData = {
   pictures: string[];
   summary: {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { UpstreamError } from "@/lib/api/upstream";
 import { asCalendarDay } from "@/lib/day/seoulDay";
-import { fetchTodayEvents } from "./googleCalendar";
+import { fetchTodayAgenda } from "./googleCalendar";
 
 const DAY = asCalendarDay("2026-11-25");
 
@@ -29,10 +29,10 @@ async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
   return undefined;
 }
 
-describe("fetchTodayEvents", () => {
+describe("fetchTodayAgenda", () => {
   it("reads the Seoul calendar day, with the access token", async () => {
     const d = deps({ body: { items: [] } });
-    await fetchTodayEvents(DAY, d);
+    await fetchTodayAgenda(DAY, d);
     const [url, init] = d.spy.mock.calls[0] as unknown as [string, RequestInit];
     const query = new URL(url).searchParams;
     expect(url).toContain(`/calendars/${encodeURIComponent("family@example.test")}/events`);
@@ -52,7 +52,7 @@ describe("fetchTodayEvents", () => {
         ],
       },
     });
-    expect(await fetchTodayEvents(DAY, d)).toEqual([
+    expect((await fetchTodayAgenda(DAY, d)).events).toEqual([
       { title: "체육복 입고 등원", allDay: true, startsAt: null },
       { title: "병원", allDay: false, startsAt: "2026-11-25T08:00:00+09:00" },
       { title: "소풍 도시락", allDay: false, startsAt: "2026-11-25T09:30:00+09:00" },
@@ -60,8 +60,8 @@ describe("fetchTodayEvents", () => {
   });
 
   it("returns an empty list for a day with no events", async () => {
-    expect(await fetchTodayEvents(DAY, deps({ body: {} }))).toEqual([]);
-    expect(await fetchTodayEvents(DAY, deps({ body: { items: [] } }))).toEqual([]);
+    expect((await fetchTodayAgenda(DAY, deps({ body: {} }))).events).toEqual([]);
+    expect((await fetchTodayAgenda(DAY, deps({ body: { items: [] } }))).events).toEqual([]);
   });
 
   it("leaves cancelled events out and names an untitled one", async () => {
@@ -73,44 +73,44 @@ describe("fetchTodayEvents", () => {
         ],
       },
     });
-    expect(await fetchTodayEvents(DAY, d)).toEqual([{ title: "(제목 없음)", allDay: true, startsAt: null }]);
+    expect((await fetchTodayAgenda(DAY, d)).events).toEqual([{ title: "(제목 없음)", allDay: true, startsAt: null }]);
   });
 
   it("fails with 'google_denied' when Google refuses the service account", async () => {
-    expect(await codeOf(fetchTodayEvents(DAY, deps({ status: 403, body: { error: { message: "secret detail" } } })))).toBe("google_denied");
+    expect(await codeOf(fetchTodayAgenda(DAY, deps({ status: 403, body: { error: { message: "secret detail" } } })))).toBe("google_denied");
   });
 
   it("fails with 'calendar_not_found' for 404", async () => {
-    expect(await codeOf(fetchTodayEvents(DAY, deps({ status: 404, body: {} })))).toBe("calendar_not_found");
+    expect(await codeOf(fetchTodayAgenda(DAY, deps({ status: 404, body: {} })))).toBe("calendar_not_found");
   });
 
   it("fails with 'google_http' for other error statuses", async () => {
-    expect(await codeOf(fetchTodayEvents(DAY, deps({ status: 500, body: {} })))).toBe("google_http");
+    expect(await codeOf(fetchTodayAgenda(DAY, deps({ status: 500, body: {} })))).toBe("google_http");
   });
 
   it("fails with 'google_network' when the call cannot be made", async () => {
-    expect(await codeOf(fetchTodayEvents(DAY, deps({ throws: true })))).toBe("google_network");
+    expect(await codeOf(fetchTodayAgenda(DAY, deps({ throws: true })))).toBe("google_network");
   });
 
   it("fails with 'google_shape' when the reply is not what was expected", async () => {
-    expect(await codeOf(fetchTodayEvents(DAY, deps({ body: { items: "nope" } })))).toBe("google_shape");
-    expect(await codeOf(fetchTodayEvents(DAY, deps({ body: { items: [{ summary: "x" }] } })))).toBe("google_shape");
+    expect(await codeOf(fetchTodayAgenda(DAY, deps({ body: { items: "nope" } })))).toBe("google_shape");
+    expect(await codeOf(fetchTodayAgenda(DAY, deps({ body: { items: [{ summary: "x" }] } })))).toBe("google_shape");
   });
 
   it("fails with 'google_auth' when no access token can be had", async () => {
     const d = { ...deps({ body: {} }), getAccessToken: async () => Promise.reject(new Error("invalid_grant")) };
-    expect(await codeOf(fetchTodayEvents(DAY, d))).toBe("google_auth");
+    expect(await codeOf(fetchTodayAgenda(DAY, d))).toBe("google_auth");
   });
 
   it("never puts upstream detail in the error", async () => {
     const d = deps({ status: 403, body: { error: { message: "secret detail" } } });
-    const error = await fetchTodayEvents(DAY, d).catch((e: unknown) => e);
+    const error = await fetchTodayAgenda(DAY, d).catch((e: unknown) => e);
     expect(String((error as Error).message)).not.toContain("secret detail");
   });
 
   it("gives up on a call that does not answer in time and fails with 'google_network'", async () => {
     const d = { ...deps({ body: {} }), fetchImpl: hangingFetch, timeoutMs: 20 };
-    expect(await codeOf(fetchTodayEvents(DAY, d))).toBe("google_network");
+    expect(await codeOf(fetchTodayAgenda(DAY, d))).toBe("google_network");
   });
 });
 
@@ -124,7 +124,7 @@ function manyDeps(replies: Record<string, { status?: number; body?: unknown }>) 
   return { fetchImpl: fetchImpl as unknown as typeof fetch, spy: fetchImpl, calendarIds: Object.keys(replies), getAccessToken: async () => "token-for-test" };
 }
 
-describe("fetchTodayEvents with several calendars", () => {
+describe("fetchTodayAgenda with several calendars", () => {
   const allDay = (summary: string) => ({ summary, start: { date: "2026-11-25" } });
   const timed = (summary: string, hhmm: string) => ({ summary, start: { dateTime: `2026-11-25T${hhmm}:00+09:00` } });
 
@@ -133,7 +133,7 @@ describe("fetchTodayEvents with several calendars", () => {
       "family@example.test": { body: { items: [timed("병원", "08:00"), allDay("체육복 입고 등원")] } },
       "daycare@example.test": { body: { items: [timed("소풍 출발", "07:30"), allDay("도시락 싸기")] } },
     });
-    expect(await fetchTodayEvents(DAY, d)).toEqual([
+    expect((await fetchTodayAgenda(DAY, d)).events).toEqual([
       { title: "체육복 입고 등원", allDay: true, startsAt: null },
       { title: "도시락 싸기", allDay: true, startsAt: null },
       { title: "소풍 출발", allDay: false, startsAt: "2026-11-25T07:30:00+09:00" },
@@ -147,17 +147,48 @@ describe("fetchTodayEvents with several calendars", () => {
       "family@example.test": { body: { items: [timed("병원", "08:00")] } },
       "daycare@example.test": { body: { items: [timed("병원", "08:00"), timed("병원", "15:00")] } },
     });
-    expect(await fetchTodayEvents(DAY, d)).toEqual([
+    expect((await fetchTodayAgenda(DAY, d)).events).toEqual([
       { title: "병원", allDay: false, startsAt: "2026-11-25T08:00:00+09:00" },
       { title: "병원", allDay: false, startsAt: "2026-11-25T15:00:00+09:00" },
     ]);
   });
 
-  it("fails as a whole when one calendar cannot be read, so no event goes missing unnoticed", async () => {
+  it("still lists what it could read, and counts the calendars it could not", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const d = manyDeps({
       "family@example.test": { body: { items: [timed("병원", "08:00")] } },
       "daycare@example.test": { status: 404 },
     });
-    expect(await codeOf(fetchTodayEvents(DAY, d))).toBe("calendar_not_found");
+    expect(await fetchTodayAgenda(DAY, d)).toEqual({
+      events: [{ title: "병원", allDay: false, startsAt: "2026-11-25T08:00:00+09:00" }],
+      unreadCalendars: 1,
+    });
+    errors.mockRestore();
+  });
+
+  it("counts no unread calendars when every one answers", async () => {
+    const d = manyDeps({ "family@example.test": { body: {} }, "daycare@example.test": { body: {} } });
+    expect(await fetchTodayAgenda(DAY, d)).toEqual({ events: [], unreadCalendars: 0 });
+  });
+
+  it("logs which calendar failed by its place in the setting and the reason, never its address", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const d = manyDeps({
+      "family@example.test": { body: {} },
+      "daycare@example.test": { status: 403 },
+    });
+    await fetchTodayAgenda(DAY, d);
+    const logged = errors.mock.calls.map((call) => call.join(" ")).join("\n");
+    expect(logged).toContain("calendar 2 of 2");
+    expect(logged).toContain("google_denied");
+    expect(logged).not.toContain("daycare@example.test");
+    errors.mockRestore();
+  });
+
+  it("fails with the first reason when no calendar at all can be read", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const d = manyDeps({ "family@example.test": { status: 403 }, "daycare@example.test": { status: 404 } });
+    expect(await codeOf(fetchTodayAgenda(DAY, d))).toBe("google_denied");
+    errors.mockRestore();
   });
 });

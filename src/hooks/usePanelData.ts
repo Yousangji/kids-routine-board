@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { calendarReplySchema, weatherReplySchema, type TodayEvent, type WeatherReply } from "@/lib/api/contracts";
+import { calendarReplySchema, weatherReplySchema, type CalendarReply, type TodayEvent, type WeatherReply } from "@/lib/api/contracts";
 import { fetchEnvelope, type FetchOutcome } from "@/lib/client/fetchEnvelope";
 
 /** The four states every panel area can be in. "empty" (nothing to show) is not "failed" (could not find out). */
@@ -15,6 +15,8 @@ export type PanelState<T> =
 export type PanelData = {
   readonly calendar: PanelState<readonly TodayEvent[]>;
   readonly weather: PanelState<WeatherReply>;
+  /** How many calendars could not be read while the others were. Events may be missing when above zero. */
+  readonly unreadCalendars: number;
   /** True when the server refused the cookie. The board should send the parent to the unlock screen. */
   readonly unauthorized: boolean;
   readonly reload: () => void;
@@ -28,10 +30,11 @@ function failedState(outcome: Extract<FetchOutcome<unknown>, { ok: false }>): Pa
   return { status: "failed", reason: outcome.code };
 }
 
-function calendarState(outcome: FetchOutcome<{ events: TodayEvent[]; fetchedAt: string }>): PanelState<readonly TodayEvent[]> {
+/** A day is only "empty" when every calendar was read: with one unread, no events is not "nothing today". */
+function calendarState(outcome: FetchOutcome<CalendarReply>): PanelState<readonly TodayEvent[]> {
   if (!outcome.ok) return failedState(outcome);
-  const { events, fetchedAt } = outcome.data;
-  return events.length === 0 ? { status: "empty", fetchedAt } : { status: "ready", data: events, fetchedAt };
+  const { events, unreadCalendars, fetchedAt } = outcome.data;
+  return events.length === 0 && unreadCalendars === 0 ? { status: "empty", fetchedAt } : { status: "ready", data: events, fetchedAt };
 }
 
 function weatherState(outcome: FetchOutcome<WeatherReply>): PanelState<WeatherReply> {
@@ -47,11 +50,13 @@ function weatherState(outcome: FetchOutcome<WeatherReply>): PanelState<WeatherRe
 export function usePanelData({ fetchImpl }: Options = {}): PanelData {
   const [calendar, setCalendar] = useState<PanelState<readonly TodayEvent[]>>(LOADING);
   const [weather, setWeather] = useState<PanelState<WeatherReply>>(LOADING);
+  const [unreadCalendars, setUnreadCalendars] = useState(0);
   const [unauthorized, setUnauthorized] = useState(false);
 
   const load = useCallback(() => {
     void fetchEnvelope("/api/calendar", calendarReplySchema, { fetchImpl }).then((outcome) => {
       setCalendar(calendarState(outcome));
+      setUnreadCalendars(outcome.ok ? outcome.data.unreadCalendars : 0);
       if (!outcome.ok && outcome.unauthorized) setUnauthorized(true);
     });
     void fetchEnvelope("/api/weather", weatherReplySchema, { fetchImpl }).then((outcome) => {
@@ -69,5 +74,5 @@ export function usePanelData({ fetchImpl }: Options = {}): PanelData {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [load]);
 
-  return { calendar, weather, unauthorized, reload: load };
+  return { calendar, weather, unreadCalendars, unauthorized, reload: load };
 }

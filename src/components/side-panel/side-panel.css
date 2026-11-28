@@ -314,6 +314,34 @@
   transform: translateX(3px);
 }
 
+/* Some calendars read, some not: one line in the "could not fetch" ink under the events that were read. */
+.panel-partial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0 var(--space-2);
+  border: 1.5px dashed var(--seal-text);
+  border-radius: var(--radius-control);
+  color: var(--seal-text);
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+.panel-partial__retry {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
 /* Loading: the small picture breathing between two hairlines, like ink not yet dry. */
 .panel-loading {
   display: flex;

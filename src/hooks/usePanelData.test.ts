@@ -53,6 +53,27 @@ describe("usePanelData", () => {
     expect(result.current.calendar).toMatchObject({ fetchedAt: FETCHED });
   });
 
+  it("says how many calendars could not be read, next to the events that were", async () => {
+    const reply: Reply = { body: { ok: true, data: { events: [{ title: "병원", allDay: true, startsAt: null }], unreadCalendars: 1, fetchedAt: FETCHED }, error: null } };
+    const { result } = renderHook(() => usePanelData({ fetchImpl: api({ calendar: reply, weather: weatherOk([]) }) }));
+    await waitFor(() => expect(result.current.calendar.status).toBe("ready"));
+    expect(result.current.unreadCalendars).toBe(1);
+  });
+
+  it("does not call the day 'empty' when a calendar could not be read", async () => {
+    const reply: Reply = { body: { ok: true, data: { events: [], unreadCalendars: 2, fetchedAt: FETCHED }, error: null } };
+    const { result } = renderHook(() => usePanelData({ fetchImpl: api({ calendar: reply, weather: weatherOk([]) }) }));
+    await waitFor(() => expect(result.current.calendar.status).toBe("ready"));
+    expect(result.current.calendar).toMatchObject({ data: [] });
+    expect(result.current.unreadCalendars).toBe(2);
+  });
+
+  it("reads a calendar reply without the count as 'all read'", async () => {
+    const { result } = renderHook(() => usePanelData({ fetchImpl: api({ calendar: calendarOk([]), weather: weatherOk([]) }) }));
+    await waitFor(() => expect(result.current.calendar.status).toBe("empty"));
+    expect(result.current.unreadCalendars).toBe(0);
+  });
+
   it("shows 'empty' for the weather when nothing needs to be brought", async () => {
     const { result } = renderHook(() => usePanelData({ fetchImpl: api({ calendar: calendarOk([]), weather: weatherOk([]) }) }));
     await waitFor(() => expect(result.current.weather.status).toBe("empty"));
