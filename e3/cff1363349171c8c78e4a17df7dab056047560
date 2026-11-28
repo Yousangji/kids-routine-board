@@ -1,0 +1,50 @@
+src/components/side-panel/side-panel.css
+  s_37214221e5d2f5::t_744925a7f44985 317-344
+src/app/api/panel-routes.test.ts
+  s_37214221e5d2f5::t_eb71f3762b59fe 5,8,16,24,29,34,41,50
+src/app/api/calendar/route.ts
+  s_37214221e5d2f5::t_744925a7f44985 3,8,12-13
+src/components/side-panel/TodayEvents.tsx
+  s_37214221e5d2f5::t_744925a7f44985 4,10-11,19-22,24-25,52-64,73-78,82,90
+src/lib/calendar/googleCalendar.env.test.ts
+  s_37214221e5d2f5::t_eb71f3762b59fe 16,31,35,49,58,60,67
+src/lib/calendar/googleCalendar.test.ts
+  s_37214221e5d2f5::t_eb71f3762b59fe 4,32,35,55,63-64,76,80,84,88,92,96-97,102,107,113,127,136,150,156-157,162-192
+src/lib/api/contracts.ts
+  s_37214221e5d2f5::t_744925a7f44985 21-22
+e2e/support/backend.ts
+  s_37214221e5d2f5::t_69fe93ee8be11a 16
+src/hooks/usePanelData.test.ts
+  s_37214221e5d2f5::t_eb71f3762b59fe 56-76
+src/components/side-panel/SidePanel.tsx
+  s_37214221e5d2f5::t_744925a7f44985 20
+src/lib/calendar/googleCalendar.ts
+  s_37214221e5d2f5::t_744925a7f44985 106-110,112-114,117,130-141
+src/hooks/usePanelData.ts
+  s_37214221e5d2f5::t_744925a7f44985 4,18-19,33-34,36-37,53,59,77
+e2e/panel.spec.ts
+  s_37214221e5d2f5::t_eb71f3762b59fe 75-86
+README.md
+  s_37214221e5d2f5::t_d60dbaa9785619 69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e3cff1363349171c8c78e4a17df7dab056047560",
+  "prompts": {},
+  "humans": {
+    "h_7178346f0029ec": {
+      "author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_37214221e5d2f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92018405-e9c2-40f6-8ba8-51203cea4f04",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
