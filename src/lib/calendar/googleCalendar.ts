@@ -20,7 +20,7 @@ const replySchema = z.object({
 
 export type CalendarDeps = {
   readonly fetchImpl?: typeof fetch;
-  readonly calendarId?: string;
+  readonly calendarIds?: readonly string[];
   readonly getAccessToken?: () => Promise<string>;
   readonly timeoutMs?: number;
 };
@@ -62,19 +62,20 @@ function byStart(a: TodayEvent, b: TodayEvent): number {
   return (a.startsAt ?? "").localeCompare(b.startsAt ?? "");
 }
 
-/** Events of one Seoul calendar day from the shared calendar. Throws UpstreamError with a reason code only. */
-export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarDeps = {}): Promise<readonly TodayEvent[]> {
-  const env = deps.calendarId && deps.getAccessToken ? undefined : loadGoogleEnv();
-  const calendarId = deps.calendarId ?? env?.calendarId ?? "";
-  const getAccessToken = deps.getAccessToken ?? (env ? defaultTokenProvider(env) : async () => "");
+/** The same event seen through two calendars (an invitation, say) is listed once. */
+function withoutRepeats(events: readonly TodayEvent[]): readonly TodayEvent[] {
+  const seen = new Set<string>();
+  return events.filter((event) => {
+    const key = JSON.stringify([event.title, event.startsAt]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
-  let token: string;
-  try {
-    token = await getAccessToken();
-  } catch {
-    throw new UpstreamError("google_auth");
-  }
+type Call = { readonly fetchImpl: typeof fetch; readonly token: string; readonly timeoutMs: number };
 
+async function fetchCalendarDay(calendarId: string, calendarDay: CalendarDay, call: Call): Promise<readonly TodayEvent[]> {
   const query = new URLSearchParams({
     singleEvents: "true",
     orderBy: "startTime",
@@ -88,9 +89,9 @@ export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarD
 
   let response: Response;
   try {
-    response = await (deps.fetchImpl ?? fetch)(url, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(deps.timeoutMs ?? UPSTREAM_TIMEOUT_MS),
+    response = await call.fetchImpl(url, {
+      headers: { Authorization: `Bearer ${call.token}` },
+      signal: AbortSignal.timeout(call.timeoutMs),
     });
   } catch {
     throw new UpstreamError("google_network");
@@ -99,8 +100,27 @@ export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarD
 
   const reply = replySchema.safeParse(await response.json().catch(() => null));
   if (!reply.success) throw new UpstreamError("google_shape");
-  return (reply.data.items ?? [])
-    .filter((item) => item.status !== "cancelled")
-    .map(toTodayEvent)
-    .sort(byStart);
+  return (reply.data.items ?? []).filter((item) => item.status !== "cancelled").map(toTodayEvent);
+}
+
+/**
+ * Events of one Seoul calendar day from every shared calendar, merged into one list. If any calendar
+ * cannot be read the whole call fails, so a missing event is never mistaken for a free day.
+ * Throws UpstreamError with a reason code only.
+ */
+export async function fetchTodayEvents(calendarDay: CalendarDay, deps: CalendarDeps = {}): Promise<readonly TodayEvent[]> {
+  const env = deps.calendarIds && deps.getAccessToken ? undefined : loadGoogleEnv();
+  const calendarIds = deps.calendarIds ?? env?.calendarIds ?? [];
+  const getAccessToken = deps.getAccessToken ?? (env ? defaultTokenProvider(env) : async () => "");
+
+  let token: string;
+  try {
+    token = await getAccessToken();
+  } catch {
+    throw new UpstreamError("google_auth");
+  }
+
+  const call: Call = { fetchImpl: deps.fetchImpl ?? fetch, token, timeoutMs: deps.timeoutMs ?? UPSTREAM_TIMEOUT_MS };
+  const perCalendar = await Promise.all(calendarIds.map((id) => fetchCalendarDay(id, calendarDay, call)));
+  return [...withoutRepeats(perCalendar.flat())].sort(byStart);
 }

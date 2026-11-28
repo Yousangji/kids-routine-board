@@ -48,10 +48,10 @@ pnpm dev                       # http://localhost:3000
 
 | 이름 | 내용 |
 |---|---|
-| `BOARD_PASSPHRASE` | 부모가 기기마다 한 번 입력하는 암호 문구. 12자 이상, 길고 무작위인 값을 쓴다. |
+| `BOARD_PASSPHRASE` | 부모가 기기마다 한 번 입력하는 암호 문구. 8자 이상. 틀린 횟수에 제한이 없으므로 생일·이름이 아닌 무작위 값을 쓴다. |
 | `SESSION_SECRET` | 쿠키 서명용 비밀 값. 32자 이상 무작위 값 (예: `openssl rand -hex 32`). |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | 서비스 계정 키 JSON 전체를 한 줄로 (예: `jq -c . key.json`). |
-| `GOOGLE_CALENDAR_ID` | 읽을 캘린더의 ID. |
+| `GOOGLE_CALENDAR_ID` | 읽을 캘린더의 ID. 여러 개면 쉼표로 구분한다 (예: `a@gmail.com,b@group.calendar.google.com`). |
 | `DATABASE_URL` | Supabase 연결 풀 주소 (아래). |
 
 빠진 값이 있으면 서버 로그에 어느 변수인지 이름만 남고, 응답에는 사유 코드(`server_misconfigured`, `not_configured`)만 나간다. 값은 어디에도 출력하지 않는다.
@@ -66,6 +66,7 @@ pnpm dev                       # http://localhost:3000
 4. 계정의 이메일 주소(`...@<프로젝트>.iam.gserviceaccount.com`)를 복사한다.
 5. 구글 캘린더 웹에서 어린이집 일정이 들어 있는 캘린더의 **설정 및 공유 > 특정 사용자 또는 그룹과 공유**에 그 주소를 추가하고 권한을 **일정 보기(모든 일정 세부정보)**로 한다.
 6. 같은 설정 화면 아래쪽 **캘린더 통합**의 **캘린더 ID**가 `GOOGLE_CALENDAR_ID`다.
+7. 캘린더를 여러 개 보려면 5~6을 캘린더마다 반복하고, ID를 쉼표로 이어 `GOOGLE_CALENDAR_ID`에 넣는다. 일정은 한 목록으로 합쳐지고, 두 캘린더에 같은 일정이 있으면 한 번만 나온다. 하나라도 읽지 못하면 일정 칸 전체가 실패로 표시된다 (빠진 일정을 없는 날로 오해하지 않게).
 
 개인 계정에서 서비스 계정에 공유가 되는지는 설계 문서의 열린 질문 Q1이다. 이 절차로 일정이 읽히는지 먼저 확인한다. 로컬에서는 `pnpm dev` 뒤 로그인한 쿠키로 `/api/calendar`를 열어 본다.
 

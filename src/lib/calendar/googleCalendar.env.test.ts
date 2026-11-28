@@ -42,6 +42,17 @@ describe("fetchTodayEvents with settings from the environment", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer access-token-for-test");
   });
 
+  it("calls every calendar in the setting with one sign-in", async () => {
+    vi.stubEnv("GOOGLE_CALENDAR_ID", "family@example.test,daycare@example.test");
+    getAccessToken.mockResolvedValue({ token: "t" });
+    const fetchImpl = okFetch();
+    await fetchTodayEvents(DAY, { fetchImpl });
+    const urls = fetchImpl.mock.calls.map((call) => String(call[0]));
+    expect(urls).toHaveLength(2);
+    expect(urls.some((url) => url.includes(encodeURIComponent("daycare@example.test")))).toBe(true);
+    expect(getAccessToken).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps one sign-in client per service account across calls", async () => {
     getAccessToken.mockResolvedValue({ token: "t" });
     await fetchTodayEvents(DAY, { fetchImpl: okFetch() });

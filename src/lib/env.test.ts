@@ -23,6 +23,11 @@ describe("loadAuthEnv", () => {
     expect((failure as EnvError).message).not.toContain(source.BOARD_PASSPHRASE);
   });
 
+  it("accepts a passphrase of eight characters", () => {
+    const source = fakeAuthEnv({ BOARD_PASSPHRASE: "Ab3dEf7h" });
+    expect(loadAuthEnv(source).passphrase).toBe("Ab3dEf7h");
+  });
+
   it("rejects a passphrase that is too short and says which variable", () => {
     const source = fakeAuthEnv({ BOARD_PASSPHRASE: "short" });
     expect(() => loadAuthEnv(source)).toThrowError(/BOARD_PASSPHRASE/);
@@ -47,7 +52,7 @@ describe("loadGoogleEnv", () => {
 
   it("parses the service account JSON and the calendar id", () => {
     const env = loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: key, GOOGLE_CALENDAR_ID: "cal-id" });
-    expect(env.calendarId).toBe("cal-id");
+    expect(env.calendarIds).toEqual(["cal-id"]);
     expect(env.serviceAccount.client_email).toBe("board@project.iam.example");
   });
 
@@ -60,6 +65,15 @@ describe("loadGoogleEnv", () => {
   it("names the variable when the JSON lacks the account fields", () => {
     const run = () => loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: "{}", GOOGLE_CALENDAR_ID: "c" });
     expect(run).toThrowError(/GOOGLE_SERVICE_ACCOUNT_KEY/);
+  });
+
+  it("reads several calendar ids separated by commas, without blanks or repeats", () => {
+    const env = loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: key, GOOGLE_CALENDAR_ID: " a@example.test, b@example.test ,,a@example.test " });
+    expect(env.calendarIds).toEqual(["a@example.test", "b@example.test"]);
+  });
+
+  it("names the calendar id when it holds only commas and blanks", () => {
+    expect(() => loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: key, GOOGLE_CALENDAR_ID: " , " })).toThrowError(/GOOGLE_CALENDAR_ID/);
   });
 
   it("names the calendar id when missing", () => {

@@ -20,9 +20,11 @@ function parse<T extends z.ZodType>(schema: T, source: Source): z.output<T> {
   throw new EnvError([...names]);
 }
 
+const PASSPHRASE_MIN_LENGTH = 8;
+
 const authSchema = z
   .object({
-    BOARD_PASSPHRASE: z.string().min(12),
+    BOARD_PASSPHRASE: z.string().min(PASSPHRASE_MIN_LENGTH),
     SESSION_SECRET: z.string().min(32),
   })
   .transform((env) => ({ passphrase: env.BOARD_PASSPHRASE, sessionSecret: env.SESSION_SECRET }));
@@ -36,6 +38,12 @@ const serviceAccountSchema = z.object({
   private_key: z.string().min(1),
 });
 
+/** One id, or several separated by commas. Blanks and repeats are dropped. */
+const calendarIdsSchema = z
+  .string()
+  .transform((text) => [...new Set(text.split(",").map((id) => id.trim()).filter((id) => id !== ""))])
+  .refine((ids) => ids.length > 0);
+
 const googleSchema = z
   .object({
     GOOGLE_SERVICE_ACCOUNT_KEY: z.string().transform((text, ctx) => {
@@ -46,9 +54,9 @@ const googleSchema = z
         return z.NEVER;
       }
     }),
-    GOOGLE_CALENDAR_ID: z.string().min(1),
+    GOOGLE_CALENDAR_ID: calendarIdsSchema,
   })
-  .transform((env) => ({ serviceAccount: env.GOOGLE_SERVICE_ACCOUNT_KEY, calendarId: env.GOOGLE_CALENDAR_ID }));
+  .transform((env) => ({ serviceAccount: env.GOOGLE_SERVICE_ACCOUNT_KEY, calendarIds: env.GOOGLE_CALENDAR_ID }));
 
 export type AuthEnv = z.output<typeof authSchema>;
 export type DbEnv = z.output<typeof dbSchema>;

@@ -17,7 +17,7 @@ function deps(reply: { status?: number; body?: unknown; throws?: boolean }) {
     if (reply.throws) throw new TypeError("Load failed");
     return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status ?? 200 });
   });
-  return { fetchImpl: fetchImpl as unknown as typeof fetch, spy: fetchImpl, calendarId: "family@example.test", getAccessToken: async () => "token-for-test" };
+  return { fetchImpl: fetchImpl as unknown as typeof fetch, spy: fetchImpl, calendarIds: ["family@example.test"], getAccessToken: async () => "token-for-test" };
 }
 
 async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
@@ -111,5 +111,53 @@ describe("fetchTodayEvents", () => {
   it("gives up on a call that does not answer in time and fails with 'google_network'", async () => {
     const d = { ...deps({ body: {} }), fetchImpl: hangingFetch, timeoutMs: 20 };
     expect(await codeOf(fetchTodayEvents(DAY, d))).toBe("google_network");
+  });
+});
+
+/** One reply per calendar id, chosen by the id in the request path. */
+function manyDeps(replies: Record<string, { status?: number; body?: unknown }>) {
+  const fetchImpl = vi.fn(async (url: string) => {
+    const id = decodeURIComponent(new URL(url).pathname.split("/")[4] ?? "");
+    const reply = replies[id] ?? { status: 404 };
+    return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status ?? 200 });
+  });
+  return { fetchImpl: fetchImpl as unknown as typeof fetch, spy: fetchImpl, calendarIds: Object.keys(replies), getAccessToken: async () => "token-for-test" };
+}
+
+describe("fetchTodayEvents with several calendars", () => {
+  const allDay = (summary: string) => ({ summary, start: { date: "2026-11-25" } });
+  const timed = (summary: string, hhmm: string) => ({ summary, start: { dateTime: `2026-11-25T${hhmm}:00+09:00` } });
+
+  it("asks every calendar and merges their events in one order", async () => {
+    const d = manyDeps({
+      "family@example.test": { body: { items: [timed("병원", "08:00"), allDay("체육복 입고 등원")] } },
+      "daycare@example.test": { body: { items: [timed("소풍 출발", "07:30"), allDay("도시락 싸기")] } },
+    });
+    expect(await fetchTodayEvents(DAY, d)).toEqual([
+      { title: "체육복 입고 등원", allDay: true, startsAt: null },
+      { title: "도시락 싸기", allDay: true, startsAt: null },
+      { title: "소풍 출발", allDay: false, startsAt: "2026-11-25T07:30:00+09:00" },
+      { title: "병원", allDay: false, startsAt: "2026-11-25T08:00:00+09:00" },
+    ]);
+    expect(d.spy).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows an event once when two calendars both have it", async () => {
+    const d = manyDeps({
+      "family@example.test": { body: { items: [timed("병원", "08:00")] } },
+      "daycare@example.test": { body: { items: [timed("병원", "08:00"), timed("병원", "15:00")] } },
+    });
+    expect(await fetchTodayEvents(DAY, d)).toEqual([
+      { title: "병원", allDay: false, startsAt: "2026-11-25T08:00:00+09:00" },
+      { title: "병원", allDay: false, startsAt: "2026-11-25T15:00:00+09:00" },
+    ]);
+  });
+
+  it("fails as a whole when one calendar cannot be read, so no event goes missing unnoticed", async () => {
+    const d = manyDeps({
+      "family@example.test": { body: { items: [timed("병원", "08:00")] } },
+      "daycare@example.test": { status: 404 },
+    });
+    expect(await codeOf(fetchTodayEvents(DAY, d))).toBe("calendar_not_found");
   });
 });

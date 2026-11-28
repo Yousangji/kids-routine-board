@@ -31,3 +31,6 @@ blob-report/
 
 # design loop working files
 gan-harness/
+
+# editor settings
+.idea/
