@@ -34,3 +34,6 @@ gan-harness/
 
 # editor settings
 .idea/
+
+# local helper scripts
+*.local.mjs
