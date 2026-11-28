@@ -1,0 +1,34 @@
+src/lib/calendar/googleCalendar.test.ts
+  s_37214221e5d2f5::t_b131b99c9c77ec 20,116-162
+  s_37214221e5d2f5::t_008fe49970de39 163
+src/lib/env.test.ts
+  s_37214221e5d2f5::t_b131b99c9c77ec 26-30,55,70-77
+  s_37214221e5d2f5::t_cc6e4b11e53f47 78
+src/lib/calendar/googleCalendar.env.test.ts
+  s_37214221e5d2f5::t_b131b99c9c77ec 45-55
+README.md
+  s_37214221e5d2f5::t_a15a626232f8d3 69
+  s_37214221e5d2f5::t_4a60b0f3ba154c 51,54
+src/lib/calendar/googleCalendar.ts
+  s_37214221e5d2f5::t_4a60b0f3ba154c 23,65-74,76,78,92-94,103-125
+src/lib/env.ts
+  s_37214221e5d2f5::t_4a60b0f3ba154c 23-24,27,41-46,57,59
+.gitignore
+  s_37214221e5d2f5::t_58769f2a30a133 34-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9dcd565e76915a9e84140c265afd62a743380d43",
+  "prompts": {},
+  "sessions": {
+    "s_37214221e5d2f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92018405-e9c2-40f6-8ba8-51203cea4f04",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
