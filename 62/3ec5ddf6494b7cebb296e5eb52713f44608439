@@ -1,0 +1,44 @@
+public/pictures/toys.svg
+  s_37214221e5d2f5::t_213e25379d52fc 1-17
+docs/designs/kids-routine-board.md
+  s_37214221e5d2f5::t_213e25379d52fc 34,177
+src/config/routine.ts
+  s_37214221e5d2f5::t_213e25379d52fc 54-55
+scripts/pictures/routinePictures.ts
+  s_37214221e5d2f5::t_213e25379d52fc 206-207,209-214,218-220
+src/lib/board/spreads.ts
+  s_37214221e5d2f5::t_213e25379d52fc 56
+src/lib/board/trail.test.ts
+  s_37214221e5d2f5::t_213e25379d52fc 17
+e2e/board.spec.ts
+  s_37214221e5d2f5::t_213e25379d52fc 44
+public/pictures/LICENSES.md
+  s_37214221e5d2f5::t_213e25379d52fc 34
+README.md
+  s_37214221e5d2f5::t_213e25379d52fc 138
+src/lib/board/route.test.ts
+  s_37214221e5d2f5::t_213e25379d52fc 6
+e2e/support/records.ts
+  s_37214221e5d2f5::t_49ba5717d03c58 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "623ec5ddf6494b7cebb296e5eb52713f44608439",
+  "prompts": {},
+  "humans": {
+    "h_7178346f0029ec": {
+      "author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_37214221e5d2f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92018405-e9c2-40f6-8ba8-51203cea4f04",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
