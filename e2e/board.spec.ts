@@ -41,7 +41,7 @@ test.describe("CUJ 1: pressing a morning item", () => {
   test("lets the parent switch sections by hand, and the history tab replaces the board", async ({ page, context }) => {
     await openBoard(page, context);
     await tab(page, "evening").click();
-    await expect(page.locator("[data-item^='evening.']")).toHaveCount(5);
+    await expect(page.locator("[data-item^='evening.']")).toHaveCount(6);
     await tab(page, "history").click();
     await expect(page.getByRole("region", { name: "기록" })).toBeVisible();
     await expect(page.locator(".board")).toHaveCount(0);

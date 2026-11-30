@@ -51,7 +51,8 @@ export const ROUTINE = [
       { id: "evening.dinner", label: "저녁식사", picture: "/pictures/dinner.svg" },
       { id: "evening.elihigh", label: "엘리하이", picture: "/pictures/elihigh.svg" },
       { id: "evening.medicine", label: "약 먹기", picture: "/pictures/medicine.svg" },
-      { id: "evening.book", label: "책 읽기", picture: "/pictures/book.svg" },
+      { id: "evening.toys", label: "장난감 정리하기", picture: "/pictures/toys.svg" },
+      { id: "evening.brush", label: "양치하기", picture: "/pictures/brush.svg" },
     ],
   },
 ] as const satisfies readonly [SectionConfig<"morning">, SectionConfig<"outing">, SectionConfig<"evening">];

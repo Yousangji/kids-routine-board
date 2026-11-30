@@ -14,7 +14,7 @@ function distance(a: Rect, b: Rect): number {
   return Math.hypot(dx, dy);
 }
 
-const SPREADS = [[4, 3], [3, 2], [3, 2, 2], [2], [1, 1], [5]] as const;
+const SPREADS = [[4, 3], [3, 3], [3, 2], [3, 2, 2], [2], [1, 1], [5]] as const;
 
 describe("trailGeometry", () => {
   for (const rows of SPREADS) {

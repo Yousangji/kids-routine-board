@@ -3,7 +3,7 @@ import { layout } from "./testing";
 import { driveFrames, poseAt, routeOf, stopPoints } from "./route";
 import { trailGeometry, TRAIL_CLEARANCE, type Point, type Rect, type Trail } from "./trail";
 
-const SPREADS = [[4, 3], [3, 2], [3, 2, 2], [2], [1, 1], [5]] as const;
+const SPREADS = [[4, 3], [3, 3], [3, 2], [3, 2, 2], [2], [1, 1], [5]] as const;
 const CAR = { width: 56, height: 36 };
 
 function trailOf(rows: readonly number[], gap = 64, pad = 60): { cards: Rect[]; trail: Trail } {

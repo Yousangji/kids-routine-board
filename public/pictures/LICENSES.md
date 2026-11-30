@@ -31,7 +31,7 @@ node scripts/make-icons.mjs   # only when the icon changed
 | `shower.svg` | shower head, water and a rubber duck |
 | `dinner.svg` | fish on a plate and chopsticks |
 | `elihigh.svg` | learning tablet with a stylus (엘리하이) |
-| `book.svg` | open picture book |
+| `toys.svg` | toy box with a ball and blocks ready to go in (장난감 정리하기) |
 | `tab-morning.svg` | sun rising over the horizon |
 | `tab-outing.svg` | house with its front door |
 | `tab-evening.svg` | sleeping crescent moon |

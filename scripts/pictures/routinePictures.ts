@@ -203,21 +203,22 @@ export const ROUTINE_PICTURES: readonly Picture[] = [
     ],
   },
   {
-    file: "book.svg",
-    title: "책 읽기",
+    file: "toys.svg",
+    title: "장난감 정리하기",
     layers: [
-      { ink: "pink", shapes: `<path d="M6 36 Q34 28 60 40 V110 Q34 100 6 108 Z"/>` },
-      { ink: "aqua", shapes: `<path d="M114 36 Q86 28 60 40 V110 Q86 100 114 108 Z"/>` },
-      { ink: "paper", shapes: `<path d="M12 30 Q36 22 58 34 V102 Q36 92 12 98 Z"/><path d="M108 30 Q84 22 62 34 V102 Q84 92 108 98 Z"/>` },
+      { ink: "aqua", shapes: circle(38, 40, 18) },
+      { ink: "green", shapes: `<rect x="58" y="30" width="24" height="27" rx="3" transform="rotate(8 70 44)"/>` },
+      { ink: "pink", shapes: `<path d="M86 58 L96 38 L106 58 Z"/>` },
+      { ink: "yellow", shapes: sparkle(100, 22, 9) },
+      { ink: "orange", shapes: `<rect x="10" y="58" width="100" height="13" rx="4"/><path d="M16 71 H104 L99 108 H21 Z"/>` },
+      { ink: "paper", shapes: `<rect x="42" y="80" width="36" height="18" rx="5"/>` },
       {
         ink: "key",
         shapes:
-          line("M60 36 V104", 3.5) +
-          line("M22 44 Q34 39 48 46 M22 58 Q34 53 48 60 M22 72 Q34 67 48 74", 3.2) +
-          line("M72 46 Q86 39 98 44 M72 60 Q86 53 98 58", 3.2) +
-          keyline(`<path d="M6 36 Q34 28 60 40 Q86 28 114 36 V108 Q86 100 60 110 Q34 100 6 108 Z"/>`),
+          line("M23 36 Q38 47 54 34", 3.2) +
+          line("M52 86 q8 7 16 0", 3.2) +
+          keyline(circle(38, 40, 18) + `<rect x="58" y="30" width="24" height="27" rx="3" transform="rotate(8 70 44)"/>` + `<rect x="10" y="58" width="100" height="13" rx="4"/><path d="M16 71 L21 108 H99 L104 71"/>`),
       },
-      { ink: "yellow", shapes: sparkle(86, 80, 11) },
     ],
   },
 ];

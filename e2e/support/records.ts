@@ -3,7 +3,7 @@ import type { StoredEvent } from "./backend";
 const ITEMS = {
   morning: ["wakeup", "breakfast", "wash", "dress", "medicine", "brush", "bag"],
   outing: ["coat", "handwash"],
-  evening: ["shower", "dinner", "elihigh", "medicine", "book"],
+  evening: ["shower", "dinner", "elihigh", "medicine", "toys", "brush"],
 } as const;
 
 let counter = 0;

@@ -53,7 +53,7 @@ export function pickSpread(choices: readonly (readonly number[])[], board: Size)
 export const SPREADS: Readonly<Record<SectionId, Readonly<Record<Orientation, readonly number[]>>>> = {
   morning: { land: [4, 3], port: pickSpread(MORNING_PORT_CHOICES, PORT_BOARD) },
   outing: { land: [2], port: [1, 1] },
-  evening: { land: [3, 2], port: [3, 2] },
+  evening: { land: [3, 3], port: [3, 3] },
 };
 
 /** Where a card sits: its row (from 0) and its first grid track (from 1). Each card spans two tracks. */
