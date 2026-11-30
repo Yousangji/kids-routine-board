@@ -1,0 +1,113 @@
+db/migrations/003_reading.sql
+  s_71d2c484d603c1::t_983579c10e1cf9 1-27
+e2e/reading.spec.ts
+  s_71d2c484d603c1::t_0545ff1b4e8174 1-189
+e2e/support/backend.ts
+  s_71d2c484d603c1::t_909ecaa5089e4a 14-23,48-52,73-75,102-115
+e2e/support/speech.ts
+  s_71d2c484d603c1::t_6394db59901aa3 1-80
+next.config.ts
+  s_71d2c484d603c1::t_bfaef2deea7649 33-34
+public/pictures/LICENSES.md
+  s_71d2c484d603c1::t_853e032158ed30 39-40
+public/pictures/mic.svg
+  s_71d2c484d603c1::t_6b3a49cb2ccb04 1-13
+public/pictures/tab-reading.svg
+  s_71d2c484d603c1::t_b28d2d8a629eb2 1-15
+scripts/pictures/markPictures.ts
+  s_71d2c484d603c1::t_ba198fabee0211 3,59-94
+src/app/api/reading/route.test.ts
+  s_71d2c484d603c1::t_c99384768a0343 1-83
+src/app/api/reading/route.ts
+  s_71d2c484d603c1::t_03a6c18107d147 1-28
+src/components/app/BoardApp.tsx
+  s_71d2c484d603c1::t_4dce943fe5f03c 7,12,14,17,23-24,29,50-51,73
+src/components/app/app.css
+  s_71d2c484d603c1::t_5c596d97a9ff36 26
+src/components/board/SectionTabs.tsx
+  s_71d2c484d603c1::t_8a4c0935c9f7d8 1,12
+src/components/board/board.css
+  s_71d2c484d603c1::t_5ecd12e47163ab 29
+src/components/parent-menu/ParentMenu.tsx
+  s_71d2c484d603c1::t_493fec8f46772a 6,8,11,18-19,24-25,115-120,122,128,130,132,159,191,225
+src/components/reading/ReadingForm.tsx
+  s_71d2c484d603c1::t_0342905c00197f 1-101
+src/components/reading/ReadingList.tsx
+  s_71d2c484d603c1::t_f8c2842ff7a33d 1-60
+src/components/reading/ReadingView.tsx
+  s_71d2c484d603c1::t_23110af0983d6a 1-27
+src/components/reading/reading.css
+  s_71d2c484d603c1::t_7816cee1f9e757 1-302
+src/components/reading/readingWords.ts
+  s_71d2c484d603c1::t_322a2b214bc291 1-21
+src/config/routine.ts
+  s_71d2c484d603c1::t_a56fae650df469 60-65
+src/hooks/useDictation.test.ts
+  s_71d2c484d603c1::t_bd3f684b6cc07b 1-97
+src/hooks/useDictation.ts
+  s_71d2c484d603c1::t_82b7dd68b99aeb 1-74
+src/hooks/useReading.test.ts
+  s_71d2c484d603c1::t_69c4fbd6957a57 1-157
+src/hooks/useReading.ts
+  s_71d2c484d603c1::t_7fcdaaeaf1a989 1-151
+src/hooks/useRoutineClock.ts
+  s_71d2c484d603c1::t_706e007345c1b4 9
+src/lib/api/contracts.ts
+  s_71d2c484d603c1::t_f606fa93756866 3,13-14,49
+src/lib/api/readingBatch.test.ts
+  s_71d2c484d603c1::t_45c077a8371efb 1-89
+src/lib/api/readingBatch.ts
+  s_71d2c484d603c1::t_a3b55db0912895 1-33
+src/lib/api/readingSchemas.ts
+  s_71d2c484d603c1::t_f8ef6887c057e6 1-34
+src/lib/client/dictation.test.ts
+  s_71d2c484d603c1::t_5fab528e9642dd 1-112
+src/lib/client/dictation.ts
+  s_71d2c484d603c1::t_7dde043d54f243 1-119
+src/lib/client/readingQueue.test.ts
+  s_71d2c484d603c1::t_e28a6a671734f0 1-101
+src/lib/client/readingQueue.ts
+  s_71d2c484d603c1::t_8f57d72aa0cf44 1-76
+src/lib/client/readingStore.test.ts
+  s_71d2c484d603c1::t_650a746b60cc21 1-70
+src/lib/client/readingStore.ts
+  s_71d2c484d603c1::t_78427738eb10db 1-58
+src/lib/client/testing.ts
+  s_71d2c484d603c1::t_94ef51a69ed53c 1-39
+src/lib/db/readingRepository.test.ts
+  s_71d2c484d603c1::t_1acd13eb6ed7cc 1-103
+src/lib/db/readingRepository.ts
+  s_71d2c484d603c1::t_830cb7ae271285 1-75
+src/lib/reading/derive.test.ts
+  s_71d2c484d603c1::t_9dd2ba6b37412f 1-53
+src/lib/reading/derive.ts
+  s_71d2c484d603c1::t_70b37623b23a3b 1-31
+src/lib/reading/draft.test.ts
+  s_71d2c484d603c1::t_e765679e386ea9 1-122
+src/lib/reading/draft.ts
+  s_71d2c484d603c1::t_81ee5c3127b9b7 1-68
+src/lib/reading/testing.ts
+  s_71d2c484d603c1::t_d1a300ec52974e 1-18
+src/lib/reading/text.ts
+  s_71d2c484d603c1::t_3c75fb8c34130d 1-25
+src/lib/reading/types.ts
+  s_71d2c484d603c1::t_72f5f85f6125f5 1-32
+src/styles/tokens.css
+  s_71d2c484d603c1::t_ba2659adb8ea64 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "40103bbf9c26bc61b282971b3a1f352e3786fad4",
+  "prompts": {},
+  "sessions": {
+    "s_71d2c484d603c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "06f45f1d-0777-474d-bd53-be4c5652fa1f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
