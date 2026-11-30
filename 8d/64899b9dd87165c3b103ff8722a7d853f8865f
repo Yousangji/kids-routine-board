@@ -1,0 +1,21 @@
+README.md
+  s_71d2c484d603c1::t_2d8efbd492ea5f 3,10-11,95-96,117-127,151-152
+docs/designs/kids-routine-board.md
+  s_71d2c484d603c1::t_b126fbf37d8984 46,68,114-119,181,231-255,265-266,276,283,455-478
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d64899b9dd87165c3b103ff8722a7d853f8865f",
+  "prompts": {},
+  "sessions": {
+    "s_71d2c484d603c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "06f45f1d-0777-474d-bd53-be4c5652fa1f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
