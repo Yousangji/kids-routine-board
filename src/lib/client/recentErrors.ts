@@ -35,7 +35,7 @@ const WRITE_FAILURES: readonly { readonly prefix: string; readonly what: string 
 const PATTERNS: readonly { readonly test: RegExp; readonly say: (match: RegExpMatchArray) => string }[] = [
   { test: /^no connection$/, say: () => "인터넷에 연결되지 않아 기록을 보내지 못했어요" },
   { test: /^server answered \d+$/, say: () => "서버가 답하지 않아 기록을 보내지 못했어요" },
-  { test: /^\w+: (\d+) press\(es\) set aside$/, say: (match) => `서버가 받지 않은 기록 ${match[1]}개를 따로 뒀어요` },
+  { test: /^\w+: (\d+) (?:press\(es\)|item\(s\)) set aside$/, say: (match) => `서버가 받지 않은 기록 ${match[1]}개를 따로 뒀어요` },
   { test: /server refused the batch/, say: () => "서버가 기록을 받지 않았어요" },
   { test: /^could not read the device store/, say: () => "기기에 둔 보낼 기록을 읽지 못했어요" },
   { test: /^기기에서 오늘 기록을 읽지 못함/, say: () => "기기에서 오늘 기록을 읽지 못했어요" },

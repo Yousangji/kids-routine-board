@@ -1,46 +1,29 @@
-import { readdir, readFile } from "node:fs/promises";
-import { PGlite } from "@electric-sql/pglite";
-import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
-import postgres, { type Sql } from "postgres";
+import type { Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { asRoutineDay } from "@/lib/day/seoulDay";
 import { dayEvent, doneAll, fullDayConfig, itemEvent } from "@/lib/routine/testing";
 import type { RoutineEvent } from "@/lib/routine/types";
-import { connectionOptions } from "./connection";
 import { applyMigrations } from "./migrate";
 import { createEventsRepository, type EventsRepository } from "./eventsRepository";
+import { startTestDatabase, type TestDatabase } from "./testing";
 
-/**
- * Runs the real migration and the real SQL against PGlite (WebAssembly Postgres) behind a TCP socket,
- * through the same postgres.js driver and options the app uses with Supabase's pooler.
- */
+/** Runs the real migration and the real SQL against PGlite, as the app's driver reaches Supabase's pooler. */
 const DAY = asRoutineDay("2026-11-24");
 const NEXT = asRoutineDay("2026-11-25");
 
-let db: PGlite;
-let server: PGLiteSocketServer;
+let database: TestDatabase;
 let sql: Sql;
 let repository: EventsRepository;
 let migrationNames: readonly string[] = [];
 
 beforeAll(async () => {
-  db = await PGlite.create();
-  server = new PGLiteSocketServer({ db, port: 0, host: "127.0.0.1" });
-  await server.start();
-  const address = server.getServerConn();
-  const url = `postgres://postgres@${address}/postgres`;
-  sql = postgres(url, connectionOptions(url));
-  const directory = new URL("../../../db/migrations/", import.meta.url);
-  const names = (await readdir(directory)).filter((name) => name.endsWith(".sql")).sort();
-  migrationNames = names;
-  await applyMigrations(sql, await Promise.all(names.map(async (name) => ({ name, sql: await readFile(new URL(name, directory), "utf8") }))));
+  database = await startTestDatabase();
+  ({ sql, migrationNames } = database);
   repository = createEventsRepository(sql);
 }, 60_000);
 
 afterAll(async () => {
-  await sql.end({ timeout: 2 });
-  await server.stop();
-  await db.close();
+  await database.close();
 });
 
 beforeEach(async () => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idsOf } from "./batchIds";
 import type { ErrorBody } from "./response";
 import {
   recordedDayConfigSchema,
@@ -19,15 +20,6 @@ const shellSchema = z.object({
 });
 
 const fail = (error: ErrorBody): ParsedBatch => ({ ok: false, error });
-
-function idOf(raw: unknown): string | null {
-  const id = (raw as { id?: unknown } | null)?.id;
-  return typeof id === "string" ? id : null;
-}
-
-function idsOf(raws: readonly unknown[]): readonly string[] {
-  return raws.map(idOf).filter((id): id is string => id !== null);
-}
 
 /**
  * Checks one batch from a device. A bad press is reported by id so the device can set it aside

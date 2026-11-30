@@ -1,10 +1,10 @@
-import postgres, { type Sql, type TransactionSql } from "postgres";
+import type postgres from "postgres";
+import type { Sql, TransactionSql } from "postgres";
 import { z } from "zod";
 import { recordedDayConfigSchema, recordedEventSchema } from "@/lib/api/schemas";
-import { loadDbEnv } from "@/lib/env";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 import type { DayConfig, RoutineEvent } from "@/lib/routine/types";
-import { connectionOptions } from "./connection";
+import { getSql } from "./sharedSql";
 
 /** All SQL for the app lives in this file. Values are always passed as parameters. */
 export type EventsRepository = {
@@ -115,8 +115,7 @@ let shared: EventsRepository | undefined;
 /** The repository used by the route handlers, built from DATABASE_URL on first use. */
 export function getEventsRepository(): EventsRepository {
   if (!shared) {
-    const { databaseUrl } = loadDbEnv();
-    shared = createEventsRepository(postgres(databaseUrl, connectionOptions(databaseUrl)));
+    shared = createEventsRepository(getSql());
   }
   return shared;
 }

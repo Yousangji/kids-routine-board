@@ -44,6 +44,7 @@ describe("describeError", () => {
 
   it("explains presses the server set aside", () => {
     expect(describeError("invalid_event: 2 press(es) set aside")).toBe("서버가 받지 않은 기록 2개를 따로 뒀어요");
+    expect(describeError("invalid_entry: 1 item(s) set aside")).toBe("서버가 받지 않은 기록 1개를 따로 뒀어요");
   });
 
   it("explains a batch the server refused", () => {

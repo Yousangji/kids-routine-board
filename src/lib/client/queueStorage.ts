@@ -35,12 +35,12 @@ const shellSchema = z.object({
   dayConfigs: z.array(z.unknown()).optional(),
 });
 
-function unreadable(raw: unknown, at: string): Unreadable {
+export function unreadable(raw: unknown, at: string): Unreadable {
   return { kind: "unreadable", raw, at };
 }
 
 /** Each element on its own, so one bad entry is set aside instead of hiding the rest. */
-function parseEach<T>(raws: readonly unknown[], schema: z.ZodType<T, unknown>, at: string): { ok: T[]; bad: Unreadable[] } {
+export function parseEach<T>(raws: readonly unknown[], schema: z.ZodType<T, unknown>, at: string): { ok: T[]; bad: Unreadable[] } {
   const results = raws.map((raw) => ({ raw, parsed: schema.safeParse(raw) }));
   return {
     ok: results.flatMap(({ parsed }) => (parsed.success ? [parsed.data] : [])),
