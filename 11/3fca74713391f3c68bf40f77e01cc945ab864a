@@ -1,0 +1,45 @@
+src/lib/api/eventBatch.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 2
+src/lib/db/testing.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 1-36
+src/lib/client/queueStorage.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 38,43
+src/hooks/useEventSync.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 4-5,10-11,13,17-18,21-22,25-31,39,64-65
+src/lib/client/sendQueue.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 1-153
+src/hooks/usePressSaver.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 3,6,8-9,29
+src/lib/client/eventQueue.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 5-7,12,14,18-28,35-46,48-49
+src/lib/client/recentErrors.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 38
+src/lib/db/eventsRepository.test.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 1,8,10,14,20-21,26
+src/lib/db/eventsRepository.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 1-2,7,118
+src/lib/api/batchIds.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 1-9
+src/hooks/useRetrySaver.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 1-63
+src/lib/client/recentErrors.test.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 47
+src/lib/db/sharedSql.ts
+  s_71d2c484d603c1::t_6824ff9dbf0d28 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "113fca74713391f3c68bf40f77e01cc945ab864a",
+  "prompts": {},
+  "sessions": {
+    "s_71d2c484d603c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "06f45f1d-0777-474d-bd53-be4c5652fa1f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
