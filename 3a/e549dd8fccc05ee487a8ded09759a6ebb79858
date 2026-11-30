@@ -1,0 +1,24 @@
+src/app/api/events/route.ts
+  s_37214221e5d2f5::t_9b779b9fc78a2c 24-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ae549dd8fccc05ee487a8ded09759a6ebb79858",
+  "prompts": {},
+  "humans": {
+    "h_7178346f0029ec": {
+      "author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_37214221e5d2f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92018405-e9c2-40f6-8ba8-51203cea4f04",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
