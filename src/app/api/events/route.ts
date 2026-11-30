@@ -21,10 +21,9 @@ export async function GET(request: Request): Promise<Response> {
   if (!query.success) return jsonError(400, { code: "invalid_range" });
   try {
     const repository = getEventsRepository();
-    const [events, dayConfigs] = await Promise.all([
-      repository.findEventsByDayRange(query.data.from, query.data.to),
-      repository.findDayConfigs(query.data.from, query.data.to),
-    ]);
+    // One after the other: two statements sent at once over the transaction pooler can stall each other.
+    const events = await repository.findEventsByDayRange(query.data.from, query.data.to);
+    const dayConfigs = await repository.findDayConfigs(query.data.from, query.data.to);
     return jsonOk({ events, dayConfigs });
   } catch (error) {
     return failure(500, "read_failed", error);
