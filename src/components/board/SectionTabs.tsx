@@ -1,4 +1,4 @@
-import { HISTORY_TAB, ROUTINE } from "@/config/routine";
+import { HISTORY_TAB, READING_TAB, ROUTINE } from "@/config/routine";
 import type { Tab } from "@/hooks/useRoutineClock";
 import "./board.css";
 
@@ -9,6 +9,7 @@ type Props = {
 
 const TABS = [
   ...ROUTINE.map(({ id, label, picture }) => ({ id: id as Tab, label, picture })),
+  { id: READING_TAB.id as Tab, label: READING_TAB.label, picture: READING_TAB.picture },
   { id: HISTORY_TAB.id as Tab, label: HISTORY_TAB.label, picture: HISTORY_TAB.picture },
 ];
 

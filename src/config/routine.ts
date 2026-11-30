@@ -57,6 +57,12 @@ export const ROUTINE = [
   },
 ] as const satisfies readonly [SectionConfig<"morning">, SectionConfig<"outing">, SectionConfig<"evening">];
 
+export const READING_TAB = {
+  id: "reading",
+  label: "독서",
+  picture: "/pictures/tab-reading.svg",
+} as const;
+
 export const HISTORY_TAB = {
   id: "history",
   label: "기록",

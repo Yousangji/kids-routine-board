@@ -1,6 +1,6 @@
 import { smallSealMarkup } from "../../src/components/board/sealGlyph";
 import type { Picture } from "./render";
-import { circle, line, rays, raysAt, smile, sparkle } from "./shapes";
+import { circle, keyline, line, rays, raysAt, smile, sparkle } from "./shapes";
 
 /** The small seal for the stamp card and the icon: the board's seal with 참 alone (see sealGlyph.ts). */
 export const SEAL_SHAPES = smallSealMarkup();
@@ -54,6 +54,42 @@ export const MARK_PICTURES: readonly Picture[] = [
       { ink: "green", shapes: `<path d="M12 26 Q12 18 20 18 H100 Q108 18 108 26 V40 H12 Z"/>` },
       { ink: "seal", shapes: circle(33, 60, 10) + circle(60, 60, 10) + circle(87, 60, 10) + circle(33, 87, 10) },
       { ink: "key", shapes: `<rect x="12" y="18" width="96" height="88" rx="8" fill="none" stroke-width="4"/>` + `<circle cx="60" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/><circle cx="87" cy="87" r="9" fill="none" stroke-width="3" stroke-dasharray="3 4"/>` },
+    ],
+  },
+  {
+    file: "tab-reading.svg",
+    title: "독서",
+    // an open picture book: two pages in pink and aqua, a spine, lines of text and a spark
+    layers: [
+      { ink: "pink", shapes: `<path d="M6 36 Q34 28 60 40 V110 Q34 100 6 108 Z"/>` },
+      { ink: "aqua", shapes: `<path d="M114 36 Q86 28 60 40 V110 Q86 100 114 108 Z"/>` },
+      { ink: "paper", shapes: `<path d="M12 30 Q36 22 58 34 V102 Q36 92 12 98 Z"/><path d="M108 30 Q84 22 62 34 V102 Q84 92 108 98 Z"/>` },
+      {
+        ink: "key",
+        shapes:
+          line("M60 36 V104", 3.5) +
+          line("M22 44 Q34 39 48 46 M22 58 Q34 53 48 60 M22 72 Q34 67 48 74", 3.2) +
+          line("M72 46 Q86 39 98 44 M72 60 Q86 53 98 58", 3.2) +
+          keyline(`<path d="M6 36 Q34 28 60 40 Q86 28 114 36 V108 Q86 100 60 110 Q34 100 6 108 Z"/>`),
+      },
+      { ink: "yellow", shapes: sparkle(86, 80, 11) },
+    ],
+  },
+  {
+    file: "mic.svg",
+    title: "말하기",
+    // a microphone: a pink capsule in a cradle, on a stand
+    layers: [
+      { ink: "pink", shapes: `<rect x="42" y="10" width="36" height="62" rx="18"/>` },
+      { ink: "yellow", shapes: sparkle(92, 24, 9) },
+      {
+        ink: "key",
+        shapes:
+          line("M28 56 Q28 90 60 90 Q92 90 92 56", 4.5) +
+          line("M60 90 V108 M42 108 H78", 4.5) +
+          line("M50 30 H70 M50 44 H70", 3.2) +
+          keyline(`<rect x="42" y="10" width="36" height="62" rx="18"/>`),
+      },
     ],
   },
   { file: "history-kept.svg", title: "도장", layers: [{ ink: "seal", shapes: SEAL_SHAPES }] },

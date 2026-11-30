@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>말하기</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="42" y="10" width="36" height="62" rx="18"/></g>
+  <g fill="#ffe14a" stroke="#ffe14a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M92 15 Q94.5 21.5 101 24 Q94.5 26.5 92 33 Q89.5 26.5 83 24 Q89.5 21.5 92 15 Z"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M28 56 Q28 90 60 90 Q92 90 92 56" fill="none" stroke-width="4.5"/><path d="M60 90 V108 M42 108 H78" fill="none" stroke-width="4.5"/><path d="M50 30 H70 M50 44 H70" fill="none" stroke-width="3.2"/><g fill="none" stroke-width="2.8"><rect x="42" y="10" width="36" height="62" rx="18"/></g></g>
+  </g>
+</svg>

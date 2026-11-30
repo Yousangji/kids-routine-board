@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { pm25Levels, weatherConditions } from "@/lib/weather/conditions";
+import { recordedReadingEntrySchema } from "./readingSchemas";
 import { recordedDayConfigSchema, recordedEventSchema } from "./schemas";
 
 /** What the server functions answer, as the screens parse it. */
@@ -8,6 +9,8 @@ export const eventsReplySchema = z.object({
   events: z.array(recordedEventSchema),
   dayConfigs: z.array(recordedDayConfigSchema),
 });
+
+export const readingReplySchema = z.object({ entries: z.array(recordedReadingEntrySchema) });
 
 export const calendarReplySchema = z.object({
   events: z.array(
@@ -43,6 +46,7 @@ export const weatherReplySchema = z.object({
 });
 
 export type EventsReply = z.output<typeof eventsReplySchema>;
+export type ReadingReply = z.output<typeof readingReplySchema>;
 export type CalendarReply = z.output<typeof calendarReplySchema>;
 export type WeatherReply = z.output<typeof weatherReplySchema>;
 export type TodayEvent = CalendarReply["events"][number];

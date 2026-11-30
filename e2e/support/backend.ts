@@ -11,6 +11,16 @@ export type StoredEvent = {
   occurredAt: string;
 };
 
+export type StoredReading = {
+  id: string;
+  day: string;
+  kind: "note" | "remove";
+  noteId: string | null;
+  title: string | null;
+  line: string | null;
+  occurredAt: string;
+};
+
 export type Panel<T> = { kind: "ok"; data: T } | { kind: "fail"; status: number; code: string };
 
 export type CalendarData = { events: { title: string; allDay: boolean; startsAt: string | null }[]; unreadCalendars?: number; fetchedAt: string };
@@ -35,6 +45,11 @@ export type Backend = {
   calendar: Panel<CalendarData>;
   weather: Panel<WeatherData>;
   postCount: number;
+  /** What the reading function holds, and every body posted to it (in order). */
+  reading: StoredReading[];
+  readingPosts: { entries: StoredReading[] }[];
+  /** While true, reading the log fails with a server error; saving still works. */
+  readingReadFails: boolean;
 };
 
 export const FETCHED_AT = "2026-11-25T07:30:00+09:00";
@@ -55,6 +70,9 @@ export function createBackend(overrides: Partial<Backend> = {}): Backend {
       },
     },
     postCount: 0,
+    reading: [],
+    readingPosts: [],
+    readingReadFails: false,
     ...overrides,
   };
 }
@@ -80,6 +98,20 @@ export async function installBackend(context: BrowserContext, backend: Backend):
     const to = query.get("to") ?? "";
     const events = backend.events.filter((event) => event.day >= from && event.day <= to);
     return route.fulfill(ok({ events, dayConfigs: [] }));
+  });
+  await context.route("**/api/reading**", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      const body = JSON.parse(request.postData() ?? "{}") as { entries: StoredReading[] };
+      backend.readingPosts.push(body);
+      for (const entry of body.entries) if (!backend.reading.some((known) => known.id === entry.id)) backend.reading.push(entry);
+      return route.fulfill(ok({ acceptedIds: body.entries.map((entry) => entry.id) }));
+    }
+    if (backend.readingReadFails) return route.fulfill(fail(500, "read_failed"));
+    const query = new URL(request.url()).searchParams;
+    const from = query.get("from") ?? "";
+    const to = query.get("to") ?? "";
+    return route.fulfill(ok({ entries: backend.reading.filter((entry) => entry.day >= from && entry.day <= to) }));
   });
   await context.route("**/api/calendar", (route) => route.fulfill(answer(backend.calendar)));
   await context.route("**/api/weather", (route) => route.fulfill(answer(backend.weather)));

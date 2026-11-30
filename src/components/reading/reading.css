@@ -1,0 +1,302 @@
+/*
+ * The reading page: a form card on top ("오늘 읽은 책": two rows, each a text box with a big microphone),
+ * and under it the list of notes, which scrolls inside its own card. The page itself never scrolls.
+ * Cards reuse the stamp-card and history__note looks from history.css.
+ */
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  min-height: 0;
+  padding: var(--space-5);
+}
+
+.reading-form {
+  flex: none;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.reading-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.reading-row__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reading-row__label {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  letter-spacing: var(--tracking-caption);
+}
+
+/* the page forbids text selection for small hands; a text box must still take a cursor and typing */
+.reading-row__input {
+  width: 100%;
+  min-height: 64px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--text-label) / 1.2 var(--font-body);
+  -webkit-user-select: text;
+  user-select: text;
+  transition: box-shadow var(--duration-fast) var(--ease-out-expo);
+}
+
+.reading-row__input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+.reading-row__input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.reading-row__input[aria-invalid="true"] {
+  border-color: var(--seal-text);
+}
+
+.reading-row__hint {
+  margin: 0;
+  color: var(--seal-text);
+  font-size: var(--text-caption);
+}
+
+/* the microphone: a large target; the row that is still empty is the loud one */
+.reading-row__mic {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 88px;
+  min-height: 72px;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-sheet);
+  color: var(--ink);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.reading-row__mic img {
+  width: 36px;
+  height: 36px;
+}
+
+.reading-row__mic-word {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.reading-row[data-primary="true"] .reading-row__mic {
+  background: var(--riso-yellow);
+}
+
+.reading-row__mic:active {
+  transform: scale(0.94);
+}
+
+.reading-row .reading-row__mic[aria-pressed="true"] {
+  background: var(--seal);
+  border-color: var(--seal-text);
+  color: var(--paper-sheet);
+}
+
+/* a ring that breathes while listening: transform and opacity only */
+.reading-row__mic[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 3px solid var(--seal);
+  border-radius: calc(var(--radius-card) + 6px);
+  pointer-events: none;
+  animation: reading-listen 1.2s var(--ease-out-expo) infinite;
+}
+
+@keyframes reading-listen {
+  from { transform: scale(0.96); opacity: 0.9; }
+  to { transform: scale(1.08); opacity: 0; }
+}
+
+.reading-row[data-listening="true"] .reading-row__input {
+  border-color: var(--seal-text);
+  background: var(--seal-wash);
+}
+
+.reading-form__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+}
+
+.reading-form__says {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reading-form__problem,
+.reading-form__note {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.reading-form__problem {
+  color: var(--seal-text);
+}
+
+.reading-form__problem:empty {
+  display: none;
+}
+
+.reading-form__note {
+  color: var(--ink-soft);
+}
+
+.reading-form__save {
+  flex: none;
+  min-width: 144px;
+  min-height: 64px;
+  padding: 0 var(--space-5);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  color: var(--paper-sheet);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  transition: transform var(--duration-fast) var(--ease-out-expo), opacity var(--duration-fast) var(--ease-out-expo);
+}
+
+.reading-form__save:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.reading-form__save:disabled {
+  background: var(--paper-shade);
+  color: var(--ink-soft);
+  border-color: var(--ink-hairline);
+  cursor: default;
+}
+
+/* the list ------------------------------------------------------------ */
+.reading-list {
+  flex: 1 1 0;
+  min-height: 0;
+  gap: var(--space-2);
+}
+
+.reading-list__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.reading-list__empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+}
+
+.reading-day + .reading-day {
+  margin-top: var(--space-4);
+}
+
+.reading-day__heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-1);
+  border-bottom: 1.5px dashed var(--ink-hairline);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+.reading-day__today {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper-sheet);
+  font-size: var(--text-small);
+}
+
+.reading-day__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reading-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--kept-wash);
+  animation: reading-note-in var(--duration-normal) var(--ease-out-expo) both;
+}
+
+@keyframes reading-note-in {
+  from { transform: translateY(-8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.reading-note__text {
+  min-width: 0;
+}
+
+.reading-note__title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.reading-note__line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.reading-note__remove {
+  flex: none;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--ink-hairline);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.reading-note__remove:active {
+  background: var(--paper-shade);
+}

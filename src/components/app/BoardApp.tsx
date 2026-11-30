@@ -4,24 +4,29 @@ import { useEffect } from "react";
 import { Board } from "@/components/board/Board";
 import { CompletionOverlay } from "@/components/history/CompletionOverlay";
 import { HistoryView } from "@/components/history/HistoryView";
+import { ReadingView } from "@/components/reading/ReadingView";
 import { ParentMenu } from "@/components/parent-menu/ParentMenu";
 import { SidePanel } from "@/components/side-panel/SidePanel";
 import { SectionTabs } from "@/components/board/SectionTabs";
 import { useBoardMode } from "@/hooks/useBoardMode";
-import { useEventSync } from "@/hooks/useEventSync";
+import { useEventSync, useSendSync } from "@/hooks/useEventSync";
 import { usePanelData } from "@/hooks/usePanelData";
+import { useReading } from "@/hooks/useReading";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
 import { useRoutineDay } from "@/hooks/useRoutineDay";
+import { sharedReadingQueue } from "@/lib/client/readingQueue";
 import "./app.css";
 
 export function BoardApp() {
   const clock = useRoutineClock();
   const sync = useEventSync();
+  const readingSync = useSendSync(sharedReadingQueue);
+  const reading = useReading({ today: clock.day, onRecord: readingSync.record });
   const panel = usePanelData();
   const boardMode = useBoardMode();
   const routine = useRoutineDay(clock.day, { onRecord: sync.record });
 
-  const needsUnlock = sync.unauthorized || panel.unauthorized;
+  const needsUnlock = sync.unauthorized || readingSync.unauthorized || panel.unauthorized;
 
   useEffect(() => {
     if (needsUnlock) window.location.replace("/unlock");
@@ -42,6 +47,8 @@ export function BoardApp() {
       <div className="app__stage">
         {clock.tab === "history" ? (
           <HistoryView today={clock.day} localEvents={routine.events} />
+        ) : clock.tab === "reading" ? (
+          <ReadingView reading={reading} today={clock.day} />
         ) : boardMode.ready ? (
           <Board section={clock.tab} derived={routine.derived} mode={boardMode.mode} onPress={routine.press} />
         ) : null}
@@ -63,7 +70,7 @@ export function BoardApp() {
             저장되지 않음 {routine.unsaved}개
           </p>
         ) : null}
-        <ParentMenu routine={routine} sync={sync} panel={panel} boardMode={boardMode} />
+        <ParentMenu routine={routine} sync={sync} reading={{ sync: readingSync, api: reading }} panel={panel} boardMode={boardMode} />
       </div>
     </main>
   );

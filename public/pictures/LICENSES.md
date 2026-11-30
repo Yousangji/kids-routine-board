@@ -36,6 +36,8 @@ node scripts/make-icons.mjs   # only when the icon changed
 | `tab-outing.svg` | house with its front door |
 | `tab-evening.svg` | sleeping crescent moon |
 | `tab-history.svg` | stamp card |
+| `tab-reading.svg` | open picture book with lines of text and a spark |
+| `mic.svg` | microphone on a stand, for dictating the reading note |
 | `weather-clear.svg`, `weather-partly.svg`, `weather-cloudy.svg`, `weather-fog.svg`, `weather-rain.svg`, `weather-snow.svg`, `weather-thunder.svg` | the day's sky |
 | `weather-umbrella.svg` | umbrella |
 | `weather-coat.svg` | thick padded coat with a hood |
