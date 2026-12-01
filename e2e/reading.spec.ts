@@ -25,7 +25,7 @@ async function openReading(page: Page, backend: Backend, steps?: readonly Speech
   await page.clock.install({ time: WEDNESDAY_0730 });
   await page.goto("/");
   await tab(page, "reading").click();
-  await expect(page.getByRole("heading", { name: "오늘 읽은 책" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "오늘 읽은 책", exact: true })).toBeVisible();
 }
 
 const titleBox = (page: Page) => page.getByRole("textbox", { name: "책 제목" });
@@ -157,7 +157,7 @@ test.describe("CUJ 8: leaving a reading note by voice", () => {
     });
     await openReading(page, backend);
     const headings = page.locator(".reading-day__heading");
-    await expect(headings).toHaveText(["오늘11월 25일 수요일", "11월 24일 화요일", "11월 20일 금요일"]);
+    await expect(headings).toHaveText(["오늘 11월 25일 수요일", "11월 24일 화요일", "11월 20일 금요일"]);
     await expect(page.locator('[data-day="2026-11-24"] .reading-note__title')).toHaveText("화요일 책");
   });
 
@@ -184,6 +184,68 @@ test.describe("CUJ 8: leaving a reading note by voice", () => {
       const box = await page.getByRole("button", { name }).boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(64);
       expect(box!.height).toBeGreaterThanOrEqual(64);
+    }
+  });
+
+  test("several books on one day: each is kept, counted, and the form is ready for the next", async ({ page }) => {
+    const backend = createBackend();
+    await openReading(page, backend, [{ final: "곰 세 마리" }, { final: "첫 이야기" }, { final: "토끼와 거북이" }, { final: "둘째 이야기" }]);
+    const count = page.getByTestId("reading-count");
+    await expect(count).toHaveCount(0);
+    await expect(titleBox(page)).toHaveAttribute("placeholder", "어떤 책을 읽었나요?");
+
+    await page.getByRole("button", { name: "책 제목 말하기" }).click();
+    await page.getByRole("button", { name: "한 줄 이야기 말하기" }).click();
+    await page.getByRole("button", { name: "남기기" }).click();
+    await expect(notes(page)).toHaveCount(1);
+    await expect(count).toHaveText("1권");
+    await expect(page.getByText("한 권 더 읽었으면 또 남겨 주세요.")).toBeVisible();
+    await expect(titleBox(page)).toHaveAttribute("placeholder", "또 어떤 책을 읽었나요?");
+    await expect(page.locator(`[data-day="${TODAY}"] .reading-day__count`)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "책 제목 말하기" }).click();
+    await page.getByRole("button", { name: "한 줄 이야기 말하기" }).click();
+    await page.getByRole("button", { name: "남기기" }).click();
+    await expect(notes(page)).toHaveCount(2);
+    await expect(notes(page).first()).toContainText("토끼와 거북이");
+    await expect(notes(page).last()).toContainText("곰 세 마리");
+    await expect(count).toHaveText("2권");
+    await expect(page.locator(`[data-day="${TODAY}"] .reading-day__count`)).toHaveText("2권");
+    await expect(page.getByRole("heading", { name: "오늘 읽은 책", exact: true })).toBeVisible();
+
+    await expect.poll(() => backend.readingPosts.flatMap((post) => post.entries).filter((entry) => entry.kind === "note").length).toBe(2);
+    const posted = backend.readingPosts.flatMap((post) => post.entries).filter((entry) => entry.kind === "note");
+    expect(posted.map((entry) => entry.day)).toEqual([TODAY, TODAY]);
+    expect(new Set(posted.map((entry) => entry.id)).size).toBe(2);
+
+    await page.getByRole("button", { name: "토끼와 거북이 지우기" }).click();
+    await expect(notes(page)).toHaveCount(1);
+    await expect(count).toHaveText("1권");
+    await expect(page.locator(`[data-day="${TODAY}"] .reading-day__count`)).toHaveCount(0);
+  });
+
+  test("the same title twice on one day is two notes", async ({ page }) => {
+    await openReading(page, createBackend());
+    for (const line of ["아침에", "저녁에"]) {
+      await titleBox(page).fill("곰 세 마리");
+      await lineBox(page).fill(line);
+      await page.getByRole("button", { name: "남기기" }).click();
+    }
+    await expect(notes(page)).toHaveCount(2);
+    await expect(page.getByTestId("reading-count")).toHaveText("2권");
+  });
+
+  test("the count line does not make the page scroll", async ({ page }) => {
+    const many = Array.from({ length: 3 }, (_, index) => note(TODAY, `책 ${index}`, "이야기", index));
+    for (const size of [{ width: 1180, height: 820 }, { width: 820, height: 1180 }]) {
+      await page.setViewportSize(size);
+      await openReading(page, createBackend({ reading: many }));
+      await expect(page.getByTestId("reading-count")).toHaveText("3권");
+      const fits = await page.evaluate(() => {
+        const root = document.scrollingElement!;
+        return root.scrollHeight <= root.clientHeight && root.scrollWidth <= root.clientWidth;
+      });
+      expect(fits).toBe(true);
     }
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deriveReadingNotes, groupNotesByDay, mergeEntries } from "./derive";
+import { asRoutineDay } from "@/lib/day/seoulDay";
+import { countNotesOn, deriveReadingNotes, groupNotesByDay, mergeEntries } from "./derive";
 import { readingNote, readingRemove } from "./testing";
 
 describe("deriveReadingNotes", () => {
@@ -41,6 +42,22 @@ describe("groupNotesByDay", () => {
 
   it("gives nothing for no notes", () => {
     expect(groupNotesByDay([])).toEqual([]);
+  });
+});
+
+describe("countNotesOn", () => {
+  const days = groupNotesByDay([
+    readingNote("2026-11-24", 5),
+    readingNote("2026-11-25", 10),
+    readingNote("2026-11-25", 20, "곰 세 마리"),
+  ]);
+
+  it("counts every note of the day, even with the same title", () => {
+    expect(countNotesOn(days, asRoutineDay("2026-11-25"))).toBe(2);
+  });
+
+  it("is zero for a day with no notes", () => {
+    expect(countNotesOn(days, asRoutineDay("2026-11-26"))).toBe(0);
   });
 });
 

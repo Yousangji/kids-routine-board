@@ -23,6 +23,11 @@ export function groupNotesByDay(notes: readonly ReadingNote[]): readonly Reading
     .map(([day, dayNotes]) => ({ day, notes: dayNotes }));
 }
 
+/** How many notes stand for a day. Several books on one day each count. */
+export function countNotesOn(days: readonly ReadingDay[], day: RoutineDay): number {
+  return days.find((entry) => entry.day === day)?.notes.length ?? 0;
+}
+
 /** Entries by id, the first copy winning, so a local copy and the server's copy count once. */
 export function mergeEntries(...lists: readonly (readonly ReadingEntry[])[]): readonly ReadingEntry[] {
   const seen = new Map<string, ReadingEntry>();

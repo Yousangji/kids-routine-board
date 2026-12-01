@@ -18,6 +18,53 @@
   padding-bottom: var(--space-4);
 }
 
+/* The head carries the card's perforation, so the line still runs the full width beside the tally. */
+.reading-form__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1.5px dashed var(--ink-hairline);
+}
+
+.reading-form__head .stamp-card__title {
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* a stamped tally: a small tilted seal, so a second book feels like a collected one */
+.reading-form__count,
+.reading-day__count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--seal);
+  border-radius: var(--radius-pill);
+  background: var(--seal-wash);
+  color: var(--seal-text);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  line-height: 1.5;
+  transform: rotate(-3deg);
+}
+
+.reading-day__count {
+  margin-left: auto;
+  border-width: 1.5px;
+  font-size: var(--text-small);
+  transform: none;
+}
+
+.reading-form__more {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
 .reading-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

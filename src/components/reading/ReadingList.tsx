@@ -3,6 +3,7 @@
 import type { ReadingApi } from "@/hooks/useReading";
 import { formatDayHeading } from "@/lib/day/formatDay";
 import type { RoutineDay } from "@/lib/day/seoulDay";
+import { bookCount } from "./readingWords";
 
 type Props = {
   readonly reading: Pick<ReadingApi, "status" | "days" | "remove">;
@@ -30,8 +31,18 @@ export function ReadingList({ reading, today }: Props) {
           return (
             <section className="reading-day" key={day} data-day={day} aria-labelledby={`reading-day-${day}`}>
               <h3 className="reading-day__heading" id={`reading-day-${day}`}>
-                {day === today ? <span className="reading-day__today">오늘</span> : null}
+                {day === today ? (
+                  <>
+                    <span className="reading-day__today">오늘</span>{" "}
+                  </>
+                ) : null}
                 {date} {weekday}
+                {notes.length >= 2 ? (
+                  <>
+                    {" "}
+                    <span className="reading-day__count">{bookCount(notes.length)}</span>
+                  </>
+                ) : null}
               </h3>
               <ul className="reading-day__notes">
                 {notes.map((note) => (
