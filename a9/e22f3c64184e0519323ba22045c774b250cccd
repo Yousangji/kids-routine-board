@@ -1,0 +1,29 @@
+docs/designs/kids-routine-board.md
+  s_37214221e5d2f5::t_0c0d2c90dc99d0 212,261
+src/lib/client/queueStorage.ts
+  s_37214221e5d2f5::t_a94a386322b7fd 22
+src/lib/db/eventsRepository.ts
+  s_37214221e5d2f5::t_a94a386322b7fd 39,44
+src/lib/routine/history.ts
+  s_37214221e5d2f5::t_a94a386322b7fd 35-37
+src/lib/db/eventsRepository.test.ts
+  s_37214221e5d2f5::t_d425870cd27bf3 101,106
+src/lib/routine/history.test.ts
+  s_37214221e5d2f5::t_d425870cd27bf3 41-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a9e22f3c64184e0519323ba22045c774b250cccd",
+  "prompts": {},
+  "sessions": {
+    "s_37214221e5d2f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92018405-e9c2-40f6-8ba8-51203cea4f04",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
