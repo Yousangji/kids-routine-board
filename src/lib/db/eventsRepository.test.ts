@@ -98,12 +98,12 @@ describe("events", () => {
 });
 
 describe("day configs", () => {
-  it("saves the first config of a day and ignores later ones", async () => {
+  it("keeps the latest config of a day, so a routine changed during the day is the one recorded", async () => {
     const first = fullDayConfig(DAY);
     const later = { day: DAY, items: { ...first.items, morning: ["morning.wash"] as const } };
     await repository.upsertDayConfig(first);
     await repository.upsertDayConfig(later);
-    expect(await repository.findDayConfigs(DAY, DAY)).toEqual([first]);
+    expect(await repository.findDayConfigs(DAY, DAY)).toEqual([later]);
   });
 
   it("returns configs for the requested range only", async () => {

@@ -36,11 +36,12 @@ async function insertOne(sql: Executor, event: RoutineEvent): Promise<void> {
     on conflict (id) do nothing`;
 }
 
+/** The latest config sent for a day wins, so a routine changed during the day is the one history judges by. */
 async function upsertOne(sql: Executor, config: DayConfig): Promise<void> {
   await sql`
     insert into day_configs (day, items)
     values (${config.day}::date, ${sql.json(config.items as unknown as postgres.JSONValue)})
-    on conflict (day) do nothing`;
+    on conflict (day) do update set items = excluded.items`;
 }
 
 function toEvent(row: z.infer<typeof eventRowSchema>): RoutineEvent | null {

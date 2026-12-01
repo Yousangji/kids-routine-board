@@ -38,6 +38,12 @@ describe("buildHistory", () => {
     expect(history.weeks[0]?.days[0]?.state).toBe("kept");
   });
 
+  it("judges today by the routine on the board now, not by a config stored earlier in the day", () => {
+    const stale = { day: TODAY, items: { ...fullDayConfig(TODAY).items, evening: ["evening.removed"] } } as const;
+    const history = buildHistory({ from: THIS_WEEK.start, to: THIS_WEEK.end, events: keptDay(TODAY, 0), dayConfigs: [stale], today: TODAY });
+    expect(history.weeks[0]?.days[2]?.state).toBe("kept");
+  });
+
   it("counts three kept weeks in a row as a streak of 3 (CUJ 6)", () => {
     const days = [-2, -1, 0].flatMap((offset) => weekOf(addDays(TODAY, offset * 7)).days.slice(0, 6));
     const events = days.flatMap((day, index) => keptDay(day, index * 60));

@@ -32,9 +32,9 @@ export function buildHistory({ from, to, events, dayConfigs, today }: Input): Hi
   const byDay = new Map<RoutineDay, RoutineEvent[]>();
   for (const event of events) byDay.set(event.day, [...(byDay.get(event.day) ?? []), event]);
 
-  const days = eachDay(from, to).map((day) =>
-    deriveDay(byDay.get(day) ?? [], configs.get(day) ?? currentDayConfig(day), today),
-  );
+  // Today is judged by the routine on the board now; a past day by the config stored with its presses.
+  const configFor = (day: RoutineDay) => (day === today ? undefined : configs.get(day)) ?? currentDayConfig(day);
+  const days = eachDay(from, to).map((day) => deriveDay(byDay.get(day) ?? [], configFor(day), today));
   const weeks = Array.from({ length: days.length / 7 }, (_, index): HistoryWeek => {
     const chunk = days.slice(index * 7, index * 7 + 7);
     return { start: weekOf(addDays(from, index * 7)).start, days: chunk, state: deriveWeek(chunk.map((day) => day.state)) };

@@ -19,7 +19,7 @@ export type QueueState = {
   readonly setAside: readonly SetAside[];
   /**
    * The board's items for each day that has pending presses, captured at the first press queued
-   * for that day. The server keeps the first config it gets for a day, so it must be this one.
+   * for that day. The server keeps the latest config it gets for a day.
    */
   readonly dayConfigs: readonly DayConfig[];
 };
