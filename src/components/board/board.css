@@ -27,6 +27,7 @@
 .section-tab[data-tab="outing"] { --tab-field: var(--field-outing); }
 .section-tab[data-tab="evening"] { --tab-field: var(--field-evening); }
 .section-tab[data-tab="reading"] { --tab-field: var(--field-reading); }
+.section-tab[data-tab="calendar"] { --tab-field: var(--field-calendar); }
 .section-tab[data-tab="history"] { --tab-field: var(--field-history); }
 
 /* a strip of the section's ink along the top edge, on every tab, so the colours can be learnt */

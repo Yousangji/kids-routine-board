@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Board } from "@/components/board/Board";
 import { CompletionOverlay } from "@/components/history/CompletionOverlay";
 import { HistoryView } from "@/components/history/HistoryView";
+import { CalendarView } from "@/components/month-calendar/CalendarView";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { ParentMenu } from "@/components/parent-menu/ParentMenu";
 import { SidePanel } from "@/components/side-panel/SidePanel";
@@ -28,7 +29,10 @@ export function BoardApp() {
   const [sounds] = useState(() => createBoardSounds());
   const routine = useRoutineDay(clock.day, { onRecord: sync.record, onCue: sounds.play });
 
-  const needsUnlock = sync.unauthorized || readingSync.unauthorized || panel.unauthorized;
+  const [calendarLocked, setCalendarLocked] = useState(false);
+  const lockFromCalendar = useCallback(() => setCalendarLocked(true), []);
+
+  const needsUnlock = sync.unauthorized || readingSync.unauthorized || panel.unauthorized || calendarLocked;
 
   useEffect(() => {
     if (needsUnlock) window.location.replace("/unlock");
@@ -49,6 +53,8 @@ export function BoardApp() {
       <div className="app__stage">
         {clock.tab === "history" ? (
           <HistoryView today={clock.day} localEvents={routine.events} />
+        ) : clock.tab === "calendar" ? (
+          <CalendarView today={clock.day} localEvents={routine.events} onUnauthorized={lockFromCalendar} />
         ) : clock.tab === "reading" ? (
           <ReadingView reading={reading} today={clock.day} />
         ) : boardMode.ready ? (

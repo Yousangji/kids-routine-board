@@ -63,6 +63,12 @@ export const READING_TAB = {
   picture: "/pictures/tab-reading.svg",
 } as const;
 
+export const CALENDAR_TAB = {
+  id: "calendar",
+  label: "달력",
+  picture: "/pictures/tab-calendar.svg",
+} as const;
+
 export const HISTORY_TAB = {
   id: "history",
   label: "기록",

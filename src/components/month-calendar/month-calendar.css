@@ -1,0 +1,495 @@
+/*
+ * The 달력 page: a month of day buttons on a paper card lying on the orange halftone page. Each day is one
+ * picture (daycare, home, a red day, a trip) on its own tint and border, so the kinds read by shape and by
+ * picture and not by colour alone. A day gone by is crossed out and drawn smaller, today wears a thick ring
+ * and the word 오늘, a day to come is left plain.
+ */
+.month-calendar {
+  /* the tint behind each kind of day, from the inks the rest of the app already prints */
+  --wash-daycare: color-mix(in srgb, var(--riso-yellow) 38%, var(--paper-sheet));
+  --wash-weekend: var(--rest-wash);
+  --wash-holiday: color-mix(in srgb, var(--seal) 16%, var(--paper-sheet));
+  --wash-trip: color-mix(in srgb, var(--riso-aqua) 42%, var(--paper-sheet));
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.month-calendar__body {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--space-3);
+  height: 100%;
+  min-height: 0;
+  padding: var(--space-5);
+}
+
+/* Bar: the month and its arrows, and the countdown on the right ------------------------------ */
+.month-calendar__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.month-calendar__nav {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.month-calendar__nav:active {
+  transform: scale(0.94);
+}
+
+.month-calendar__month {
+  min-width: 7ch;
+  margin: 0;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 400;
+  text-align: center;
+}
+
+.month-calendar__countdown {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 0 auto;
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--paper-sheet);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  line-height: 1.1;
+}
+
+.month-calendar__countdown img {
+  width: 36px;
+  height: 36px;
+}
+
+.month-calendar__nights {
+  color: var(--seal-text);
+  font-size: var(--text-figure);
+  font-weight: 400;
+}
+
+/* Legend and the note about holidays that were not fetched ---------------------------------- */
+.month-calendar__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.month-calendar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month-calendar__legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3) 2px var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--paper-sheet);
+  font-size: var(--text-small);
+}
+
+.month-calendar__legend-item img {
+  width: 30px;
+  height: 30px;
+}
+
+.month-calendar__note {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px dashed var(--seal-text);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  color: var(--seal-text);
+  font-size: var(--text-small);
+}
+
+/* The card and its grid ----------------------------------------------------------------------- */
+.month-calendar__card {
+  min-height: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--paper-sheet);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 0;
+}
+
+.calendar-grid__weekday {
+  padding-bottom: var(--space-1);
+  border-bottom: var(--rule-heavy);
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.calendar-grid__weekday[data-weekend="true"] {
+  color: var(--seal-text);
+}
+
+/* A day ------------------------------------------------------------------------------------------ */
+.calendar-day {
+  --wash: var(--wash-daycare);
+  --edge: var(--ink-hairline);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  /* the picture sizes itself from the height this cell is given */
+  container-type: size;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-1) var(--space-1);
+  border: 2px solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--wash);
+  color: var(--ink);
+  overflow: hidden;
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.calendar-day[data-kind="weekend"] { --wash: var(--wash-weekend); border-style: dashed; }
+.calendar-day[data-kind="holiday"] { --wash: var(--wash-holiday); --edge: var(--seal); }
+.calendar-day[data-kind="trip"] { --wash: var(--wash-trip); --edge: var(--riso-blue); }
+
+.calendar-day:active {
+  transform: scale(0.96);
+}
+
+.calendar-day__number {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  line-height: 1;
+}
+
+.calendar-day[data-kind="holiday"] .calendar-day__number {
+  color: var(--seal-text);
+}
+
+.calendar-day__picture {
+  width: clamp(30px, 56cqh, 60px);
+  height: clamp(30px, 56cqh, 60px);
+  align-self: end;
+  /* a day with a name gives its bottom line to the name, so its picture sits a little higher */
+  transition: transform var(--duration-normal) var(--ease-settle);
+}
+
+.calendar-day__title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Gone by: crossed out corner to corner, the picture smaller and paler, the number struck through. */
+.calendar-day[data-when="past"] .calendar-day__picture,
+.calendar-day[data-when="past"] .calendar-day__title {
+  opacity: 0.5;
+}
+
+.calendar-day[data-when="past"] .calendar-day__picture {
+  transform: scale(0.82);
+}
+
+.calendar-day[data-when="past"] .calendar-day__number {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.calendar-day[data-when="past"]::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1.5px), var(--ink) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--ink) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  opacity: 0.7;
+}
+
+/* Today: a thick ring, a little bigger, and its name in a pill. */
+.calendar-day[data-when="today"] {
+  z-index: 1;
+  border: 4px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--paper-sheet);
+  transform: scale(1.06);
+}
+
+.calendar-day[data-when="today"]:active {
+  transform: scale(1.02);
+}
+
+.calendar-day[data-when="today"] .calendar-day__number {
+  top: 2px;
+  left: 3px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper-sheet);
+}
+
+.calendar-day__today {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--seal);
+  color: var(--paper-sheet);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+/* The day sheet ------------------------------------------------------------------------------- */
+.day-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  border-radius: var(--radius-page);
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
+  animation: sheet-fade var(--duration-normal) var(--ease-out-expo) both;
+}
+
+.day-sheet__panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--space-3);
+  width: min(100%, 780px);
+  max-height: 100%;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-sheet);
+  box-shadow: 6px 6px 0 var(--ink-hairline);
+  animation: sheet-rise var(--duration-normal) var(--ease-settle) both;
+}
+
+.day-sheet__panel:focus {
+  outline: none;
+}
+
+.day-sheet__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1.5px dashed var(--ink-hairline);
+}
+
+.day-sheet__kind-picture {
+  width: 72px;
+  height: 72px;
+  padding: var(--space-1);
+  border-radius: 50%;
+  background: var(--wash-daycare);
+  transform: rotate(-5deg);
+}
+
+.day-sheet__head[data-kind="weekend"] .day-sheet__kind-picture { background: var(--wash-weekend); }
+.day-sheet__head[data-kind="holiday"] .day-sheet__kind-picture { background: var(--wash-holiday); }
+.day-sheet__head[data-kind="trip"] .day-sheet__kind-picture { background: var(--wash-trip); }
+
+.day-sheet__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-figure);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.day-sheet__kind {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+}
+
+.day-sheet__name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* the parent's rest-day mark, the lavender tag the page header wears on the day itself */
+.day-sheet__rest {
+  display: inline-block;
+  margin: var(--space-1) 0 0;
+  padding: 1px var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--rest-wash);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+}
+
+.day-sheet__close {
+  min-width: 96px;
+  min-height: 56px;
+  padding: 0 var(--space-5);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.day-sheet__close:active {
+  transform: scale(0.95);
+}
+
+.day-sheet__note {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px dashed var(--seal-text);
+  border-radius: var(--radius-control);
+  color: var(--seal-text);
+  font-size: var(--text-small);
+}
+
+.day-sheet__sections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.day-sheet__section {
+  --plate: var(--plate-morning);
+  min-width: 0;
+}
+
+.day-sheet__section[data-section="outing"] { --plate: var(--plate-outing); }
+.day-sheet__section[data-section="evening"] { --plate: var(--plate-evening); }
+
+.day-sheet__section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-1);
+  border-bottom: var(--rule-heavy);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+.day-sheet__plate {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-card);
+  background: var(--plate);
+}
+
+.day-sheet__plate--item[data-empty="true"] {
+  background: var(--ink-wash);
+}
+
+.day-sheet__items {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-sheet__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+}
+
+.day-sheet__item[data-state="skipped"] .day-sheet__plate {
+  background: var(--hatch), var(--paper-shade);
+}
+
+.day-sheet__label {
+  font-size: var(--text-body);
+  line-height: 1.2;
+}
+
+.day-sheet__mark {
+  width: 44px;
+  height: 44px;
+  transform: rotate(-8deg);
+}
+
+.day-sheet__tag {
+  padding: 1px var(--space-2);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper-shade);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+}
+
+@keyframes sheet-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheet-rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-sheet,
+  .day-sheet__panel {
+    animation: none;
+  }
+
+  .calendar-day,
+  .calendar-day__picture {
+    transition: none;
+  }
+}
