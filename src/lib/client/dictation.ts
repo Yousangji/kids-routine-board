@@ -1,6 +1,5 @@
-import type { DictationProblem } from "@/lib/reading/types";
-
-export type { DictationProblem };
+/** Why dictation did not give text. A closed set, so every one gets its own Korean message. */
+export type DictationProblem = "unsupported" | "denied" | "no-speech" | "network" | "failed";
 
 /** The parts of the Web Speech API this app uses. TypeScript's DOM lib does not ship them. */
 type SpeechAlternative = { readonly transcript: string };

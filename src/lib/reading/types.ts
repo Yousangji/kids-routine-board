@@ -25,8 +25,5 @@ export type ReadingRemove = {
 /** The reading log is append-only, like presses. What is on screen is derived from it. */
 export type ReadingEntry = ReadingNote | ReadingRemove;
 
-/** Why dictation did not give text. A closed set, so every one gets its own Korean message. */
-export type DictationProblem = "unsupported" | "denied" | "no-speech" | "network" | "failed";
-
 /** One day's notes for the screen, newest note first. */
 export type ReadingDay = { readonly day: RoutineDay; readonly notes: readonly ReadingNote[] };

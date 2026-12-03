@@ -4,7 +4,8 @@ import type { FormEvent } from "react";
 import { useDictation } from "@/hooks/useDictation";
 import { canSave, nextField, shownText, type DraftField, type DraftState } from "@/lib/reading/draft";
 import { normalizeText, textLength } from "@/lib/reading/text";
-import { ANOTHER_BOOK_NOTE, ANOTHER_TITLE_PLACEHOLDER, bookCount, FIELD_WORDS, KEYBOARD_NOTE, PROBLEM_TEXT } from "./readingWords";
+import { KEYBOARD_NOTE, PROBLEM_TEXT } from "@/components/dictation/dictationWords";
+import { ANOTHER_BOOK_NOTE, ANOTHER_TITLE_PLACEHOLDER, bookCount, FIELD_WORDS } from "./readingWords";
 
 type Props = {
   /** Saves a note. Returns false when the text is not acceptable. */

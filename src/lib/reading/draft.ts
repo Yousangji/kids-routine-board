@@ -1,5 +1,5 @@
 import { cleanTranscript, isLineValid, isTitleValid, normalizeText } from "./text";
-import type { DictationProblem } from "./types";
+import type { DictationProblem } from "@/lib/client/dictation";
 
 export type DraftField = "title" | "line";
 
