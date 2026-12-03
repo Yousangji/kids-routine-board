@@ -27,6 +27,22 @@ describe("parseDiaryBatch", () => {
     expect(parseDiaryBatch({ entries: [{ ...diaryEntry(DAY, 1), text: " \n\u0000 " }] }, NOW)).toMatchObject({ ok: true, value: [{ text: "" }] });
   });
 
+  it("moves a time ahead of the server's clock back to now, so a device with a fast clock cannot hold the day", () => {
+    const ahead = { ...diaryEntry(DAY, 1), occurredAt: "2999-01-01T00:00:00+09:00" };
+
+    const result = parseDiaryBatch({ entries: [ahead] }, NOW);
+
+    expect(result).toMatchObject({ ok: true, value: [{ id: ahead.id, occurredAt: NOW.toISOString() }] });
+  });
+
+  it("keeps a time that is not ahead of the server's clock", () => {
+    const earlier = { ...diaryEntry(DAY, 1), occurredAt: "2026-11-25T07:00:00+09:00" };
+
+    const result = parseDiaryBatch({ entries: [earlier] }, NOW);
+
+    expect(result).toMatchObject({ ok: true, value: [{ occurredAt: earlier.occurredAt }] });
+  });
+
   it("rejects a body that is not a list of 1 to 100 entries", () => {
     const code = { ok: false, error: { code: "invalid_body" } };
     expect(parseDiaryBatch(null, NOW)).toEqual(code);

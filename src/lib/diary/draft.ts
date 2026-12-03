@@ -48,7 +48,8 @@ export function diaryDraftReducer(state: DiaryDraft, action: DiaryDraftAction): 
       // Some recognisers end without a final result. Words already on screen must not vanish.
       return { ...appended(state, state.listening ? state.interim : ""), listening: false, interim: "" };
     case "problem":
-      return { ...state, listening: false, interim: "", problem: action.problem };
+      // A problem in the middle of a sentence keeps the words already on screen, like a stop does.
+      return { ...appended(state, state.listening ? state.interim : ""), listening: false, interim: "", problem: action.problem };
     case "edit":
       // The box belongs to the microphone until listening ends.
       return state.listening ? state : { ...state, text: action.text, problem: null, cutOff: false };

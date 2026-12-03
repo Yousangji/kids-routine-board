@@ -72,9 +72,9 @@ describe("diaryDraftReducer", () => {
     expect(diaryDraftReducer({ ...cut, listening: false }, { type: "edit", text: "짧게" }).cutOff).toBe(false);
   });
 
-  it("records a problem and stops listening; a new start or an edit clears it", () => {
+  it("records a problem, keeps the words heard so far and stops listening; a new start or an edit clears it", () => {
     const failed = run([{ type: "start" }, { type: "interim", text: "듣는" }, { type: "problem", problem: "denied" }], initialDraft("전"));
-    expect(failed).toMatchObject({ listening: false, interim: "", problem: "denied", text: "전" });
+    expect(failed).toMatchObject({ listening: false, interim: "", problem: "denied", text: "전 듣는" });
     expect(diaryDraftReducer(failed, { type: "start" }).problem).toBeNull();
     expect(diaryDraftReducer(failed, { type: "edit", text: "a" }).problem).toBeNull();
   });

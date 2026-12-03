@@ -26,6 +26,7 @@ export function DayDiary({ when, saved, onWrite }: Props) {
   const { draft, supported, toggle, edit } = useDiaryDraft(saved);
   const [notice, setNotice] = useState(false);
   const inputId = useId();
+  const input = useRef<HTMLTextAreaElement>(null);
   const hintId = `${inputId}-hint`;
 
   const tooLong = !isDiaryTextValid(normalizeText(draft.text));
@@ -34,7 +35,10 @@ export function DayDiary({ when, saved, onWrite }: Props) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (savable && onWrite(draft.text)) setNotice(true);
+    if (!savable || !onWrite(draft.text)) return;
+    setNotice(true);
+    // The button turns itself off once the text is left: the focus goes back to the box, not out of the sheet.
+    input.current?.focus();
   };
 
   // What to leave when the box goes away: the words so far, once listening has ended, if they are worth leaving.
@@ -60,6 +64,7 @@ export function DayDiary({ when, saved, onWrite }: Props) {
           </h3>
           <textarea
             id={inputId}
+            ref={input}
             className="reading-row__input day-diary__input"
             rows={3}
             placeholder={DIARY_WORDS.placeholder}

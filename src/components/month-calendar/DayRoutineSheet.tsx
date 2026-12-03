@@ -46,7 +46,8 @@ export function DayRoutineSheet({ cell, derived, records, diary, onClose }: Prop
   useEffect(() => {
     panel.current?.focus();
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      // While a Hangul syllable is being composed, Escape belongs to the keyboard, not to the sheet.
+      if (event.key === "Escape" && !event.isComposing) onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
