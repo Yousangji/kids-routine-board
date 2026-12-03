@@ -5,7 +5,7 @@ import type { DiaryEntry } from "./types";
 let counter = 0;
 
 const minuteToIso = (minute: number): string => new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString();
-const uuid = (): string => `00000000-0000-4000-c000-${String(counter).padStart(12, "0")}`;
+const uuid = (): string => `00000000-0000-4000-b000-${String(counter).padStart(12, "0")}`;
 
 export function diaryEntry(day: string, minute: number, text = "오늘 놀이터에서 놀았어요", id?: string): DiaryEntry {
   counter += 1;

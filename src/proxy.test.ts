@@ -35,6 +35,13 @@ describe("proxy", () => {
     expect(proxy(request("/api/days?from=2026-12-01&to=2026-12-31", token)).headers.get("x-middleware-next")).toBe("1");
   });
 
+  it("keeps the diary behind the cookie too", () => {
+    expect(proxy(request("/api/diary?from=2026-12-01&to=2026-12-31")).status).toBe(401);
+    expect(proxy(request("/api/diary", undefined)).status).toBe(401);
+    const token = createSessionToken(Date.now(), loadAuthEnv(source));
+    expect(proxy(request("/api/diary?from=2026-12-01&to=2026-12-31", token)).headers.get("x-middleware-next")).toBe("1");
+  });
+
   it("answers 401 for a forged cookie", () => {
     expect(proxy(request("/api/calendar", "v1.9999999999999.".padEnd(80, "0"))).status).toBe(401);
   });

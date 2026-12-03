@@ -39,8 +39,8 @@ describe("deriveDiaries", () => {
   });
 
   it("settles two entries at one instant by id, whatever order they arrive in", () => {
-    const low = diaryEntry("2026-11-25", 10, "낮은 id", "00000000-0000-4000-c000-000000000001");
-    const high = diaryEntry("2026-11-25", 10, "높은 id", "00000000-0000-4000-c000-000000000002");
+    const low = diaryEntry("2026-11-25", 10, "낮은 id", "00000000-0000-4000-b000-000000000001");
+    const high = diaryEntry("2026-11-25", 10, "높은 id", "00000000-0000-4000-b000-000000000002");
     expect(deriveDiaries([low, high]).get(DAY)).toBe("높은 id");
     expect(deriveDiaries([high, low]).get(DAY)).toBe("높은 id");
   });
