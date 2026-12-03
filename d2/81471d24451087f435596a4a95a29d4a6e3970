@@ -1,0 +1,21 @@
+src/lib/db/connection.test.ts
+  s_249af2abe559b1::t_4b9c3b485520a3 1-16
+src/lib/db/connection.ts
+  s_249af2abe559b1::t_327dae03dfa1a3 8-9,13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d281471d24451087f435596a4a95a29d4a6e3970",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
