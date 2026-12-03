@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createBackend, installBackend } from "./support/backend";
+import { hear, listenToSpeakers } from "./support/sound";
 import { BOARD_MODE_NAMES, button, chooseBoardMode, goOffline, openParentMenu, tab, waitForOfflineReady, WEDNESDAY_0730 } from "./support/page";
 
 test.use({ serviceWorkers: "block" });
@@ -54,6 +55,40 @@ test.describe("CUJ 1: pressing a morning item", () => {
     await evening.clock.install({ time: new Date("2026-11-25T18:30:00+09:00") });
     await evening.goto("/");
     await expect(tab(evening, "evening")).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+const AUDIBLE = 0.05;
+
+test.describe("sounds", () => {
+  test("a stamp lands with a short thump, and taking it back is silent", async ({ page, context }) => {
+    await listenToSpeakers(page);
+    await openBoard(page, context);
+
+    await button(page, "morning.wash").click();
+    const thump = await hear(page, 1.5);
+
+    expect(Math.max(...thump)).toBeGreaterThan(AUDIBLE);
+    expect(thump.filter((level) => level > AUDIBLE).length).toBeLessThanOrEqual(8);
+
+    await page.clock.fastForward(2000);
+    await button(page, "morning.wash").click();
+    await expect(button(page, "morning.wash")).toHaveAttribute("data-state", "todo");
+    expect(Math.max(...(await hear(page, 1)))).toBeLessThan(AUDIBLE);
+  });
+
+  test("filling the whole section brings clapping and cheering that lasts", async ({ page, context }) => {
+    await listenToSpeakers(page);
+    await openBoard(page, context);
+    await tab(page, "outing").click();
+
+    await button(page, "outing.coat").click();
+    await hear(page, 1.2);
+    await button(page, "outing.handwash").click();
+    const cheer = await hear(page, 4);
+
+    expect(cheer.filter((level) => level > AUDIBLE).length).toBeGreaterThanOrEqual(20);
+    expect(Math.max(...cheer)).toBeLessThanOrEqual(1);
   });
 });
 

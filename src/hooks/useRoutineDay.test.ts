@@ -14,7 +14,9 @@ const DAY = asRoutineDay("2026-11-25");
 let clock = 0;
 let sequence = 0;
 const recorded: RoutineEvent[] = [];
+const cues: string[] = [];
 let failQueue = false;
+let failCue = false;
 
 async function setup(seed: readonly RoutineEvent[] = []) {
   for (const event of seed) await appendToday(DAY, event);
@@ -25,6 +27,10 @@ async function setup(seed: readonly RoutineEvent[] = []) {
       onRecord: async (event) => {
         if (failQueue) throw new Error("queue store unavailable");
         recorded.push(event);
+      },
+      onCue: (cue) => {
+        if (failCue) throw new Error("sound broke");
+        cues.push(cue);
       },
     }),
   );
@@ -40,7 +46,9 @@ beforeEach(async () => {
   clock = 0;
   sequence = 0;
   recorded.length = 0;
+  cues.length = 0;
   failQueue = false;
+  failCue = false;
 });
 
 describe("useRoutineDay presses", () => {
@@ -161,6 +169,49 @@ describe("useRoutineDay section completion", () => {
     act(() => result.current.press("outing.coat"));
     expect(result.current.completed).toBeNull();
     expect(result.current.derived.sections.outing.status).toBe("incomplete");
+  });
+});
+
+describe("useRoutineDay sound cues", () => {
+  it("cues the stamp sound when a press stamps a card", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("morning.wash"));
+    expect(cues).toEqual(["stamp"]);
+  });
+
+  it("cues nothing when a press takes a stamp back", async () => {
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("morning.wash"));
+    clock += 2000;
+    cues.length = 0;
+    act(() => result.current.press("morning.wash"));
+    expect(cues).toEqual([]);
+  });
+
+  it("cues the cheer after the stamp when a press fills the whole section", async () => {
+    const { result } = await setup(doneAll(DAY, ["outing"]).filter((event) => event.itemId !== "outing.coat"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.press("outing.coat"));
+    expect(cues).toEqual(["stamp", "cheer"]);
+  });
+
+  it("still records the press when the sound fails", async () => {
+    failCue = true;
+    const { result } = await setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(() => act(() => result.current.press("morning.wash"))).toThrow("sound broke");
+    await waitFor(() => expect(recorded).toHaveLength(1));
+    await waitFor(async () => expect((await loadToday(DAY)).events).toHaveLength(1));
+  });
+
+  it("cues nothing when a parent's not-today mark is what completes a section", async () => {
+    const { result } = await setup(doneAll(DAY, ["outing"]).filter((event) => event.itemId !== "outing.coat"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.toggleSkip("outing.coat"));
+    expect(result.current.completed).toBe("outing");
+    expect(cues).toEqual([]);
   });
 });
 

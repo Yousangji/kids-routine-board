@@ -8,6 +8,7 @@ import { sectionOfItem } from "@/lib/routine/catalog";
 import { currentDayConfig } from "@/lib/routine/dayConfig";
 import { deriveDay } from "@/lib/routine/deriveDay";
 import type { DayDerived, ItemEventKind, ItemId, RoutineEvent, SectionId } from "@/lib/routine/types";
+import type { SoundCue } from "@/lib/sound/boardSounds";
 import { usePressSaver, type SaveError } from "./usePressSaver";
 
 type Options = {
@@ -16,6 +17,8 @@ type Options = {
   readonly cooldownMs?: number;
   /** Called with every new press, e.g. to put it on the send queue. */
   readonly onRecord?: (event: RoutineEvent) => void | Promise<void>;
+  /** Called while the press is being handled, so a sound can start from the touch itself. */
+  readonly onCue?: (cue: SoundCue) => void;
 };
 
 export type RoutineDayApi = {
@@ -57,7 +60,7 @@ function mergeById(first: readonly RoutineEvent[], second: readonly RoutineEvent
  * (no waiting on storage or network), then stored on the device and handed to `onRecord`.
  */
 export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDayApi {
-  const { now = () => new Date(), newId = () => crypto.randomUUID(), cooldownMs = PRESS_COOLDOWN_MS, onRecord } = options;
+  const { now = () => new Date(), newId = () => crypto.randomUUID(), cooldownMs = PRESS_COOLDOWN_MS, onRecord, onCue } = options;
   const [view, setView] = useState<View>(() => emptyView(day));
   const eventsRef = useRef<readonly RoutineEvent[]>([]);
   const lastPressAt = useRef(new Map<ItemId, number>());
@@ -107,8 +110,14 @@ export function useRoutineDay(day: RoutineDay, options: Options = {}): RoutineDa
         return { ...base, events: eventsRef.current, completed: finished ? event.section : base.completed };
       });
       save(event);
+      // After the save has begun, so a sound that fails cannot cost the press. Only the child's own
+      // stamp makes a sound: taking one back, or a parent's mark, stays quiet.
+      if (event.kind === "done") {
+        onCue?.("stamp");
+        if (finished) onCue?.("cheer");
+      }
     },
-    [config, day, newId, now, save],
+    [config, day, newId, now, onCue, save],
   );
 
   const stateOf = useCallback(

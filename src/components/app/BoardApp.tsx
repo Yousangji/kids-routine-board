@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Board } from "@/components/board/Board";
 import { CompletionOverlay } from "@/components/history/CompletionOverlay";
 import { HistoryView } from "@/components/history/HistoryView";
@@ -15,6 +15,7 @@ import { useReading } from "@/hooks/useReading";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
 import { useRoutineDay } from "@/hooks/useRoutineDay";
 import { sharedReadingQueue } from "@/lib/client/readingQueue";
+import { createBoardSounds } from "@/lib/sound/boardSounds";
 import "./app.css";
 
 export function BoardApp() {
@@ -24,7 +25,8 @@ export function BoardApp() {
   const reading = useReading({ today: clock.day, onRecord: readingSync.record });
   const panel = usePanelData();
   const boardMode = useBoardMode();
-  const routine = useRoutineDay(clock.day, { onRecord: sync.record });
+  const [sounds] = useState(() => createBoardSounds());
+  const routine = useRoutineDay(clock.day, { onRecord: sync.record, onCue: sounds.play });
 
   const needsUnlock = sync.unauthorized || readingSync.unauthorized || panel.unauthorized;
 
