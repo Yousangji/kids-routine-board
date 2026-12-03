@@ -1,0 +1,29 @@
+src/components/month-calendar/DayRoutineSheet.tsx
+  s_249af2abe559b1::t_ae6e8dae130096 49-50
+src/components/month-calendar/DayDiary.tsx
+  s_249af2abe559b1::t_f09323c0173f23 29,38-41,67
+src/lib/api/diaryBatch.test.ts
+  s_249af2abe559b1::t_7684f675b4642c 30-45
+src/lib/api/diaryBatch.ts
+  s_249af2abe559b1::t_c9042cb17801fc 7-11,13-19
+src/lib/diary/draft.test.ts
+  s_249af2abe559b1::t_62c4e385b839ce 75,77
+src/lib/diary/draft.ts
+  s_249af2abe559b1::t_589371cef11e32 51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a1852b30f6310a54430ae84e3ecf55d46318d591",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
