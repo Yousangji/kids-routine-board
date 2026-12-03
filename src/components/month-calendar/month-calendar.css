@@ -219,7 +219,7 @@
   white-space: nowrap;
 }
 
-/* Gone by: crossed out corner to corner, the picture smaller and paler, the number struck through. */
+/* Gone by: the picture crossed out, smaller and paler. The cross stays under the number so the date still reads. */
 .calendar-day[data-when="past"] .calendar-day__picture,
 .calendar-day[data-when="past"] .calendar-day__title {
   opacity: 0.5;
@@ -231,14 +231,12 @@
 
 .calendar-day[data-when="past"] .calendar-day__number {
   color: var(--ink-soft);
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
 }
 
 .calendar-day[data-when="past"]::after {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 26px 8px 6px;
   pointer-events: none;
   background:
     linear-gradient(to top right, transparent calc(50% - 1.5px), var(--ink) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
