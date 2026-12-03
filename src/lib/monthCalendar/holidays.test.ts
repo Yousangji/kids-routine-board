@@ -105,4 +105,30 @@ describe("createHolidayCalendar", () => {
     await expect(sut.get()).rejects.toThrow("holidays_network");
     await expect(sut.get()).resolves.toHaveLength(1);
   });
+
+  it("keeps the last holidays it read when a later read fails", async () => {
+    const christmas = [specialDay("2026-12-25", "holiday", "크리스마스")];
+    const load = vi
+      .fn<() => Promise<readonly SpecialDay[]>>()
+      .mockResolvedValueOnce(christmas)
+      .mockRejectedValueOnce(new UpstreamError("holidays_network"));
+    const clock = { now: 0 };
+    const sut = calendar(load, clock);
+    await sut.get();
+    clock.now = 12 * HOUR_MS + 1;
+
+    const result = await sut.get();
+
+    expect(result).toEqual(christmas);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one read between calls that arrive together", async () => {
+    const load = vi.fn(async () => [specialDay("2026-12-25", "holiday", "크리스마스")]);
+    const sut = calendar(load, { now: 0 });
+
+    await Promise.all([sut.get(), sut.get()]);
+
+    expect(load).toHaveBeenCalledTimes(1);
+  });
 });

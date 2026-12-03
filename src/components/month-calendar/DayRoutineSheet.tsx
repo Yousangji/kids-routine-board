@@ -11,7 +11,7 @@ type Props = {
   readonly cell: MonthCell;
   /** The day as the board's own rules read it. Missing only for a day outside the history's weeks. */
   readonly derived: DayDerived | undefined;
-  /** Whether the records of the day have arrived: before they do, no item is called missed. */
+  /** Whether the records of the day have arrived: unless they have, no item is called missed. */
   readonly records: HistoryStatus;
   readonly onClose: () => void;
 };
@@ -37,7 +37,7 @@ export function DayRoutineSheet({ cell, derived, records, onClose }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const { date, weekday } = formatDayHeading(cell.day);
   const face = KIND_FACES[cell.kind];
-  const judged = records !== "loading" && cell.when === "past";
+  const judged = records === "ready" && cell.when === "past";
 
   useEffect(() => {
     panel.current?.focus();
