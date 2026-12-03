@@ -5,23 +5,29 @@ import { PARENT_MENU_HOLD_MS, ROUTINE } from "@/config/routine";
 import type { BoardModeApi } from "@/hooks/useBoardMode";
 import type { EventSync, SendSync } from "@/hooks/useEventSync";
 import type { PanelData } from "@/hooks/usePanelData";
-import type { ReadingApi } from "@/hooks/useReading";
 import type { RoutineDayApi } from "@/hooks/useRoutineDay";
+import type { SaveError } from "@/hooks/useRetrySaver";
 import { BOARD_MODES, type BoardMode } from "@/lib/board/boardMode";
-import type { ReadingEntry } from "@/lib/reading/types";
 import { recentErrorLines, type ErrorLine, type PanelProblem } from "@/lib/client/recentErrors";
 import "./parent-menu.css";
 
 type Props = {
   readonly routine: RoutineDayApi;
   readonly sync: EventSync;
-  /** The reading notes: their send queue and what is on screen, counted with the presses in "기기 상태". */
-  readonly reading: ReadingSide;
+  /** The other entry logs (reading, diary), counted with the presses in "기기 상태". */
+  readonly sides: readonly EntrySide[];
   readonly panel: PanelData;
   readonly boardMode: BoardModeApi;
 };
 
-type ReadingSide = { readonly sync: SendSync<ReadingEntry>; readonly api: Pick<ReadingApi, "unsaved" | "saveErrors"> };
+/** One entry log's share of "기기 상태": what waits to be sent, what is on screen but not yet saved, and its errors. */
+export type EntrySide = {
+  readonly sync: Pick<SendSync<never>, "pending" | "setAside" | "recentErrors">;
+  readonly unsaved: number;
+  readonly saveErrors: readonly SaveError[];
+};
+
+const sum = (sides: readonly EntrySide[], count: (side: EntrySide) => number): number => sides.reduce((total, side) => total + count(side), 0);
 
 const BUILD_VERSION = process.env.NEXT_PUBLIC_BUILD_VERSION ?? "unknown";
 
@@ -115,21 +121,21 @@ function BoardModeChoice({ boardMode }: { readonly boardMode: BoardModeApi }) {
 type DeviceFactsProps = {
   readonly routine: RoutineDayApi;
   readonly sync: EventSync;
-  readonly reading: ReadingSide;
+  readonly sides: readonly EntrySide[];
   readonly errors: readonly ErrorLine[];
 };
 
-function DeviceFacts({ routine, sync, reading, errors }: DeviceFactsProps) {
+function DeviceFacts({ routine, sync, sides, errors }: DeviceFactsProps) {
   return (
     <div className="parent-menu__group">
       <h3>기기 상태</h3>
       <dl className="parent-menu__facts">
         <dt>보내지 못한 누름</dt>
-        <dd data-testid="pending-count">{sync.pending + reading.sync.pending}개</dd>
+        <dd data-testid="pending-count">{sync.pending + sum(sides, (side) => side.sync.pending)}개</dd>
         <dt>저장되지 않은 누름</dt>
-        <dd data-testid="unsaved-count">{routine.unsaved + reading.api.unsaved}개</dd>
+        <dd data-testid="unsaved-count">{routine.unsaved + sum(sides, (side) => side.unsaved)}개</dd>
         <dt>따로 둔 기록</dt>
-        <dd data-testid="set-aside-count">{sync.setAside + reading.sync.setAside + routine.unreadable}개</dd>
+        <dd data-testid="set-aside-count">{sync.setAside + sum(sides, (side) => side.sync.setAside) + routine.unreadable}개</dd>
         <dt>최근 오류</dt>
         <dd data-testid="recent-errors">
           {errors.length ? (
@@ -156,7 +162,7 @@ function DeviceFacts({ routine, sync, reading, errors }: DeviceFactsProps) {
 }
 
 /** A small gear in the corner. Holding it for two seconds opens the menu, so a child's tap does nothing. */
-export function ParentMenu({ routine, sync, reading, panel, boardMode }: Props) {
+export function ParentMenu({ routine, sync, sides, panel, boardMode }: Props) {
   const [open, setOpen] = useState(false);
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -188,7 +194,10 @@ export function ParentMenu({ routine, sync, reading, panel, boardMode }: Props) 
     if (event.key === "Enter" && event.shiftKey) setOpen(true);
   };
 
-  const errors = recentErrorLines([...routine.saveErrors, ...reading.api.saveErrors, ...sync.recentErrors(), ...reading.sync.recentErrors()], panelProblems(panel));
+  const errors = recentErrorLines(
+    [...routine.saveErrors, ...sides.flatMap((side) => side.saveErrors), ...sync.recentErrors(), ...sides.flatMap((side) => side.sync.recentErrors())],
+    panelProblems(panel),
+  );
 
   return (
     <>
@@ -222,7 +231,7 @@ export function ParentMenu({ routine, sync, reading, panel, boardMode }: Props) 
 
             <div className="parent-menu__device">
               <BoardModeChoice boardMode={boardMode} />
-              <DeviceFacts routine={routine} sync={sync} reading={reading} errors={errors} />
+              <DeviceFacts routine={routine} sync={sync} sides={sides} errors={errors} />
             </div>
           </div>
         </div>

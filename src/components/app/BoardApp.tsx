@@ -78,7 +78,7 @@ export function BoardApp() {
             저장되지 않음 {routine.unsaved}개
           </p>
         ) : null}
-        <ParentMenu routine={routine} sync={sync} reading={{ sync: readingSync, api: reading }} panel={panel} boardMode={boardMode} />
+        <ParentMenu routine={routine} sync={sync} sides={[{ sync: readingSync, unsaved: reading.unsaved, saveErrors: reading.saveErrors }]} panel={panel} boardMode={boardMode} />
       </div>
     </main>
   );
