@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>어린이집 가는 날</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#5ec8e5" stroke="#5ec8e5" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="10" y="64" width="100" height="46" rx="4"/></g>
+  <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="6" y="55" width="108" height="9" rx="3"/><path d="M40 33 L60 17 L80 33 Z"/></g>
+  <g fill="#ffe14a" stroke="#ffe14a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="44" y="33" width="32" height="22" rx="2"/></g>
+  <g fill="#e2452b" stroke="#e2452b" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M60 4 L77 9.5 L60 15 Z"/></g>
+  <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><rect x="18" y="72" width="20" height="16" rx="2"/><rect x="82" y="72" width="20" height="16" rx="2"/><path d="M50 110 V90 Q50 80 60 80 Q70 80 70 90 V110 Z"/><circle cx="60" cy="44" r="8"/></g>
+  <g fill="#ffe14a" stroke="#ffe14a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M50 110 V90 Q50 80 60 80 Q70 80 70 90 V110 Z"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M60 17 V4" fill="none" stroke-width="3.2"/><path d="M60 44 V39 M60 44 L64 46" fill="none" stroke-width="2.6"/><path d="M28 72 V88 M18 80 H38 M92 72 V88 M82 80 H102" fill="none" stroke-width="2.6"/><circle cx="66" cy="96" r="2.6"/><path d="M4 110 H116" fill="none" stroke-width="4.5"/><g fill="none" stroke-width="3"><rect x="10" y="64" width="100" height="46" rx="4"/><circle cx="60" cy="44" r="8"/></g></g>
+  </g>
+</svg>

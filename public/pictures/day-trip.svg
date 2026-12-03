@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>여행 가는 날</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="12" y="44" width="96" height="62" rx="11"/></g>
+  <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><rect x="30" y="44" width="10" height="62"/><rect x="80" y="44" width="10" height="62"/><circle cx="60" cy="76" r="15"/></g>
+  <g fill="#2f7fc4" stroke="#2f7fc4" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="30" y="44" width="10" height="62"/><rect x="80" y="44" width="10" height="62"/></g>
+  <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><circle cx="60" cy="76" r="13"/></g>
+  <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><path d="M60 66.5 Q62.7 73.3 69.5 76 Q62.7 78.7 60 85.5 Q57.3 78.7 50.5 76 Q57.3 73.3 60 66.5 Z"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M44 44 V32 Q44 24 52 24 H68 Q76 24 76 32 V44" fill="none" stroke-width="6"/><path d="M12 62 H108" fill="none" stroke-width="3"/><circle cx="32" cy="111" r="4"/><circle cx="88" cy="111" r="4"/><g fill="none" stroke-width="3"><rect x="12" y="44" width="96" height="62" rx="11"/></g></g>
+  </g>
+</svg>

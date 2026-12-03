@@ -3,6 +3,7 @@
  * Run: npx tsx scripts/draw-pictures.ts, then node scripts/make-icons.mjs for the PNG icons.
  */
 import { writeFile } from "node:fs/promises";
+import { DAY_PICTURES } from "./pictures/dayPictures";
 import { MARK_PICTURES, SEAL_SHAPES } from "./pictures/markPictures";
 import { renderPicture, type Picture } from "./pictures/render";
 import { ROAD_PICTURES } from "./pictures/roadPictures";
@@ -18,7 +19,7 @@ const ICON: Picture = {
   ],
 };
 
-const pictures = [...ROUTINE_PICTURES, ...WEATHER_PICTURES, ...MARK_PICTURES, ...ROAD_PICTURES];
+const pictures = [...ROUTINE_PICTURES, ...WEATHER_PICTURES, ...MARK_PICTURES, ...DAY_PICTURES, ...ROAD_PICTURES];
 
 for (const picture of pictures) {
   await writeFile(new URL(`../public/pictures/${picture.file}`, import.meta.url), renderPicture(picture));

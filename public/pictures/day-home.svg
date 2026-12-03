@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>집에서 쉬는 날</title>
+  <defs><filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.75" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in"/>
+  </filter></defs>
+  <g style="isolation:isolate">
+  <g fill="#2fae6a" stroke="#2fae6a" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M10 62 L60 20 L110 62 Q110 66 106 66 H14 Q10 66 10 62 Z"/></g>
+  <g fill="#ff5fa8" stroke="#ff5fa8" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="22" y="66" width="76" height="44" rx="4"/></g>
+  <g fill="#fffdf7" stroke="#fffdf7" stroke-width="0"><rect x="80" y="30" width="14" height="22" rx="2"/><path d="M60 100 C42 88 46 76 54 76 Q60 76 60 82 Q60 76 66 76 C74 76 78 88 60 100 Z"/></g>
+  <g fill="#ff8a3d" stroke="#ff8a3d" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><rect x="80" y="30" width="14" height="22" rx="2"/></g>
+  <g fill="#e2452b" stroke="#e2452b" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)"><path d="M60 100 C42 88 46 76 54 76 Q60 76 60 82 Q60 76 66 76 C74 76 78 88 60 100 Z"/></g>
+  <g fill="#3d4f86" stroke="#3d4f86" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply" filter="url(#grain)" transform="translate(2.6 1.9)"><path d="M16 36 h11 l-11 13 h11" fill="none" stroke-width="3.8"/><path d="M34 18 h8 l-8 9 h8" fill="none" stroke-width="3"/><path d="M4 110 H116" fill="none" stroke-width="4.5"/><g fill="none" stroke-width="3"><path d="M10 62 L60 20 L110 62"/><rect x="22" y="66" width="76" height="44" rx="4"/></g></g>
+  </g>
+</svg>
