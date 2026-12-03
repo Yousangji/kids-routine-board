@@ -1,0 +1,25 @@
+src/components/dictation/dictationWords.ts
+  s_249af2abe559b1::t_a53ad67df389aa 1-12
+src/components/reading/ReadingForm.tsx
+  s_249af2abe559b1::t_b0f4a5e4ff126c 7-8
+src/lib/client/dictation.ts
+  s_249af2abe559b1::t_92b30732e408d1 1-2
+src/lib/reading/draft.ts
+  s_249af2abe559b1::t_c178ff37570d89 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c9d39e9e1f3e78bcf08b1080edcd64bfcb432ee6",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
