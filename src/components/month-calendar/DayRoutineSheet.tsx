@@ -101,6 +101,7 @@ export function DayRoutineSheet({ cell, derived, records, diary, onClose }: Prop
             닫기
           </button>
         </header>
+        {diary ? <DayDiary when={cell.when === "today" ? "today" : "past"} saved={diary.saved} onWrite={diary.onWrite} /> : null}
         {records === "loading" ? <p className="day-sheet__note" role="status">불러오는 중…</p> : null}
         {records === "failed" ? (
           <p className="day-sheet__note" role="status">
@@ -137,7 +138,6 @@ export function DayRoutineSheet({ cell, derived, records, diary, onClose }: Prop
             </section>
           ))}
         </div>
-        {diary ? <DayDiary when={cell.when === "today" ? "today" : "past"} saved={diary.saved} onWrite={diary.onWrite} /> : null}
       </div>
     </div>
   );
