@@ -1,0 +1,21 @@
+e2e/calendar.spec.ts
+  s_249af2abe559b1::t_356a3eeda22a14 1-164
+e2e/support/backend.ts
+  s_249af2abe559b1::t_bc00ac70b54c48 43-48,52-53,69,127-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d0c28f06eb8d12818f357748599400ab9b0dc51",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
