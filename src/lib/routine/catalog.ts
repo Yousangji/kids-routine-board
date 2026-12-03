@@ -24,3 +24,15 @@ export function sectionOfItem(id: ItemId): SectionId {
 export function itemIdsOf(section: SectionId): readonly ItemId[] {
   return ITEMS.filter((item) => item.section === section).map((item) => item.id);
 }
+
+export type ItemInfo = { readonly label: string; readonly picture: string | null };
+
+/**
+ * How to show an item id read back from history. An id the routine config no longer lists is named by the
+ * part after its section, with no picture: old days keep what they had, whatever the config says now.
+ */
+export function itemInfo(id: string): ItemInfo {
+  const item = BY_ID.get(id);
+  if (item) return { label: item.label, picture: item.picture };
+  return { label: id.slice(id.indexOf(".") + 1), picture: null };
+}

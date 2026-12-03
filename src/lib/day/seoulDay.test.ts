@@ -5,6 +5,7 @@ import {
   formatSeoulTime,
   asRoutineDay,
   monthOf,
+  shiftMonth,
   toCalendarDay,
   toRoutineDay,
   weekOf,
@@ -82,6 +83,25 @@ describe("monthOf", () => {
     const month = monthOf(asRoutineDay("2026-02-10"));
     expect(month.first).toBe("2026-02-01");
     expect(month.last).toBe("2026-02-28");
+  });
+});
+
+describe("shiftMonth", () => {
+  it("returns the first day of the month after the one containing the day", () => {
+    expect(shiftMonth(asRoutineDay("2026-11-25"), 1)).toBe("2026-12-01");
+  });
+
+  it("returns the first day of the month before", () => {
+    expect(shiftMonth(asRoutineDay("2026-03-31"), -1)).toBe("2026-02-01");
+  });
+
+  it("rolls over the year in both directions", () => {
+    expect(shiftMonth(asRoutineDay("2026-12-15"), 1)).toBe("2027-01-01");
+    expect(shiftMonth(asRoutineDay("2026-01-15"), -1)).toBe("2025-12-01");
+  });
+
+  it("stays on the first day of the same month for an offset of zero", () => {
+    expect(shiftMonth(asRoutineDay("2026-11-25"), 0)).toBe("2026-11-01");
   });
 });
 

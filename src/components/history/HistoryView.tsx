@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useHistory } from "@/hooks/useHistory";
 import { formatWeekSpan } from "@/lib/day/formatDay";
-import { monthOf, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
+import { monthOf, shiftMonth, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
 import type { RoutineEvent } from "@/lib/routine/types";
 import { MonthGrid } from "./MonthGrid";
 import { WeekGrid } from "./WeekGrid";
@@ -17,12 +17,6 @@ type Props = {
 };
 
 type Mode = "week" | "month";
-
-/** First day of the month `offset` months after the month containing `day`. */
-function shiftMonth(day: RoutineDay, offset: number): RoutineDay {
-  const date = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1 + offset, 1));
-  return date.toISOString().slice(0, 10) as RoutineDay;
-}
 
 export function HistoryView({ today, localEvents }: Props) {
   const [mode, setMode] = useState<Mode>("week");

@@ -90,6 +90,12 @@ export function monthOf(day: RoutineDay): { readonly first: RoutineDay; readonly
   return { first, last: addDays(asRoutineDay(formatUtcDay(nextMonthFirst.getTime())), -1) };
 }
 
+/** First day of the month `offset` months after the month containing `day`. */
+export function shiftMonth(day: RoutineDay, offset: number): RoutineDay {
+  const shifted = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1 + offset, 1));
+  return formatUtcDay(shifted.getTime()) as RoutineDay;
+}
+
 /** Every day from `from` to `to`, inclusive. */
 export function eachDay(from: RoutineDay, to: RoutineDay): readonly RoutineDay[] {
   const count = Math.round((utcMsOfDay(to) - utcMsOfDay(from)) / MS_PER_DAY) + 1;
