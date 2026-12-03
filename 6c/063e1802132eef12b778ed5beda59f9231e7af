@@ -1,0 +1,41 @@
+src/components/app/BoardApp.tsx
+  s_249af2abe559b1::t_05f7faa84d78f5 3,7,30-33,54-55
+src/components/app/app.css
+  s_249af2abe559b1::t_927c28035c5648 27
+src/components/board/SectionTabs.tsx
+  s_249af2abe559b1::t_8c49ae494666ea 1,13
+src/components/board/board.css
+  s_249af2abe559b1::t_e7cbbb0366aa74 30
+src/components/month-calendar/CalendarView.tsx
+  s_249af2abe559b1::t_e2d84ddabc045e 1-119
+src/components/month-calendar/DayRoutineSheet.tsx
+  s_249af2abe559b1::t_199d85ae00b07f 1-138
+src/components/month-calendar/MonthCalendarGrid.tsx
+  s_249af2abe559b1::t_84372f8295492e 1-57
+src/components/month-calendar/dayWords.ts
+  s_249af2abe559b1::t_de996f18605f73 1-29
+src/components/month-calendar/month-calendar.css
+  s_249af2abe559b1::t_de118c2acec29a 1-495
+src/config/routine.ts
+  s_249af2abe559b1::t_ff2fa7ace96dfb 66-71
+src/hooks/useRoutineClock.ts
+  s_249af2abe559b1::t_1f1c7551e8fc46 9
+src/styles/tokens.css
+  s_249af2abe559b1::t_2bc7ee9733206e 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6c063e1802132eef12b778ed5beda59f9231e7af",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
