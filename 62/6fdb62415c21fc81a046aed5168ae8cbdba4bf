@@ -1,0 +1,42 @@
+src/components/app/BoardApp.tsx
+  s_37214221e5d2f5::t_fab5034fe0b670 3,18,28-29
+src/lib/sound/voices.ts
+  s_37214221e5d2f5::t_c7efd0e947bb60 13-16,19-21
+  s_37214221e5d2f5::t_fab5034fe0b670 1-12,17-18,22-59,63-138
+  s_37214221e5d2f5::t_0117757b356de7 60-62
+src/lib/sound/boardSounds.test.ts
+  s_37214221e5d2f5::t_54ff3987bfb560 7,63-94
+  s_37214221e5d2f5::t_6f1277c3b78bdf 1-6,8-62,95-130
+src/hooks/useRoutineDay.test.ts
+  s_37214221e5d2f5::t_4acb5a0282eec7 194,196,210,212
+  s_37214221e5d2f5::t_6f1277c3b78bdf 17,49,175-193,195,197,207-209,211,213-215
+  s_37214221e5d2f5::t_54ff3987bfb560 19,31-34,51,198-206
+  s_37214221e5d2f5::t_44ee842c4cfbc4 216-217
+src/lib/sound/boardSounds.ts
+  s_37214221e5d2f5::t_fab5034fe0b670 1-16,18-25,27-51,60-63
+  s_37214221e5d2f5::t_a942961fdcc09e 17,26,52-59
+e2e/board.spec.ts
+  s_37214221e5d2f5::t_50e5302848220c 3,61-92
+  s_37214221e5d2f5::t_4e4b06643fc8c5 93-94
+e2e/support/sound.ts
+  s_37214221e5d2f5::t_50e5302848220c 1-41
+src/hooks/useRoutineDay.ts
+  s_37214221e5d2f5::t_fab5034fe0b670 11,20-21,63,115-118,120
+  s_37214221e5d2f5::t_cf34075fab4dac 113-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "626fdb62415c21fc81a046aed5168ae8cbdba4bf",
+  "prompts": {},
+  "sessions": {
+    "s_37214221e5d2f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92018405-e9c2-40f6-8ba8-51203cea4f04",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
