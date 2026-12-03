@@ -1,0 +1,33 @@
+src/hooks/useDiary.test.ts
+  s_249af2abe559b1::t_054d069ef908a7 1-180
+src/hooks/useDiary.ts
+  s_249af2abe559b1::t_b0d5a8e33af82a 1-110
+src/hooks/useDiaryDraft.test.ts
+  s_249af2abe559b1::t_92feb32826e185 1-94
+src/hooks/useDiaryDraft.ts
+  s_249af2abe559b1::t_555def92cbfb1b 1-47
+src/lib/client/diaryQueue.test.ts
+  s_249af2abe559b1::t_f987bd551260fd 1-77
+src/lib/client/diaryQueue.ts
+  s_249af2abe559b1::t_3cefa1965ffc95 1-14
+src/lib/client/diaryStore.test.ts
+  s_249af2abe559b1::t_dc77243544dec3 1-54
+src/lib/client/diaryStore.ts
+  s_249af2abe559b1::t_f1c3d8cf6618d0 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a5f94acb93af375a9d2a75fe453b91a7d7618289",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "unknown"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
