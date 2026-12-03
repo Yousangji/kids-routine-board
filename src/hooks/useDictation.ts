@@ -1,10 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { isDictationSupported, startDictation, type Dictation } from "@/lib/client/dictation";
+import { useCallback, useReducer } from "react";
 import { draftReducer, EMPTY_DRAFT, type DraftField, type DraftState } from "@/lib/reading/draft";
-
-const LANG = "ko-KR";
+import { useDictationSession } from "./useDictationSession";
 
 export type DictationApi = {
   readonly supported: boolean;
@@ -19,56 +17,32 @@ export type DictationApi = {
 /** The reading form's state, with the microphone wired to it. Listening ends when the screen goes away or is hidden. */
 export function useDictation(): DictationApi {
   const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT);
-  const [supported] = useState(isDictationSupported);
-  const session = useRef<Dictation | null>(null);
-
-  const cancel = useCallback(() => {
-    session.current?.cancel();
-    session.current = null;
-    dispatch({ type: "stop" });
-  }, []);
+  const stopped = useCallback(() => dispatch({ type: "stop" }), []);
+  const session = useDictationSession(stopped);
 
   const toggle = useCallback(
     (field: DraftField) => {
-      if (draft.listening === field && session.current) {
-        session.current.stop();
+      if (draft.listening === field && session.running()) {
+        session.stop();
         return;
       }
-      session.current?.cancel();
       dispatch({ type: "start", field });
-      // The tap handler calls this directly: Safari refuses to start speech from anywhere else.
-      session.current = startDictation({
-        lang: LANG,
+      session.start({
         onInterim: (text) => dispatch({ type: "interim", text }),
         onFinal: (text) => dispatch({ type: "final", text }),
         onProblem: (problem) => dispatch({ type: "problem", problem }),
-        onEnd: () => {
-          session.current = null;
-          dispatch({ type: "stop" });
-        },
+        onEnd: stopped,
       });
     },
-    [draft.listening],
+    [draft.listening, session, stopped],
   );
 
   const edit = useCallback((field: DraftField, text: string) => dispatch({ type: "edit", field, text }), []);
 
   const clear = useCallback(() => {
-    cancel();
+    session.cancel();
     dispatch({ type: "clear" });
-  }, [cancel]);
+  }, [session]);
 
-  useEffect(() => {
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") cancel();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      session.current?.cancel();
-      session.current = null;
-    };
-  }, [cancel]);
-
-  return { supported, draft, toggle, edit, clear };
+  return { supported: session.supported, draft, toggle, edit, clear };
 }
