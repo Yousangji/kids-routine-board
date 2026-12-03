@@ -113,4 +113,22 @@ export const DAY_PICTURES: readonly Picture[] = [
       },
     ],
   },
+  {
+    file: "day-diary.svg",
+    title: "일기 있음",
+    // a notebook page with lines of writing and a pencil leaning on it: this day has a diary
+    layers: [
+      { ink: "yellow", shapes: `<rect x="14" y="14" width="68" height="94" rx="8"/>` },
+      { ink: "orange", shapes: `<rect x="-9" y="-44" width="18" height="64" rx="3" transform="translate(84 66) rotate(32)"/>` },
+      { ink: "pink", shapes: `<rect x="-9" y="-56" width="18" height="14" rx="5" transform="translate(84 66) rotate(32)"/>` },
+      { ink: "paper", shapes: `<path d="M-9 20 H9 L0 42 Z" transform="translate(84 66) rotate(32)"/>` },
+      {
+        ink: "key",
+        shapes:
+          line("M26 38 H70 M26 54 H70 M26 70 H56", 3.6) +
+          keyline(`<rect x="14" y="14" width="68" height="94" rx="8"/>`, 3.4) +
+          keyline(`<path d="M-9 -56 H9 V20 L0 42 L-9 20 Z" transform="translate(84 66) rotate(32)" stroke-linejoin="round"/>`, 3),
+      },
+    ],
+  },
 ];

@@ -265,6 +265,16 @@
   color: var(--paper-sheet);
 }
 
+/* the mark of a day with a diary: under the date, clear of the picture and the name, and never faded with the day */
+.calendar-day__diary {
+  position: absolute;
+  top: 30px;
+  left: 6px;
+  z-index: 1;
+  width: clamp(20px, 30cqh, 30px);
+  height: clamp(20px, 30cqh, 30px);
+}
+
 .calendar-day__today {
   position: absolute;
   top: 2px;
@@ -292,11 +302,15 @@
 }
 
 .day-sheet__panel {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   width: min(100%, 780px);
   max-height: 100%;
+  /* if even the shrunk routine table and the diary box do not fit, the panel scrolls inside itself; the page never does */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: var(--space-4) var(--space-5) var(--space-5);
   border: 3px solid var(--ink);
   border-radius: var(--radius-card);
@@ -310,6 +324,7 @@
 }
 
 .day-sheet__head {
+  flex: none;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -380,6 +395,7 @@
 }
 
 .day-sheet__note {
+  flex: none;
   margin: 0;
   padding: var(--space-1) var(--space-3);
   border: 1.5px dashed var(--seal-text);
@@ -388,12 +404,16 @@
   font-size: var(--text-small);
 }
 
+/* the routine table gives way to the diary box: it shrinks and scrolls, so the box under it is always in view */
 .day-sheet__sections {
   display: grid;
+  flex: 1 1 auto;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
   gap: var(--space-4);
-  min-height: 0;
+  min-height: 160px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .day-sheet__section {
@@ -468,6 +488,44 @@
   background: var(--paper-shade);
   font-size: var(--text-caption);
   white-space: nowrap;
+}
+
+/* The diary box under the routine table. It borrows the reading form's text box, microphone and save button. */
+.day-diary {
+  flex: none;
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1.5px dashed var(--ink-hairline);
+}
+
+.day-diary__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+.day-diary .day-diary__input {
+  min-height: 0;
+  padding: var(--space-2) var(--space-4);
+  line-height: 1.4;
+  resize: none;
+}
+
+.day-diary .day-diary__save {
+  min-height: 56px;
+  font-size: var(--text-label);
+}
+
+.day-diary__saved {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.day-diary__saved:empty {
+  display: none;
 }
 
 @keyframes sheet-fade {

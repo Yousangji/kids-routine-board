@@ -1,5 +1,6 @@
 import { formatDayHeading } from "@/lib/day/formatDay";
 import type { DayKind, MonthCell } from "@/lib/monthCalendar/types";
+import { DIARY_SPOKEN } from "./diaryWords";
 
 type KindFace = {
   readonly picture: string;
@@ -22,8 +23,8 @@ export const KIND_ORDER = ["daycare", "weekend", "holiday", "trip"] as const sat
 
 const WHEN_WORDS: Readonly<Record<MonthCell["when"], string | null>> = { past: "지난 날", today: "오늘", future: null };
 
-/** "12월 25일 금요일, 크리스마스, 쉬는 날": the day, its name if it has one, what it is, and whether it is gone by or today. */
-export function dayLabel(cell: MonthCell): string {
+/** "12월 25일 금요일, 크리스마스, 쉬는 날": the day, its name if it has one, what it is, whether it is gone by or today, and whether it has a diary. */
+export function dayLabel(cell: MonthCell, hasDiary = false): string {
   const { date, weekday } = formatDayHeading(cell.day);
-  return [`${date} ${weekday}`, cell.title, KIND_FACES[cell.kind].spoken, WHEN_WORDS[cell.when]].filter(Boolean).join(", ");
+  return [`${date} ${weekday}`, cell.title, KIND_FACES[cell.kind].spoken, WHEN_WORDS[cell.when], hasDiary ? DIARY_SPOKEN : null].filter(Boolean).join(", ");
 }

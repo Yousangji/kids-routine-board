@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Board } from "@/components/board/Board";
 import { CompletionOverlay } from "@/components/history/CompletionOverlay";
 import { HistoryView } from "@/components/history/HistoryView";
-import { CalendarView } from "@/components/month-calendar/CalendarView";
+import { CalendarView, NO_DIARY_HEALTH, type DiaryHealth } from "@/components/month-calendar/CalendarView";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { ParentMenu } from "@/components/parent-menu/ParentMenu";
 import { SidePanel } from "@/components/side-panel/SidePanel";
@@ -15,6 +15,7 @@ import { usePanelData } from "@/hooks/usePanelData";
 import { useReading } from "@/hooks/useReading";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
 import { useRoutineDay } from "@/hooks/useRoutineDay";
+import { sharedDiaryQueue } from "@/lib/client/diaryQueue";
 import { sharedReadingQueue } from "@/lib/client/readingQueue";
 import { createBoardSounds } from "@/lib/sound/boardSounds";
 import "./app.css";
@@ -23,6 +24,7 @@ export function BoardApp() {
   const clock = useRoutineClock();
   const sync = useEventSync();
   const readingSync = useSendSync(sharedReadingQueue);
+  const diarySync = useSendSync(sharedDiaryQueue);
   const reading = useReading({ today: clock.day, onRecord: readingSync.record });
   const panel = usePanelData();
   const boardMode = useBoardMode();
@@ -31,8 +33,10 @@ export function BoardApp() {
 
   const [calendarLocked, setCalendarLocked] = useState(false);
   const lockFromCalendar = useCallback(() => setCalendarLocked(true), []);
+  // The diary box lives in the calendar; the parent menu hears how its saving goes through here.
+  const [diaryHealth, setDiaryHealth] = useState<DiaryHealth>(NO_DIARY_HEALTH);
 
-  const needsUnlock = sync.unauthorized || readingSync.unauthorized || panel.unauthorized || calendarLocked;
+  const needsUnlock = sync.unauthorized || readingSync.unauthorized || diarySync.unauthorized || panel.unauthorized || calendarLocked;
 
   useEffect(() => {
     if (needsUnlock) window.location.replace("/unlock");
@@ -54,7 +58,13 @@ export function BoardApp() {
         {clock.tab === "history" ? (
           <HistoryView today={clock.day} localEvents={routine.events} />
         ) : clock.tab === "calendar" ? (
-          <CalendarView today={clock.day} localEvents={routine.events} onUnauthorized={lockFromCalendar} />
+          <CalendarView
+            today={clock.day}
+            localEvents={routine.events}
+            onUnauthorized={lockFromCalendar}
+            onRecordDiary={diarySync.record}
+            onDiaryHealth={setDiaryHealth}
+          />
         ) : clock.tab === "reading" ? (
           <ReadingView reading={reading} today={clock.day} />
         ) : boardMode.ready ? (
@@ -78,7 +88,16 @@ export function BoardApp() {
             저장되지 않음 {routine.unsaved}개
           </p>
         ) : null}
-        <ParentMenu routine={routine} sync={sync} sides={[{ sync: readingSync, unsaved: reading.unsaved, saveErrors: reading.saveErrors }]} panel={panel} boardMode={boardMode} />
+        <ParentMenu
+          routine={routine}
+          sync={sync}
+          sides={[
+            { sync: readingSync, unsaved: reading.unsaved, saveErrors: reading.saveErrors },
+            { sync: diarySync, ...diaryHealth },
+          ]}
+          panel={panel}
+          boardMode={boardMode}
+        />
       </div>
     </main>
   );

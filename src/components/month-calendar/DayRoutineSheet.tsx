@@ -5,6 +5,7 @@ import { formatDayHeading } from "@/lib/day/formatDay";
 import type { MonthCell } from "@/lib/monthCalendar/types";
 import { itemInfo } from "@/lib/routine/catalog";
 import type { DayDerived, ItemState } from "@/lib/routine/types";
+import { DayDiary } from "./DayDiary";
 import { KIND_FACES } from "./dayWords";
 
 type Props = {
@@ -13,10 +14,13 @@ type Props = {
   readonly derived: DayDerived | undefined;
   /** Whether the records of the day have arrived: unless they have, no item is called missed. */
   readonly records: HistoryStatus;
+  /** The day's diary box: absent for a day that cannot take a diary (one still to come). */
+  readonly diary: { readonly saved: string; readonly onWrite: (text: string) => boolean } | null;
   readonly onClose: () => void;
 };
 
-const FOCUSABLE = "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
+/** What Tab can land on: a disabled button (the diary's "남기기" before anything is written) cannot be the end of the round. */
+const FOCUSABLE = "button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
 function ItemMark({ state, missed }: { readonly state: ItemState; readonly missed: boolean }) {
   if (state === "done") {
@@ -32,7 +36,7 @@ function ItemMark({ state, missed }: { readonly state: ItemState; readonly misse
  * One day's routine table over the calendar: a block per part of the day, each item with its picture and
  * what became of it. The dialog takes the focus when it opens; the calendar gives it back to the day that was tapped.
  */
-export function DayRoutineSheet({ cell, derived, records, onClose }: Props) {
+export function DayRoutineSheet({ cell, derived, records, diary, onClose }: Props) {
   const headingId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const { date, weekday } = formatDayHeading(cell.day);
@@ -132,6 +136,7 @@ export function DayRoutineSheet({ cell, derived, records, onClose }: Props) {
             </section>
           ))}
         </div>
+        {diary ? <DayDiary when={cell.when === "today" ? "today" : "past"} saved={diary.saved} onWrite={diary.onWrite} /> : null}
       </div>
     </div>
   );

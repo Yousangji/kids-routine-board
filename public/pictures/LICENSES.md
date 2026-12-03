@@ -42,7 +42,8 @@ node scripts/make-icons.mjs   # only when the icon changed
 | `day-home.svg` | a snug house with a heart in its window and a sleepy Z (집에서 쉬는 날) |
 | `day-holiday.svg` | a red calendar leaf with a happy star (빨간 날) |
 | `day-trip.svg` | a suitcase with straps and a sticker (여행 가는 날) |
-| `mic.svg` | microphone on a stand, for dictating the reading note |
+| `day-diary.svg` | a notebook page with lines of writing and a pencil, marking a day that has a diary |
+| `mic.svg` | microphone on a stand, for dictating the reading note and the diary |
 | `weather-clear.svg`, `weather-partly.svg`, `weather-cloudy.svg`, `weather-fog.svg`, `weather-rain.svg`, `weather-snow.svg`, `weather-thunder.svg` | the day's sky |
 | `weather-umbrella.svg` | umbrella |
 | `weather-coat.svg` | thick padded coat with a hood |

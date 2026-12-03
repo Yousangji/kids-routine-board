@@ -1,16 +1,19 @@
 import type { CSSProperties } from "react";
+import type { RoutineDay } from "@/lib/day/seoulDay";
 import type { MonthCell } from "@/lib/monthCalendar/types";
 import { dayLabel, KIND_FACES } from "./dayWords";
 
 type Props = {
   readonly weeks: readonly (readonly MonthCell[])[];
   readonly label: string;
+  /** The days that have a diary, each with its text. */
+  readonly diaries: ReadonlyMap<RoutineDay, string>;
   readonly onOpen: (cell: MonthCell) => void;
 };
 
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
 
-function DayButton({ cell, onOpen }: { readonly cell: MonthCell; readonly onOpen: Props["onOpen"] }) {
+function DayButton({ cell, hasDiary, onOpen }: { readonly cell: MonthCell; readonly hasDiary: boolean; readonly onOpen: Props["onOpen"] }) {
   const face = KIND_FACES[cell.kind];
   return (
     <button
@@ -20,7 +23,8 @@ function DayButton({ cell, onOpen }: { readonly cell: MonthCell; readonly onOpen
       data-day={cell.day}
       data-kind={cell.kind}
       data-when={cell.when}
-      aria-label={dayLabel(cell)}
+      data-diary={hasDiary ? "true" : undefined}
+      aria-label={dayLabel(cell, hasDiary)}
       aria-current={cell.when === "today" ? "date" : undefined}
       onClick={() => onOpen(cell)}
     >
@@ -33,6 +37,10 @@ function DayButton({ cell, onOpen }: { readonly cell: MonthCell; readonly onOpen
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="calendar-day__picture" src={face.picture} alt="" width={56} height={56} draggable={false} />
       {cell.title ? <span className="calendar-day__title">{cell.title}</span> : null}
+      {hasDiary ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="calendar-day__diary" src="/pictures/day-diary.svg" alt="" width={30} height={30} draggable={false} />
+      ) : null}
     </button>
   );
 }
@@ -41,7 +49,7 @@ function DayButton({ cell, onOpen }: { readonly cell: MonthCell; readonly onOpen
  * The month as a grid of day buttons. The names of the weekdays are for the parent, so a screen reader skips
  * them: every button says its own date and weekday. Days of the neighbouring months are left blank.
  */
-export function MonthCalendarGrid({ weeks, label, onOpen }: Props) {
+export function MonthCalendarGrid({ weeks, label, diaries, onOpen }: Props) {
   return (
     <div className="calendar-grid" role="group" aria-label={label} data-testid="calendar-grid" style={{ "--weeks": weeks.length } as CSSProperties}>
       {WEEKDAYS.map((name, column) => (
@@ -50,7 +58,7 @@ export function MonthCalendarGrid({ weeks, label, onOpen }: Props) {
         </span>
       ))}
       {weeks.flat().map((cell) =>
-        cell.inMonth ? <DayButton key={cell.day} cell={cell} onOpen={onOpen} /> : <span key={cell.day} className="calendar-grid__blank" aria-hidden="true" />,
+        cell.inMonth ? <DayButton key={cell.day} cell={cell} hasDiary={diaries.has(cell.day)} onOpen={onOpen} /> : <span key={cell.day} className="calendar-grid__blank" aria-hidden="true" />,
       )}
     </div>
   );
