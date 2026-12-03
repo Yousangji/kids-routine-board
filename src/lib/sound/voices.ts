@@ -10,22 +10,34 @@ const APPLAUSE_S = 3.2;
 const CLAPS = 240;
 const CROWD_VOICES = 7;
 
+const THUMP_PEAK = 1.4;
+const THUMP_HOLD_S = 0.14;
+const KNOCK_GAIN = 0.8;
+
+/** One falling tone of the drum: loud at once, still strong through the hold, then gone. */
+function drumTone(context: BaseAudioContext, out: AudioNode, at: number, from: number, to: number, peak: number): void {
+  const tone = context.createOscillator();
+  tone.type = "triangle";
+  tone.frequency.setValueAtTime(from, at);
+  tone.frequency.exponentialRampToValueAtTime(to, at + 0.16);
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(peak, at + 0.005);
+  gain.gain.exponentialRampToValueAtTime(peak * 0.6, at + THUMP_HOLD_S);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + THUMP_S);
+  tone.connect(gain).connect(out);
+  tone.start(at);
+  tone.stop(at + THUMP_S);
+}
+
 /**
  * 쿵: a low drum whose pitch falls as it fades, with a short dull knock on top for the wood hitting paper.
- * A triangle wave that stays above 85Hz, because a tablet's small speakers play almost nothing below that.
+ * A triangle wave that stays above 85Hz, because a tablet's small speakers play almost nothing below that;
+ * the same tone an octave up carries most of the loudness on those speakers.
  */
 export function thump(context: BaseAudioContext, out: AudioNode, at: number): void {
-  const body = context.createOscillator();
-  body.type = "triangle";
-  body.frequency.setValueAtTime(230, at);
-  body.frequency.exponentialRampToValueAtTime(85, at + 0.16);
-  const bodyGain = context.createGain();
-  bodyGain.gain.setValueAtTime(0.0001, at);
-  bodyGain.gain.exponentialRampToValueAtTime(1, at + 0.005);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + THUMP_S);
-  body.connect(bodyGain).connect(out);
-  body.start(at);
-  body.stop(at + THUMP_S);
+  drumTone(context, out, at, 230, 85, THUMP_PEAK);
+  drumTone(context, out, at, 460, 170, THUMP_PEAK * 0.5);
 
   const knockLength = Math.ceil(context.sampleRate * 0.04);
   const knockBuffer = context.createBuffer(1, knockLength, context.sampleRate);
@@ -37,7 +49,7 @@ export function thump(context: BaseAudioContext, out: AudioNode, at: number): vo
   dull.type = "lowpass";
   dull.frequency.value = 900;
   const knockGain = context.createGain();
-  knockGain.gain.value = 0.6;
+  knockGain.gain.value = KNOCK_GAIN;
   knock.connect(dull).connect(knockGain).connect(out);
   knock.start(at);
 }
