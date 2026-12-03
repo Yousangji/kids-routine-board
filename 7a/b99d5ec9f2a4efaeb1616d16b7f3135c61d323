@@ -1,0 +1,37 @@
+src/lib/monthCalendar/buildMonthCells.test.ts
+  s_249af2abe559b1::t_32dcf24523b35c 1-93
+src/lib/monthCalendar/buildMonthCells.ts
+  s_249af2abe559b1::t_523286da82db7d 1-47
+src/lib/monthCalendar/familyDays.test.ts
+  s_249af2abe559b1::t_1ed9f1cc0788ac 1-74
+src/lib/monthCalendar/familyDays.ts
+  s_249af2abe559b1::t_a20037a374b4b4 1-53
+src/lib/monthCalendar/nextSpecialDay.test.ts
+  s_249af2abe559b1::t_fbc500983235ab 1-84
+src/lib/monthCalendar/nextSpecialDay.ts
+  s_249af2abe559b1::t_6e8302f423d827 1-33
+src/lib/monthCalendar/parseHolidayIcs.test.ts
+  s_249af2abe559b1::t_38d06d2356978d 1-106
+src/lib/monthCalendar/parseHolidayIcs.ts
+  s_249af2abe559b1::t_dcb22108b2ff3b 1-67
+src/lib/monthCalendar/testing.ts
+  s_249af2abe559b1::t_da88fb2a11c9af 1-38
+src/lib/monthCalendar/types.ts
+  s_249af2abe559b1::t_daded77f1c79f1 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7ab99d5ec9f2a4efaeb1616d16b7f3135c61d323",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
