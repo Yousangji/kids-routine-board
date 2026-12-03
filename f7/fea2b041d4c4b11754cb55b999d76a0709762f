@@ -1,0 +1,23 @@
+src/components/month-calendar/DayRoutineSheet.tsx
+  s_249af2abe559b1::t_2896f08c17f501 14,40
+src/lib/monthCalendar/holidays.test.ts
+  s_249af2abe559b1::t_3f042ac0fb59d9 108-133
+src/lib/monthCalendar/holidays.ts
+  s_249af2abe559b1::t_f5ddcfd790ee44 2,14-19,26,46-50,53-57,60,62-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f7fea2b041d4c4b11754cb55b999d76a0709762f",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
