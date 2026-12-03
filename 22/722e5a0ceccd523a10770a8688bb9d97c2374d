@@ -1,0 +1,27 @@
+src/components/history/HistoryView.tsx
+  s_249af2abe559b1::t_fd455e068cc149 6
+src/lib/day/seoulDay.test.ts
+  s_249af2abe559b1::t_494c6652d5e6a8 8,89-107
+src/lib/day/seoulDay.ts
+  s_249af2abe559b1::t_ec64b0cf92ad0d 93-98
+src/lib/routine/catalog.test.ts
+  s_249af2abe559b1::t_5e242b880907e5 1-20
+src/lib/routine/catalog.ts
+  s_249af2abe559b1::t_3723c409b24ba3 27-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "22722e5a0ceccd523a10770a8688bb9d97c2374d",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
