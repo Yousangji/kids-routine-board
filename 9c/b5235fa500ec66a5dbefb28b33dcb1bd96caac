@@ -1,0 +1,45 @@
+db/migrations/004_diary.sql
+  s_249af2abe559b1::t_53d729e23e89a3 1-14
+src/app/api/diary/route.test.ts
+  s_249af2abe559b1::t_49f640acec1904 1-84
+src/app/api/diary/route.ts
+  s_249af2abe559b1::t_39d372837ffe87 1-28
+src/lib/api/contracts.ts
+  s_249af2abe559b1::t_5e210f790f751d 3,16-17,61
+src/lib/api/diaryBatch.test.ts
+  s_249af2abe559b1::t_8f4d8782e2c1eb 1-75
+src/lib/api/diaryBatch.ts
+  s_249af2abe559b1::t_c1c7bc62242634 1-10
+src/lib/api/diarySchemas.ts
+  s_249af2abe559b1::t_9404c4170d632e 1-12
+src/lib/api/entryBatch.ts
+  s_249af2abe559b1::t_68c0d0fb6c89c9 1-36
+src/lib/api/readingBatch.ts
+  s_249af2abe559b1::t_b5d812a5b62ac1 2,5,7,9
+src/lib/db/diaryRepository.test.ts
+  s_249af2abe559b1::t_365c91033784c1 1-88
+src/lib/db/diaryRepository.ts
+  s_249af2abe559b1::t_25eb5876e66f4d 1-58
+src/lib/diary/derive.test.ts
+  s_249af2abe559b1::t_5ec178af82395c 42-43
+src/lib/diary/testing.ts
+  s_249af2abe559b1::t_8cff6522dafe9a 8
+src/proxy.test.ts
+  s_249af2abe559b1::t_8cb4e6f022d359 38-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9cb5235fa500ec66a5dbefb28b33dcb1bd96caac",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "unknown"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
