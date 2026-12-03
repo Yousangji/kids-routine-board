@@ -40,9 +40,17 @@ export type WeatherData = {
   fetchedAt: string;
 };
 
+export type DaysData = {
+  days: { day: string; kind: "holiday" | "trip"; title: string }[];
+  holidaysRead: boolean;
+  fetchedAt: string;
+};
+
 export type Backend = {
   events: StoredEvent[];
   calendar: Panel<CalendarData>;
+  /** The holidays and trips the days function lists; only those inside the range asked for go out. */
+  days: Panel<DaysData>;
   weather: Panel<WeatherData>;
   postCount: number;
   /** What the reading function holds, and every body posted to it (in order). */
@@ -58,6 +66,7 @@ export function createBackend(overrides: Partial<Backend> = {}): Backend {
   return {
     events: [],
     calendar: { kind: "ok", data: { events: [], fetchedAt: FETCHED_AT } },
+    days: { kind: "ok", data: { days: [], holidaysRead: true, fetchedAt: FETCHED_AT } },
     weather: {
       kind: "ok",
       data: {
@@ -115,4 +124,12 @@ export async function installBackend(context: BrowserContext, backend: Backend):
   });
   await context.route("**/api/calendar", (route) => route.fulfill(answer(backend.calendar)));
   await context.route("**/api/weather", (route) => route.fulfill(answer(backend.weather)));
+  await context.route("**/api/days**", (route) => {
+    const { days } = backend;
+    if (days.kind === "fail") return route.fulfill(fail(days.status, days.code));
+    const query = new URL(route.request().url()).searchParams;
+    const from = query.get("from") ?? "";
+    const to = query.get("to") ?? "";
+    return route.fulfill(ok({ ...days.data, days: days.data.days.filter((entry) => entry.day >= from && entry.day <= to) }));
+  });
 }
