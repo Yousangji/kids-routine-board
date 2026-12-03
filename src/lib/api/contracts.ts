@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { pm25Levels, weatherConditions } from "@/lib/weather/conditions";
 import { recordedReadingEntrySchema } from "./readingSchemas";
-import { recordedDayConfigSchema, recordedEventSchema } from "./schemas";
+import { calendarDaySchema, recordedDayConfigSchema, recordedEventSchema } from "./schemas";
 
 /** What the server functions answer, as the screens parse it. */
 
@@ -23,6 +23,14 @@ export const calendarReplySchema = z.object({
   ),
   /** How many configured calendars could not be read. Added later: a reply without it means "all read". */
   unreadCalendars: z.number().int().nonnegative().default(0),
+  fetchedAt: z.iso.datetime({ offset: true }),
+});
+
+export const daysReplySchema = z.object({
+  /** Holidays and the family's trips inside the range asked for, one entry per day, in day order. */
+  days: z.array(z.object({ day: calendarDaySchema, kind: z.enum(["holiday", "trip"]), title: z.string() })),
+  /** False when the public holidays could not be read: the trips are still listed, the holidays may be missing. */
+  holidaysRead: z.boolean(),
   fetchedAt: z.iso.datetime({ offset: true }),
 });
 
@@ -49,6 +57,7 @@ export type EventsReply = z.output<typeof eventsReplySchema>;
 export type ReadingReply = z.output<typeof readingReplySchema>;
 export type CalendarReply = z.output<typeof calendarReplySchema>;
 export type WeatherReply = z.output<typeof weatherReplySchema>;
+export type DaysReply = z.output<typeof daysReplySchema>;
 export type TodayEvent = CalendarReply["events"][number];
 export type WeatherPictureId = (typeof weatherPictureIds)[number];
 export type { Pm25Level, WeatherCondition } from "@/lib/weather/conditions";

@@ -8,7 +8,7 @@
 
 - Next.js 16 (App Router), TypeScript 엄격 모드, pnpm 9
 - 누름과 독서 기록은 기기(IndexedDB)에 먼저 쌓이고, 서버가 받았다고 답한 것만 지운다. 서버나 네트워크가 막혀도 버튼은 동작한다.
-- 서버 함수: `/api/unlock`, `/api/events`, `/api/reading`, `/api/calendar`, `/api/weather`. `/api/unlock`을 뺀 모든 `/api/*`는 `src/proxy.ts`에서 쿠키를 확인한다.
+- 서버 함수: `/api/unlock`, `/api/events`, `/api/reading`, `/api/calendar`, `/api/weather`, `/api/days`. `/api/unlock`을 뺀 모든 `/api/*`는 `src/proxy.ts`에서 쿠키를 확인한다.
 - 기록 저장소: Supabase의 Postgres (SQL로 직접 연결, 드라이버는 `postgres`)
 - 화면 파일은 서비스 워커(`@serwist/next`)가 기기에 저장해 네트워크 없이도 보드를 띄운다.
 - 그림: 이 프로젝트용으로 그린 리소 인쇄풍 그림 한 벌(`scripts/draw-pictures.ts`가 생성). 글꼴: 주아체·고운돋움(OFL, 빌드 때 `next/font`로 내려받아 자체 제공). 자세한 내용은 [`public/pictures/LICENSES.md`](public/pictures/LICENSES.md).
@@ -53,8 +53,23 @@ pnpm dev                       # http://localhost:3000
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | 서비스 계정 키 JSON 전체를 한 줄로 (예: `jq -c . key.json`). |
 | `GOOGLE_CALENDAR_ID` | 읽을 캘린더의 ID. 여러 개면 쉼표로 구분한다 (예: `a@gmail.com,b@group.calendar.google.com`). |
 | `DATABASE_URL` | Supabase 연결 풀 주소 (아래). |
+| `FAMILY_DAYS` | 선택. 달력 탭에 "여행 가는 날"로 나올 가족의 날을 적은 JSON (아래 "달력 탭"). 비워 두면 여행은 없다. |
 
 빠진 값이 있으면 서버 로그에 어느 변수인지 이름만 남고, 응답에는 사유 코드(`server_misconfigured`, `not_configured`)만 나간다. 값은 어디에도 출력하지 않는다.
+
+## 달력 탭
+
+달력 탭은 한 달을 한눈에 보여 준다. 어린이집 가는 날, 집에서 쉬는 날(주말), 빨간 날(공휴일), 여행 가는 날이 서로 다른 그림이고, 지난 날은 가위표가 그어지고 오늘은 굵은 테두리로 나온다. 날짜를 누르면 그날의 루틴표가 열린다.
+
+- **빨간 날**은 자동으로 온다. 구글의 대한민국 공휴일 공개 캘린더(ICS)를 서버가 읽어 12시간 동안 기억한다. 열쇠도 공유 설정도 필요 없다. 읽지 못하면 달력은 그대로 뜨고 "빨간 날을 가져오지 못했어요"만 나온다. 대체공휴일은 구글이 붙인 이름("쉬는 날 …") 그대로 나온다.
+- **여행 가는 날**은 `FAMILY_DAYS`에 적는다. 값은 한 줄 JSON이다.
+
+  ```json
+  [{"from":"2026-12-12","to":"2026-12-13","title":"바다 여행"},{"from":"2027-01-09","title":"산 여행"}]
+  ```
+
+  `from`부터 `to`까지(`to`를 빼면 하루)가 모두 여행 가는 날이 된다. 항목은 100개까지, 한 항목은 31일까지, 제목은 40자까지다. 형식이 틀리면 서버 로그에 `[days] FAMILY_DAYS is not valid`만 남고(값은 남기지 않는다) 여행만 빠진다. 빨간 날에는 영향이 없다.
+- 로컬에서는 `.env.local`에 `FAMILY_DAYS='[...]'`를 한 줄로 넣고 `pnpm dev`를 다시 켠다. Vercel에서는 Project Settings > Environment Variables에 같은 이름으로 넣고 다시 배포한다. 가족의 날은 개인 정보이므로 저장소, 테스트, 문서에 적지 않는다.
 
 ## 구글 캘린더 연결 (서비스 계정)
 

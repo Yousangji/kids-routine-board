@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addDays, asRoutineDay, toRoutineDay, type RoutineDay } from "@/lib/day/seoulDay";
+import { addDays, asCalendarDay, asRoutineDay, toRoutineDay, type RoutineDay } from "@/lib/day/seoulDay";
 import { isSectionId, SECTION_IDS } from "@/lib/routine/catalog";
 import type { RecordedItemId, SectionId } from "@/lib/routine/types";
 
@@ -23,6 +23,7 @@ const dayText = z
   }, "not a real day");
 
 export const routineDaySchema = dayText.transform((value) => asRoutineDay(value));
+export const calendarDaySchema = dayText.transform((value) => asCalendarDay(value));
 
 const sectionIdSchema = z.custom<SectionId>((value) => typeof value === "string" && isSectionId(value));
 
