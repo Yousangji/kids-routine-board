@@ -1,0 +1,27 @@
+src/lib/client/entryQueue.ts
+  s_249af2abe559b1::t_1315d249716fdb 1-71
+src/lib/client/entryStore.ts
+  s_249af2abe559b1::t_0dfcd056d5ef97 1-65
+src/lib/client/readingQueue.ts
+  s_249af2abe559b1::t_c6dc5ee950fc18 3-4,10
+src/lib/client/readingStore.ts
+  s_249af2abe559b1::t_42a370b1ba7a87 2,4,6,8,11,13-14
+src/lib/reading/derive.ts
+  s_249af2abe559b1::t_bd60312a73aa33 31-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "80c28289ec6e05aaad3030df63220cc479335605",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

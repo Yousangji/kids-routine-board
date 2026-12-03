@@ -1,0 +1,21 @@
+e2e/diary.spec.ts
+  s_249af2abe559b1::t_b98073589175c6 1-263
+e2e/support/backend.ts
+  s_249af2abe559b1::t_00fd24bcaafe5b 24-25,63-67,92-94,135-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b333076f812d0eb839e50ba21074f908ae845b83",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "unknown"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

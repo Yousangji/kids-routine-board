@@ -1,0 +1,39 @@
+public/pictures/LICENSES.md
+  s_249af2abe559b1::t_0b904665872d78 45-46
+public/pictures/day-diary.svg
+  s_249af2abe559b1::t_ec77d3793bd2b3 1-15
+scripts/pictures/dayPictures.ts
+  s_249af2abe559b1::t_753f6bf136fb69 116-133
+src/components/app/BoardApp.tsx
+  s_249af2abe559b1::t_efb008c18a13a1 7,18,27,36-37,39,61-67,91-100
+src/components/month-calendar/CalendarView.tsx
+  s_249af2abe559b1::t_0003f7061b05b7 4,8-9,24-27,30-33,51,63,74,79-84,131-136,139-147
+src/components/month-calendar/DayDiary.tsx
+  s_249af2abe559b1::t_4236e88e79d399 1-116
+src/components/month-calendar/DayRoutineSheet.tsx
+  s_249af2abe559b1::t_69b1896a63645f 8,17-18,22-23,39,139
+src/components/month-calendar/MonthCalendarGrid.tsx
+  s_249af2abe559b1::t_3c57d73a70ae22 2,9-10,16,26-27,40-43,52,61
+src/components/month-calendar/dayWords.ts
+  s_249af2abe559b1::t_84c5493e90b5e6 3,26-27,29
+src/components/month-calendar/diaryWords.ts
+  s_249af2abe559b1::t_4f8c9382d181f9 1-15
+src/components/month-calendar/month-calendar.css
+  s_249af2abe559b1::t_fe40665a2e017a 268-277,305-306,310-313,327,398,407,410,412,414,416,493-530
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "221ecd2b4768c2d766c7cb0c7206118832642f7e",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "unknown"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

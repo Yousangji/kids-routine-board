@@ -1,0 +1,21 @@
+src/components/app/BoardApp.tsx
+  s_249af2abe559b1::t_dce5effe6b67f4 81
+src/components/parent-menu/ParentMenu.tsx
+  s_249af2abe559b1::t_c75a88cbb694a0 9,17-18,23-30,124,128,134,136,138,165,197-200,234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3dccd8eb507b2c3820009800258a944e79ab6833",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
