@@ -28,9 +28,9 @@ export function countNotesOn(days: readonly ReadingDay[], day: RoutineDay): numb
   return days.find((entry) => entry.day === day)?.notes.length ?? 0;
 }
 
-/** Entries by id, the first copy winning, so a local copy and the server's copy count once. */
-export function mergeEntries(...lists: readonly (readonly ReadingEntry[])[]): readonly ReadingEntry[] {
-  const seen = new Map<string, ReadingEntry>();
+/** Entries by id, the first copy winning, so a local copy and the server's copy count once. Any entry log uses it. */
+export function mergeEntries<T extends { readonly id: string }>(...lists: readonly (readonly T[])[]): readonly T[] {
+  const seen = new Map<string, T>();
   for (const entry of lists.flat()) if (!seen.has(entry.id)) seen.set(entry.id, entry);
   return [...seen.values()];
 }
