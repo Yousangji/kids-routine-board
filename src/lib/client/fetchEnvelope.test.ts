@@ -53,4 +53,21 @@ describe("fetchEnvelope", () => {
     await vi.advanceTimersByTimeAsync(5001);
     expect(await pending).toEqual({ ok: false, code: "timeout", unauthorized: false });
   });
+
+  it("sends a POST with a JSON body and parses the answer", async () => {
+    const seen = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ ok: true, data: { value: 1 }, error: null })));
+    const result = await fetchEnvelope("/x", schema, { fetchImpl: seen, method: "POST", body: { id: "a" } });
+    expect(result).toEqual({ ok: true, data: { value: 1 } });
+    const init = seen.mock.calls[0]?.[1];
+    expect(init?.method).toBe("POST");
+    expect(init?.body).toBe('{"id":"a"}');
+    expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
+  });
+
+  it("sends a DELETE without a body", async () => {
+    const seen = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ ok: true, data: { value: 1 }, error: null })));
+    await fetchEnvelope("/x", schema, { fetchImpl: seen, method: "DELETE" });
+    expect(seen.mock.calls[0]?.[1]).toMatchObject({ method: "DELETE" });
+    expect(seen.mock.calls[0]?.[1]?.body).toBeUndefined();
+  });
 });

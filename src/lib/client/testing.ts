@@ -37,3 +37,69 @@ export function removeFakeRecognition(): void {
   FakeRecognition.last = null;
   FakeRecognition.startError = null;
 }
+
+/** A stand-in for XMLHttpRequest that answers the PUT the way the test says. */
+export class FakeXhr {
+  status = 0;
+  upload: { onprogress: ((event: { lengthComputable: boolean; loaded: number; total: number }) => void) | null } = { onprogress: null };
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onabort: (() => void) | null = null;
+  method = "";
+  url = "";
+  sent: Blob | null = null;
+  constructor(private readonly behaviour: (xhr: FakeXhr) => void) {}
+  open(method: string, url: string) {
+    this.method = method;
+    this.url = url;
+  }
+  send(blob: Blob) {
+    this.sent = blob;
+    this.behaviour(this);
+  }
+}
+
+export function fakeXhr(behaviour: (xhr: FakeXhr) => void) {
+  const instances: FakeXhr[] = [];
+  const createXhr = () => {
+    const xhr = new FakeXhr(behaviour);
+    instances.push(xhr);
+    return xhr as unknown as XMLHttpRequest;
+  };
+  return { createXhr, instances };
+}
+
+export const respond = (status: number) => (xhr: FakeXhr) => {
+  xhr.upload.onprogress?.({ lengthComputable: true, loaded: 2, total: 5 });
+  xhr.upload.onprogress?.({ lengthComputable: false, loaded: 0, total: 0 });
+  xhr.status = status;
+  xhr.onload?.();
+};
+
+/** A recorder environment whose recorder gives `chunk` when stopped. `denied` makes the microphone refuse. */
+export function fakeRecorderEnv(options: { chunk?: string; denied?: boolean } = {}) {
+  const track = { stop: vi.fn() };
+  const stream = { getTracks: () => [track] } as unknown as MediaStream;
+  class FakeRecorder {
+    static isTypeSupported = (type: string) => type === "audio/mp4";
+    state: "inactive" | "recording" = "inactive";
+    mimeType = "audio/mp4";
+    ondataavailable: ((event: { data: Blob }) => void) | null = null;
+    onstop: ((event: Event) => void) | null = null;
+    start() {
+      this.state = "recording";
+    }
+    stop() {
+      this.state = "inactive";
+      this.ondataavailable?.({ data: new Blob([options.chunk ?? "voice"]) });
+      this.onstop?.(new Event("stop"));
+    }
+  }
+  return {
+    track,
+    env: {
+      getUserMedia: async () => (options.denied ? Promise.reject(Object.assign(new Error("no"), { name: "NotAllowedError" })) : stream),
+      RecorderClass: FakeRecorder as unknown as typeof MediaRecorder,
+    },
+  };
+}
