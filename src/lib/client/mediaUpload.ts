@@ -71,9 +71,14 @@ export async function runUpload(job: UploadJob, from: Extract<UploadStep, "start
     if (!session.ok) return failed(failReason(session));
     events.onAdvance();
 
-    const sent = await putBlob(session.data.uploadUrl, job.blob, events.onProgress, io.createXhr);
-    if (sent !== "ok") return failed(sent === "network" ? "offline" : "server");
-    events.onAdvance();
+    // The file is already in Drive: nothing to send, so the put step is passed through.
+    if (!("uploadUrl" in session.data)) {
+      events.onAdvance();
+    } else {
+      const sent = await putBlob(session.data.uploadUrl, job.blob, events.onProgress, io.createXhr);
+      if (sent !== "ok") return failed(sent === "network" ? "offline" : "server");
+      events.onAdvance();
+    }
   }
 
   const done = await fetchEnvelope(`/api/diary/media/${job.id}/complete`, diaryMediaSchema, fetchOptions);

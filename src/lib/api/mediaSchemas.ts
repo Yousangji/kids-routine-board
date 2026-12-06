@@ -31,7 +31,8 @@ export const diaryMediaSchema = z.object({
 });
 
 export const mediaListReplySchema = z.object({ configured: z.boolean(), media: z.array(diaryMediaSchema) });
-export const startMediaReplySchema = z.object({ uploadUrl: z.url() });
+/** A session to send the bytes to, or word that Drive already holds them all (a retry after the answer to the put was lost). */
+export const startMediaReplySchema = z.union([z.object({ uploadUrl: z.url() }), z.object({ uploaded: z.literal(true) })]);
 export const removeMediaReplySchema = z.object({ removed: z.literal(true) });
 
 export type MediaListReply = z.output<typeof mediaListReplySchema>;

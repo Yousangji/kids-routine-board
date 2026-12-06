@@ -162,6 +162,23 @@ describe("useDiaryMedia: failures and retry", () => {
     expect(starts[1]?.body).toEqual(starts[0]?.body);
   });
 
+  it("completes without sending the bytes again when the put's answer was lost but Drive has the file", async () => {
+    const xhr = fakeXhr((request) => request.onerror?.());
+    let starts = 0;
+    const { fetchImpl, posts } = server({ start: () => (starts++ === 0 ? ok({ uploadUrl: SESSION }) : ok({ uploaded: true })) });
+    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { createXhr: xhr.createXhr })));
+    await ready(result);
+    act(() => {
+      result.current.addVideo(TODAY, video());
+    });
+    await waitFor(() => expect(result.current.flow).toMatchObject({ phase: "failed", step: "put", reason: "offline" }));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.flow.phase).toBe("idle"));
+    expect(xhr.instances).toHaveLength(1);
+    expect(result.current.byDay.get(TODAY)).toHaveLength(1);
+    expect(posts().map((call) => call.url)).toEqual(["/api/diary/media", "/api/diary/media", `/api/diary/media/${ID}/complete`]);
+  });
+
   it("retries a failed complete as complete only, without sending the bytes again", async () => {
     const xhr = fakeXhr(respond(200));
     let completes = 0;

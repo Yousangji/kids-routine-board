@@ -52,6 +52,17 @@ describe("runUpload", () => {
     expect(xhr.instances).toHaveLength(0);
   });
 
+  it("skips the put and goes straight to complete when the server says the file is already in Drive", async () => {
+    const fetchImpl = vi.fn(async (url: string) => (String(url).endsWith("/complete") ? ok(MEDIA) : ok({ uploaded: true })));
+    const xhr = fakeXhr(respond(200));
+    const seen = events();
+    const result = await runUpload(job, "start", seen, { fetchImpl: fetchImpl as unknown as typeof fetch, createXhr: xhr.createXhr });
+    expect(result).toEqual({ ok: true, media: MEDIA });
+    expect(xhr.instances).toHaveLength(0);
+    expect(seen.onAdvance).toHaveBeenCalledTimes(2);
+    expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual(["/api/diary/media", `/api/diary/media/${job.id}/complete`]);
+  });
+
   it("stops at a refused start with the reason, and does not send any bytes", async () => {
     const xhr = fakeXhr(respond(200));
     const result = await runUpload(job, "start", events(), { fetchImpl: (async () => no(503, "drive_not_configured")) as unknown as typeof fetch, createXhr: xhr.createXhr });

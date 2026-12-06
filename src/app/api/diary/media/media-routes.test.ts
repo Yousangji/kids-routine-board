@@ -100,6 +100,16 @@ describe("POST /api/diary/media", () => {
     expect(repository.insertPending).toHaveBeenCalledWith({ id: ID, day: TODAY, kind: "audio", mimeType: "audio/mp4", bytes: 4096, driveFileId: "drive-file-1" }, expect.any(Date));
   });
 
+  it("answers that the upload is already there, without a new session, when Drive has the whole file of a pending row", async () => {
+    repository.findById.mockResolvedValue(row());
+    drive.isUploadComplete.mockResolvedValue(true);
+    const response = await list.POST(startRequest());
+    expect(response.status).toBe(200);
+    expect((await response.json()).data).toEqual({ uploaded: true });
+    expect(drive.isUploadComplete).toHaveBeenCalledWith(expect.anything(), "drive-file-1");
+    expect(drive.createUploadSession).not.toHaveBeenCalled();
+  });
+
   it("falls back to the origin of the request URL when the browser sent none", async () => {
     repository.findById.mockResolvedValue(null);
     repository.insertPending.mockResolvedValue(true);
