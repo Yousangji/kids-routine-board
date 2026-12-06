@@ -1,0 +1,33 @@
+docs/designs/kids-routine-board.md
+  s_249af2abe559b1::t_0d5101b1b7376b 301
+e2e/diary-media.spec.ts
+  s_249af2abe559b1::t_b02137ebc1f034 131-148
+src/components/app/BoardApp.tsx
+  s_249af2abe559b1::t_15d0098b0ac2fc 14,29-30,69
+src/components/month-calendar/CalendarView.tsx
+  s_249af2abe559b1::t_70ed4379756726 6,30-31,57,70
+src/hooks/mediaFlowOwner.test.tsx
+  s_249af2abe559b1::t_f57ee5a41e7d68 1-122
+src/hooks/useDiaryMedia.test.ts
+  s_249af2abe559b1::t_fc49447d406226 9,45-53,69,79,85,89,95,106,122,141,158,178,195,209,221,231,242,265,280,292,302,311,321,342,361,381,399,410,423
+src/hooks/useDiaryMedia.ts
+  s_249af2abe559b1::t_933d0c0ada234d 3,7-8,14,29-30,47-50,52,81,83,93,95,97
+src/hooks/useMediaFlow.ts
+  s_249af2abe559b1::t_7478196e3c4576 1-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c3d4c1af56f8ad3cfbdbb36eeb04036131283a1d",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
