@@ -23,6 +23,10 @@ export type StoredReading = {
 
 export type StoredDiary = { id: string; day: string; text: string; occurredAt: string };
 
+export type StoredMedia = { id: string; day: string; kind: "audio" | "video"; mimeType: string; occurredAt: string };
+
+export type StartedMedia = { id: string; day: string; kind: string; mimeType: string; bytes: number };
+
 export type Panel<T> = { kind: "ok"; data: T } | { kind: "fail"; status: number; code: string };
 
 export type CalendarData = { events: { title: string; allDay: boolean; startsAt: string | null }[]; unreadCalendars?: number; fetchedAt: string };
@@ -65,6 +69,19 @@ export type Backend = {
   diaryPosts: { entries: StoredDiary[] }[];
   /** While true, reading the diary fails with a server error; saving still works. */
   diaryReadFails: boolean;
+  /** Whether Drive is set up: when false the list says so and every other media route answers 503. */
+  mediaConfigured: boolean;
+  /** The ready voices and videos the media function lists. */
+  media: StoredMedia[];
+  /** Every body posted to start an upload, in order. */
+  mediaStarts: StartedMedia[];
+  /** Ids whose bytes reached the upload URL, and how many of the next puts fail with a server error. */
+  mediaUploaded: string[];
+  mediaPutFailures: number;
+  /** Ids the media function was asked to remove. */
+  mediaRemoved: string[];
+  /** While set, listing the media answers with this status (401 sends the parent to unlock). */
+  mediaListStatus: number | null;
 };
 
 export const FETCHED_AT = "2026-11-25T07:30:00+09:00";
@@ -92,6 +109,13 @@ export function createBackend(overrides: Partial<Backend> = {}): Backend {
     diary: [],
     diaryPosts: [],
     diaryReadFails: false,
+    mediaConfigured: true,
+    media: [],
+    mediaStarts: [],
+    mediaUploaded: [],
+    mediaPutFailures: 0,
+    mediaRemoved: [],
+    mediaListStatus: null,
     ...overrides,
   };
 }
@@ -145,6 +169,49 @@ export async function installBackend(context: BrowserContext, backend: Backend):
     const from = query.get("from") ?? "";
     const to = query.get("to") ?? "";
     return route.fulfill(ok({ entries: backend.diary.filter((entry) => entry.day >= from && entry.day <= to) }));
+  });
+  // Registered after the diary route, so it answers first for /api/diary/media.
+  await context.route("**/api/diary/media**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const [, , , , id, step] = url.pathname.split("/");
+    if (!backend.mediaConfigured) {
+      return route.fulfill(!id && request.method() === "GET" ? ok({ configured: false, media: [] }) : fail(503, "drive_not_configured"));
+    }
+    if (!id && request.method() === "GET") {
+      if (backend.mediaListStatus !== null) return route.fulfill(fail(backend.mediaListStatus, "unauthorized"));
+      const from = url.searchParams.get("from") ?? "";
+      const to = url.searchParams.get("to") ?? "";
+      return route.fulfill(ok({ configured: true, media: backend.media.filter((media) => media.day >= from && media.day <= to) }));
+    }
+    if (!id) {
+      const body = JSON.parse(request.postData() ?? "{}") as StartedMedia;
+      backend.mediaStarts.push(body);
+      return route.fulfill(ok({ uploadUrl: `${url.origin}/e2e-fake-drive/upload/${body.id}` }));
+    }
+    if (step === "complete") {
+      const started = backend.mediaStarts.find((start) => start.id === id);
+      if (!started || !backend.mediaUploaded.includes(id)) return route.fulfill(fail(409, "upload_incomplete"));
+      const media: StoredMedia = { id, day: started.day, kind: started.kind as StoredMedia["kind"], mimeType: started.mimeType, occurredAt: "2026-11-25T07:31:00+09:00" };
+      if (!backend.media.some((known) => known.id === id)) backend.media.push(media);
+      return route.fulfill(ok(media));
+    }
+    if (request.method() === "DELETE") {
+      backend.mediaRemoved.push(id);
+      backend.media = backend.media.filter((media) => media.id !== id);
+      return route.fulfill(ok({ removed: true }));
+    }
+    const known = backend.media.find((media) => media.id === id);
+    return known ? route.fulfill({ status: 200, contentType: known.mimeType, body: "fake bytes" }) : route.fulfill(fail(404, "not_found"));
+  });
+  await context.route("**/e2e-fake-drive/upload/**", async (route) => {
+    const id = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
+    if (backend.mediaPutFailures > 0) {
+      backend.mediaPutFailures -= 1;
+      return route.fulfill({ status: 500, body: "" });
+    }
+    backend.mediaUploaded.push(id);
+    return route.fulfill({ status: 200, body: "{}" });
   });
   await context.route("**/api/calendar", (route) => route.fulfill(answer(backend.calendar)));
   await context.route("**/api/weather", (route) => route.fulfill(answer(backend.weather)));
