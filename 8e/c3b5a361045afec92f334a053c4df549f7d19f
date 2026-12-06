@@ -1,0 +1,39 @@
+public/pictures/diary-video.svg
+  s_249af2abe559b1::t_81186572f0663f 1-15
+public/pictures/diary-voice.svg
+  s_249af2abe559b1::t_7297b2378459d7 1-13
+scripts/pictures/dayPictures.ts
+  s_249af2abe559b1::t_cda42ef08345ad 134-165
+src/components/month-calendar/CalendarView.tsx
+  s_249af2abe559b1::t_2c8076256292ea 5,9,16,67,78,99-120,160,171
+src/components/month-calendar/DayDiaryMedia.tsx
+  s_249af2abe559b1::t_9a09948210453c 1-156
+src/components/month-calendar/DayRoutineSheet.tsx
+  s_249af2abe559b1::t_6d4fa6279db9e4 9,20-21,42,108
+src/components/month-calendar/MediaItem.tsx
+  s_249af2abe559b1::t_91f5a8649fd79b 1-43
+src/components/month-calendar/MonthCalendarGrid.tsx
+  s_249af2abe559b1::t_7c94b1b0de9a4d 9-10,52,61
+src/components/month-calendar/day-media.css
+  s_249af2abe559b1::t_abd4e0b35c6227 1-235
+src/components/month-calendar/mediaWords.ts
+  s_249af2abe559b1::t_cb774843daad3d 1-67
+src/hooks/useDiaryMedia.ts
+  s_249af2abe559b1::t_55ff273d06a413 150-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8ec3b5a361045afec92f334a053c4df549f7d19f",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
