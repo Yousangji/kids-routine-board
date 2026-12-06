@@ -13,7 +13,8 @@ const PASSED_ON = ["Content-Length", "Content-Range"] as const;
 
 /**
  * Plays a voice or video: streams the file from Drive without holding it, forwarding the browser's Range request
- * and passing the status (200 or 206) and the range headers back. iOS Safari plays no video without Range.
+ * and passing the status (200 or 206) and the range headers back. iOS Safari plays no video without Range. A range
+ * Drive refuses (416) is answered with an empty body and the range Drive names. Nothing is cached.
  */
 export async function GET(request: Request, { params }: Context): Promise<Response> {
   const id = z.uuid().safeParse((await params).id);
