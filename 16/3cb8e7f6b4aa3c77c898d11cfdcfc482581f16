@@ -1,0 +1,21 @@
+src/lib/drive/driveClient.test.ts
+  s_249af2abe559b1::t_ebd940e874d170 157-162
+src/lib/drive/driveClient.ts
+  s_249af2abe559b1::t_e6f926e1c3db90 1,29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "163cb8e7f6b4aa3c77c898d11cfdcfc482581f16",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
