@@ -1,0 +1,41 @@
+src/hooks/useAudioRecorder.ts
+  s_249af2abe559b1::t_2fbbb35cba8420 1-73
+src/hooks/useDiaryMedia.test.ts
+  s_249af2abe559b1::t_44727bdaa769d2 1-328
+src/hooks/useDiaryMedia.ts
+  s_249af2abe559b1::t_c57fbc218edb39 1-219
+src/lib/client/audioRecorder.test.ts
+  s_249af2abe559b1::t_cd30ded1315052 1-87
+src/lib/client/audioRecorder.ts
+  s_249af2abe559b1::t_29c9bfc7dd83a0 1-86
+src/lib/client/fetchEnvelope.test.ts
+  s_249af2abe559b1::t_f13ee30863c465 56-72
+src/lib/client/fetchEnvelope.ts
+  s_249af2abe559b1::t_f4a16a511cafd9 7-14,26,30,34-39
+src/lib/client/mediaUpload.test.ts
+  s_249af2abe559b1::t_e66c4137116f81 1-88
+src/lib/client/mediaUpload.ts
+  s_249af2abe559b1::t_99ae7867c39ce5 1-81
+src/lib/client/testing.ts
+  s_249af2abe559b1::t_4b81e3019c7154 40-105
+src/lib/diary/mediaFlow.test.ts
+  s_249af2abe559b1::t_3415549c053b1d 1-69
+src/lib/diary/mediaFlow.ts
+  s_249af2abe559b1::t_2e6375dff9b120 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bd3910d65dc4692a48a639320e9009098b06a52e",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
