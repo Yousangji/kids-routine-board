@@ -22,7 +22,16 @@ export async function GET(request: Request, { params }: Context): Promise<Respon
     const row = await getDiaryMediaRepository().findById(id.data);
     if (!row || row.removed || row.status !== "ready") return jsonError(404, { code: "not_found" });
     const upstream = await openFile(drive, row.driveFileId, { range: request.headers.get("range"), signal: request.signal });
-    const headers = new Headers({ "Content-Type": row.mimeType, "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600" });
+    // Never cached: a clip that was deleted, or a session that ended, must not keep playing from the browser's cache.
+    const headers = new Headers({ "Cache-Control": "private, no-store" });
+    if (upstream.status === 416) {
+      // Drive's answer is a JSON error text, not media: pass on the range it names and nothing else.
+      const available = upstream.headers.get("Content-Range");
+      if (available) headers.set("Content-Range", available);
+      return new Response(null, { status: 416, headers });
+    }
+    headers.set("Content-Type", row.mimeType);
+    headers.set("Accept-Ranges", "bytes");
     for (const name of PASSED_ON) {
       const value = upstream.headers.get(name);
       if (value) headers.set(name, value);

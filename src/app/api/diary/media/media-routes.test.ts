@@ -111,6 +111,7 @@ describe("POST /api/diary/media", () => {
 
   it("opens a fresh session for the same Drive file when a pending row asks again", async () => {
     repository.findById.mockResolvedValue(row());
+    drive.isUploadComplete.mockResolvedValue(false);
     drive.createUploadSession.mockResolvedValue("https://www.googleapis.com/upload/drive/v3/files?upload_id=second");
     const response = await list.POST(startRequest());
     expect(response.status).toBe(200);
@@ -216,6 +217,15 @@ describe("POST /api/diary/media/[id]/complete", () => {
     expect((await post("nope")).status).toBe(400);
   });
 
+  it("trashes the Drive file of a row removed while its bytes were on the way, and answers 404 not_found", async () => {
+    repository.findById.mockResolvedValue(row({ removed: true }));
+    const response = await post();
+    expect(response.status).toBe(404);
+    expect(await errorCode(response)).toBe("not_found");
+    expect(drive.trashFile).toHaveBeenCalledWith(expect.anything(), "drive-file-1");
+    expect(drive.isUploadComplete).not.toHaveBeenCalled();
+  });
+
   it("answers 404 when the row was removed between the check and the update", async () => {
     repository.findById.mockResolvedValue(row({ status: "ready" }));
     repository.markReady.mockResolvedValue(null);
@@ -236,7 +246,7 @@ describe("GET /api/diary/media/[id]", () => {
     expect(response.headers.get("Content-Range")).toBe("bytes 0-2/10");
     expect(response.headers.get("Content-Length")).toBe("3");
     expect(response.headers.get("Accept-Ranges")).toBe("bytes");
-    expect(response.headers.get("Cache-Control")).toBe("private, max-age=3600");
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(await response.text()).toBe("abc");
   });
 
@@ -258,6 +268,16 @@ describe("GET /api/diary/media/[id]", () => {
     repository.findById.mockResolvedValue(held);
     expect((await get()).status).toBe(404);
     expect(drive.openFile).not.toHaveBeenCalled();
+  });
+
+  it("answers 416 with an empty body and the range header when Drive refuses the range, not Drive's error text", async () => {
+    repository.findById.mockResolvedValue(row({ status: "ready", mimeType: "video/mp4" }));
+    drive.openFile.mockResolvedValue(new Response('{"error":{"code":416}}', { status: 416, headers: { "Content-Range": "bytes */10", "Content-Type": "application/json" } }));
+    const response = await get({ range: "bytes=99-" });
+    expect(response.status).toBe(416);
+    expect(response.headers.get("Content-Range")).toBe("bytes */10");
+    expect(response.headers.get("Content-Type")).not.toBe("video/mp4");
+    expect(await response.text()).toBe("");
   });
 
   it("answers 400 for a bad id and a 502 reason code when Drive fails", async () => {
