@@ -1,0 +1,23 @@
+docs/designs/kids-routine-board.md
+  s_249af2abe559b1::t_8d8dda8f98b261 301
+e2e/diary-media.spec.ts
+  s_249af2abe559b1::t_fd6f31345192d9 100-101
+src/components/month-calendar/DayDiaryMedia.tsx
+  s_249af2abe559b1::t_0f05cf3d33ce8e 96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "adb1b8409f3ea663a63d2b1f92555159bead78aa",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
