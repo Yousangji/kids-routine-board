@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvError, loadAuthEnv, loadDbEnv, loadGoogleEnv } from "./env";
+import { EnvError, loadAuthEnv, loadDbEnv, loadDriveEnv, loadGoogleEnv } from "./env";
 import { fakeAuthEnv, fakeDatabaseUrl } from "./testEnv";
 
 describe("loadAuthEnv", () => {
@@ -78,5 +78,36 @@ describe("loadGoogleEnv", () => {
 
   it("names the calendar id when missing", () => {
     expect(() => loadGoogleEnv({ GOOGLE_SERVICE_ACCOUNT_KEY: key })).toThrowError(/GOOGLE_CALENDAR_ID/);
+  });
+});
+
+describe("loadDriveEnv", () => {
+  const set = {
+    GOOGLE_DRIVE_CLIENT_ID: "fake-client",
+    GOOGLE_DRIVE_CLIENT_SECRET: "fake-secret",
+    GOOGLE_DRIVE_REFRESH_TOKEN: "fake-refresh",
+    GOOGLE_DRIVE_FOLDER_ID: "fake-folder",
+  };
+
+  it("is null when none of the four is set, blank values included", () => {
+    expect(loadDriveEnv({})).toBeNull();
+    expect(loadDriveEnv({ ...set, GOOGLE_DRIVE_CLIENT_ID: "", GOOGLE_DRIVE_CLIENT_SECRET: " ", GOOGLE_DRIVE_REFRESH_TOKEN: "", GOOGLE_DRIVE_FOLDER_ID: "" })).toBeNull();
+  });
+
+  it("returns all four when all are set", () => {
+    expect(loadDriveEnv(set)).toEqual({ clientId: "fake-client", clientSecret: "fake-secret", refreshToken: "fake-refresh", folderId: "fake-folder" });
+  });
+
+  it("throws with the names of the missing ones, never a value, when only some are set", () => {
+    const failure = (() => {
+      try {
+        loadDriveEnv({ GOOGLE_DRIVE_CLIENT_ID: "fake-client" });
+      } catch (error) {
+        return error;
+      }
+    })();
+    expect(failure).toBeInstanceOf(EnvError);
+    expect((failure as EnvError).variables).toEqual(["GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN", "GOOGLE_DRIVE_FOLDER_ID"]);
+    expect((failure as EnvError).message).not.toContain("fake-client");
   });
 });

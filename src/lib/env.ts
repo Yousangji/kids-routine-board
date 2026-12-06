@@ -58,11 +58,37 @@ const googleSchema = z
   })
   .transform((env) => ({ serviceAccount: env.GOOGLE_SERVICE_ACCOUNT_KEY, calendarIds: env.GOOGLE_CALENDAR_ID }));
 
+const driveSchema = z
+  .object({
+    GOOGLE_DRIVE_CLIENT_ID: z.string().min(1),
+    GOOGLE_DRIVE_CLIENT_SECRET: z.string().min(1),
+    GOOGLE_DRIVE_REFRESH_TOKEN: z.string().min(1),
+    GOOGLE_DRIVE_FOLDER_ID: z.string().min(1),
+  })
+  .transform((env) => ({
+    clientId: env.GOOGLE_DRIVE_CLIENT_ID,
+    clientSecret: env.GOOGLE_DRIVE_CLIENT_SECRET,
+    refreshToken: env.GOOGLE_DRIVE_REFRESH_TOKEN,
+    folderId: env.GOOGLE_DRIVE_FOLDER_ID,
+  }));
+
+const DRIVE_VARIABLES = ["GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN", "GOOGLE_DRIVE_FOLDER_ID"] as const;
+
 export type AuthEnv = z.output<typeof authSchema>;
 export type DbEnv = z.output<typeof dbSchema>;
 export type GoogleEnv = z.output<typeof googleSchema>;
+export type DriveEnv = z.output<typeof driveSchema>;
 
 /** Each group is parsed on its own so a missing calendar key cannot break unlocking or saving presses. */
 export const loadAuthEnv = (source: Source = process.env): AuthEnv => parse(authSchema, source);
 export const loadDbEnv = (source: Source = process.env): DbEnv => parse(dbSchema, source);
 export const loadGoogleEnv = (source: Source = process.env): GoogleEnv => parse(googleSchema, source);
+
+/**
+ * The Drive settings are all optional as a group: with none of them set the voice and video feature is off and
+ * this returns null. Some set and some missing is a mistake worth telling apart, so it throws with the names.
+ */
+export function loadDriveEnv(source: Source = process.env): DriveEnv | null {
+  if (DRIVE_VARIABLES.every((name) => !source[name]?.trim())) return null;
+  return parse(driveSchema, source);
+}
