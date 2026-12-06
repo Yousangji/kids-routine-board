@@ -93,7 +93,7 @@ export function DayDiaryMedia({ day, items, flow, recorderSupported, recordProbl
           <img src="/pictures/diary-video.svg" alt="" width={44} height={44} draggable={false} />
           <span>{MEDIA_WORDS.video}</span>
         </button>
-        <input ref={picker} className="day-media__picker" type="file" accept="video/*" capture="environment" tabIndex={-1} aria-hidden="true" onChange={picked} />
+        <input ref={picker} className="day-media__picker" type="file" accept="video/*" tabIndex={-1} aria-hidden="true" onChange={picked} />
       </div>
 
       <div className="day-media__says">

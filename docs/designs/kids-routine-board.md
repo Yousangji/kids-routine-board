@@ -298,7 +298,7 @@ flowchart LR
 *   **재생.** `GET /api/diary/media/[id]`는 드라이브에서 파일을 스트림으로 받아 그대로 넘긴다. `Range` 요청 머리글을 전달하고 상태(200/206)와 `Content-Length`, `Content-Range`, `Accept-Ranges`를 그대로 돌려준다. 아이패드 사파리는 Range가 없으면 영상을 재생하지 않는다.
 *   **지우기.** 드라이브 파일을 휴지통으로 옮기고(`trashed: true`, 30일 안에 되살릴 수 있다. 영구 삭제는 하지 않는다) 행에 `removed_at`을 적는다. 다시 불러도 결과가 같다.
 *   **드라이브가 연결되지 않은 경우.** 네 환경 변수가 모두 비어 있으면 `GET /api/diary/media`는 `{ configured: false }`를 답하고 화면은 목소리·영상 조작부를 그리지 않는다. 다른 경로는 503(`drive_not_configured`).
-*   **기기의 흐름.** 올리기 흐름은 하나의 상태 기계다: 쉼 → 녹음(흐른 시간) → 올리기(시작, 보내기, 확인) → 쉼, 실패하면 파일을 메모리에 쥔 채 실패(이유)가 되고 다시 올리기는 같은 id로 처음 또는 확인 단계부터 이어 간다. 영상은 앱에서 녹화하지 않고 파일 선택창(`capture`)으로 받는다. 목소리는 `MediaRecorder`로 녹음하며 5분에서 저절로 멈춘다.
+*   **기기의 흐름.** 올리기 흐름은 하나의 상태 기계다: 쉼 → 녹음(흐른 시간) → 올리기(시작, 보내기, 확인) → 쉼, 실패하면 파일을 메모리에 쥔 채 실패(이유)가 되고 다시 올리기는 같은 id로 처음 또는 확인 단계부터 이어 간다. 영상은 앱에서 녹화하지 않고 파일 선택창으로 받는다. `capture` 속성은 달지 않는다. 달면 아이패드OS가 카메라만 열고 사진 보관함의 영상은 고를 수 없다. 목소리는 `MediaRecorder`로 녹음하며 5분에서 저절로 멈춘다.
 *   **CSP.** `connect-src`에 `https://www.googleapis.com`(업로드 세션 주소)을, `media-src`에 `'self' blob:`을 더한다. 다른 지시문은 바꾸지 않는다.
 *   **쿠키 확인.** 새 경로는 모두 `/api/*`이므로 `src/proxy.ts`가 쿠키를 확인한다.
 *   **환경 변수.** `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REFRESH_TOKEN`, `GOOGLE_DRIVE_FOLDER_ID`. 한 묶음으로 선택 사항이다. 값은 `pnpm drive:setup`(데스크톱 앱 유형 OAuth 클라이언트의 루프백 흐름)이 터미널에 출력한다.

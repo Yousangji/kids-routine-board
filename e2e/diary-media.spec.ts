@@ -97,7 +97,8 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     await openCalendar(page, backend);
     await day(page, YESTERDAY).click();
     await expect(page.locator('input[type="file"]')).toHaveAttribute("accept", "video/*");
-    await expect(page.locator('input[type="file"]')).toHaveAttribute("capture", "environment");
+    // No `capture`: with it iPadOS opens the camera only, and a video already in the photo library cannot be picked.
+    await expect(page.locator('input[type="file"]')).not.toHaveAttribute("capture");
 
     await page.locator('input[type="file"]').setInputFiles(clip);
     await expect(items(page)).toHaveCount(1);
