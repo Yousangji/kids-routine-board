@@ -1,0 +1,33 @@
+db/migrations/005_diary_media.sql
+  s_249af2abe559b1::t_5badc55976cf43 1-21
+src/lib/api/mediaSchemas.test.ts
+  s_249af2abe559b1::t_347ad405d0ef14 1-29
+src/lib/api/mediaSchemas.ts
+  s_249af2abe559b1::t_72c6d50e1e894d 1-37
+src/lib/db/diaryMediaRepository.test.ts
+  s_249af2abe559b1::t_753ce551ed6af0 1-117
+src/lib/db/diaryMediaRepository.ts
+  s_249af2abe559b1::t_74ecd66533c16c 1-124
+src/lib/diary/media.test.ts
+  s_249af2abe559b1::t_b160146d0a1719 1-44
+src/lib/diary/media.ts
+  s_249af2abe559b1::t_75cf1a03d272d3 1-70
+src/lib/diary/testing.ts
+  s_249af2abe559b1::t_4f7609e24dace3 2,15-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "041e4103a25d134978fc262fe71a28d3dcf4fb4e",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
