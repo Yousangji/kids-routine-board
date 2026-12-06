@@ -1,0 +1,30 @@
+src/lib/client/mediaUpload.ts
+  s_249af2abe559b1::t_868d8c2b918393 74-81
+src/lib/api/mediaSchemas.ts
+  s_249af2abe559b1::t_3c4f4001bca354 34-35
+src/app/api/diary/media/route.ts
+  s_249af2abe559b1::t_da2af11c925279 7,27-28,45-46
+  s_249af2abe559b1::t_8788e90e90ffb8 47
+src/lib/client/mediaUpload.test.ts
+  s_249af2abe559b1::t_7698b382de2e2d 55-65
+src/hooks/useDiaryMedia.test.ts
+  s_249af2abe559b1::t_23aa66eb3e48c1 165-181
+src/app/api/diary/media/media-routes.test.ts
+  s_249af2abe559b1::t_a95ebb7d295be1 103-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "888005fa57a7b3ea6eb3779c135535665ab99bc0",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
