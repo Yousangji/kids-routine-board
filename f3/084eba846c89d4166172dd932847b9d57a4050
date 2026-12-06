@@ -1,0 +1,23 @@
+e2e/diary-media.spec.ts
+  s_249af2abe559b1::t_1e3768c59a4388 214-218,245-263
+e2e/diary.spec.ts
+  s_249af2abe559b1::t_0a97ee0cf2da6c 16-17,225-226
+src/components/month-calendar/DayRoutineSheet.tsx
+  s_249af2abe559b1::t_bb47ffdd0ec293 62-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f3084eba846c89d4166172dd932847b9d57a4050",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
