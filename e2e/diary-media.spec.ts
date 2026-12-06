@@ -128,6 +128,24 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     expect(backend.mediaStarts[1]).toEqual(backend.mediaStarts[0]);
   });
 
+  test("a failed upload is still there, with its retry, after the calendar was left and opened again", async ({ page }) => {
+    const backend = createBackend({ mediaPutFailures: 1 });
+    await openCalendar(page, backend);
+    await day(page, TODAY).click();
+    await page.locator('input[type="file"]').setInputFiles(clip);
+    await expect(status(page)).toContainText("올리지 못했어요");
+    await page.keyboard.press("Escape");
+
+    await tab(page, "history").click();
+    await tab(page, "calendar").click();
+    await day(page, TODAY).click();
+    await expect(status(page)).toContainText("올리지 못했어요");
+    await area(page).getByRole("button", { name: "다시 올리기" }).click();
+    await expect(items(page)).toHaveCount(1);
+    await expect(status(page)).toHaveCount(0);
+    expect(backend.mediaStarts[1]).toEqual(backend.mediaStarts[0]);
+  });
+
   test("a failed upload can be given up", async ({ page }) => {
     await openCalendar(page, createBackend({ mediaPutFailures: 1 }));
     await day(page, TODAY).click();

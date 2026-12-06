@@ -11,6 +11,7 @@ import { SidePanel } from "@/components/side-panel/SidePanel";
 import { SectionTabs } from "@/components/board/SectionTabs";
 import { useBoardMode } from "@/hooks/useBoardMode";
 import { useEventSync, useSendSync } from "@/hooks/useEventSync";
+import { useMediaFlow } from "@/hooks/useMediaFlow";
 import { usePanelData } from "@/hooks/usePanelData";
 import { useReading } from "@/hooks/useReading";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
@@ -25,6 +26,8 @@ export function BoardApp() {
   const sync = useEventSync();
   const readingSync = useSendSync(sharedReadingQueue);
   const diarySync = useSendSync(sharedDiaryQueue);
+  // Owned here, like the diary queue: an upload and its failure outlive the calendar being left and opened again.
+  const mediaFlow = useMediaFlow({ today: clock.day });
   const reading = useReading({ today: clock.day, onRecord: readingSync.record });
   const panel = usePanelData();
   const boardMode = useBoardMode();
@@ -63,6 +66,7 @@ export function BoardApp() {
             localEvents={routine.events}
             onUnauthorized={lockFromCalendar}
             onRecordDiary={diarySync.record}
+            mediaFlow={mediaFlow}
             onDiaryHealth={setDiaryHealth}
           />
         ) : clock.tab === "reading" ? (

@@ -6,6 +6,7 @@ import { addDays, asRoutineDay } from "@/lib/day/seoulDay";
 import { AUDIO_MAX_SECONDS, VIDEO_MAX_BYTES } from "@/lib/diary/media";
 import { diaryMedia } from "@/lib/diary/testing";
 import { useDiaryMedia } from "./useDiaryMedia";
+import { useMediaFlow, type MediaFlowOptions } from "./useMediaFlow";
 
 const TODAY = asRoutineDay("2026-11-25");
 const RANGE = { from: asRoutineDay("2026-11-01"), to: asRoutineDay("2026-12-05") };
@@ -41,7 +42,15 @@ function server(answers: Server = {}) {
   return { fetchImpl, calls, posts: () => calls.filter((call) => call.method === "POST") };
 }
 
-const options = (fetchImpl: typeof fetch, extra: Partial<Parameters<typeof useDiaryMedia>[0]> = {}) => ({
+type Opts = Omit<Parameters<typeof useDiaryMedia>[0], "mediaFlow"> & MediaFlowOptions;
+
+/** The board's flow and the calendar's list together, as one hook, for the tests that do not leave the calendar. */
+function useBoth(opts: Opts) {
+  const mediaFlow = useMediaFlow(opts);
+  return useDiaryMedia({ ...opts, mediaFlow });
+}
+
+const options = (fetchImpl: typeof fetch, extra: Partial<Opts> = {}): Opts => ({
   ...RANGE,
   today: TODAY,
   fetchImpl,
@@ -57,7 +66,7 @@ describe("useDiaryMedia: the list", () => {
   it("asks for the range and shows the ready media by day, with Drive configured", async () => {
     const listed = [diaryMedia("2026-11-24", 5), diaryMedia("2026-11-24", 2, "video")];
     const { fetchImpl } = server({ list: () => ok({ configured: true, media: listed }) });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     expect(result.current.status).toBe("loading");
     await ready(result);
     expect(fetchImpl).toHaveBeenCalledWith(expect.stringContaining("/api/diary/media?from=2026-11-01&to=2026-12-05"), expect.anything());
@@ -67,23 +76,23 @@ describe("useDiaryMedia: the list", () => {
 
   it("says not configured when the server has no Drive", async () => {
     const { fetchImpl } = server({ list: () => ok({ configured: false, media: [] }) });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await ready(result);
     expect(result.current.configured).toBe(false);
   });
 
   it("fails, unconfigured, when the list cannot be read, and flags a refused cookie", async () => {
-    const failing = renderHook(() => useDiaryMedia(options(server({ list: () => no(500, "read_failed") }).fetchImpl)));
+    const failing = renderHook(() => useBoth(options(server({ list: () => no(500, "read_failed") }).fetchImpl)));
     await waitFor(() => expect(failing.result.current.status).toBe("failed"));
     expect(failing.result.current.configured).toBe(false);
     expect(failing.result.current.unauthorized).toBe(false);
-    const locked = renderHook(() => useDiaryMedia(options(server({ list: () => no(401, "unauthorized") }).fetchImpl)));
+    const locked = renderHook(() => useBoth(options(server({ list: () => no(401, "unauthorized") }).fetchImpl)));
     await waitFor(() => expect(locked.result.current.unauthorized).toBe(true));
   });
 
   it("asks again when the range moves", async () => {
     const { fetchImpl } = server();
-    const { result, rerender } = renderHook((range) => useDiaryMedia(options(fetchImpl, range)), { initialProps: RANGE });
+    const { result, rerender } = renderHook((range) => useBoth(options(fetchImpl, range)), { initialProps: RANGE });
     await ready(result);
     rerender({ from: asRoutineDay("2026-10-01"), to: asRoutineDay("2026-11-01") });
     expect(result.current.status).toBe("loading");
@@ -94,7 +103,7 @@ describe("useDiaryMedia: the list", () => {
 describe("useDiaryMedia: a video", () => {
   it("uploads a picked video as one flow and shows it for its day afterwards", async () => {
     const { fetchImpl, posts } = server({ complete: () => ok(diaryMedia(TODAY, 1, "video", ID)) });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await ready(result);
     let refusal: unknown = "unset";
     act(() => {
@@ -110,7 +119,7 @@ describe("useDiaryMedia: a video", () => {
 
   it("refuses a file that is too big, of the wrong type, or empty, and a day to come, without sending anything", async () => {
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await ready(result);
     let outcomes: unknown[] = [];
     act(() => {
@@ -129,7 +138,7 @@ describe("useDiaryMedia: a video", () => {
 
   it("takes no second file while one is on its way", async () => {
     const { fetchImpl } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await ready(result);
     let second: unknown = null;
     act(() => {
@@ -146,7 +155,7 @@ describe("useDiaryMedia: failures and retry", () => {
     const xhr = fakeXhr((request) => (xhrAttempts++ === 0 ? request.onerror?.() : respond(200)(request)));
     let xhrAttempts = 0;
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { createXhr: xhr.createXhr })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { createXhr: xhr.createXhr })));
     await ready(result);
     act(() => {
       result.current.addVideo(TODAY, video());
@@ -166,7 +175,7 @@ describe("useDiaryMedia: failures and retry", () => {
     const xhr = fakeXhr((request) => request.onerror?.());
     let starts = 0;
     const { fetchImpl, posts } = server({ start: () => (starts++ === 0 ? ok({ uploadUrl: SESSION }) : ok({ uploaded: true })) });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { createXhr: xhr.createXhr })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { createXhr: xhr.createXhr })));
     await ready(result);
     act(() => {
       result.current.addVideo(TODAY, video());
@@ -183,7 +192,7 @@ describe("useDiaryMedia: failures and retry", () => {
     const xhr = fakeXhr(respond(200));
     let completes = 0;
     const { fetchImpl, posts } = server({ complete: () => (completes++ === 0 ? no(409, "upload_incomplete") : ok(diaryMedia(TODAY, 1, "audio", ID))) });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { createXhr: xhr.createXhr })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { createXhr: xhr.createXhr })));
     await ready(result);
     act(() => {
       result.current.addVideo(TODAY, video());
@@ -197,7 +206,7 @@ describe("useDiaryMedia: failures and retry", () => {
 
   it("gives up a failed upload on dismiss", async () => {
     const { fetchImpl } = server({ start: () => no(500, "start_failed") });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await ready(result);
     act(() => {
       result.current.addVideo(TODAY, video());
@@ -209,7 +218,7 @@ describe("useDiaryMedia: failures and retry", () => {
 
   it("asks to unlock when an upload is refused by the cookie", async () => {
     const { fetchImpl } = server({ start: () => no(401, "unauthorized") });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await ready(result);
     act(() => {
       result.current.addVideo(TODAY, video());
@@ -219,7 +228,7 @@ describe("useDiaryMedia: failures and retry", () => {
 
   it("ignores retry when nothing failed", async () => {
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await ready(result);
     act(() => result.current.retry());
     expect(posts()).toHaveLength(0);
@@ -230,7 +239,7 @@ describe("useDiaryMedia: a voice", () => {
   it("records, counts seconds, and uploads when stopped", async () => {
     const { env, track } = fakeRecorderEnv();
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: env })));
     await ready(result);
     expect(result.current.recorderSupported).toBe(true);
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
@@ -253,7 +262,7 @@ describe("useDiaryMedia: a voice", () => {
   it("stops by itself at the limit and uploads what was recorded", async () => {
     const { env } = fakeRecorderEnv();
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: env })));
     await ready(result);
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     await act(async () => result.current.startRecording(TODAY));
@@ -268,7 +277,7 @@ describe("useDiaryMedia: a voice", () => {
   it("drops a cancelled recording, lets go of the microphone and sends nothing", async () => {
     const { env, track } = fakeRecorderEnv();
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: env })));
     await ready(result);
     await act(async () => result.current.startRecording(TODAY));
     act(() => result.current.cancelRecording());
@@ -280,7 +289,7 @@ describe("useDiaryMedia: a voice", () => {
   it("says the microphone was refused, and clears that on the next try", async () => {
     const denied = fakeRecorderEnv({ denied: true });
     const { fetchImpl } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: denied.env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: denied.env })));
     await ready(result);
     await act(async () => result.current.startRecording(TODAY));
     expect(result.current.recordProblem).toBe("denied");
@@ -290,7 +299,7 @@ describe("useDiaryMedia: a voice", () => {
   it("does not record for a day to come, or while something else is on its way", async () => {
     const { env } = fakeRecorderEnv();
     const { fetchImpl } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: env })));
     await ready(result);
     await act(async () => result.current.startRecording(addDays(TODAY, 1)));
     expect(result.current.flow.phase).toBe("idle");
@@ -299,7 +308,7 @@ describe("useDiaryMedia: a voice", () => {
   it("ends and uploads a recording that is still running when the calendar goes away", async () => {
     const { env } = fakeRecorderEnv();
     const { fetchImpl, posts } = server();
-    const { result, unmount } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: env })));
+    const { result, unmount } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: env })));
     await ready(result);
     await act(async () => result.current.startRecording(TODAY));
     unmount();
@@ -309,7 +318,7 @@ describe("useDiaryMedia: a voice", () => {
   it("opens the microphone once when the voice button is tapped twice before the first answer, and lets go of it after", async () => {
     const mic = fakeRecorderEnv({ deferMic: true });
     const { fetchImpl } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: mic.env })));
     await ready(result);
     let taps: Promise<void>[] = [];
     act(() => {
@@ -330,7 +339,7 @@ describe("useDiaryMedia: a voice", () => {
   it("does not record or upload a voice whose microphone arrives after the calendar went away", async () => {
     const mic = fakeRecorderEnv({ deferMic: true });
     const { fetchImpl, posts } = server();
-    const { result, unmount } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    const { result, unmount } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: mic.env })));
     await ready(result);
     let tap: Promise<void> = Promise.resolve();
     act(() => {
@@ -349,7 +358,7 @@ describe("useDiaryMedia: a voice", () => {
   it("drops a voice whose microphone arrives after it was cancelled, and a later try works", async () => {
     const mic = fakeRecorderEnv({ deferMic: true });
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: mic.env })));
     await ready(result);
     let tap: Promise<void> = Promise.resolve();
     act(() => {
@@ -369,7 +378,7 @@ describe("useDiaryMedia: a voice", () => {
   it("uploads nothing when the recording is cancelled while it is being stopped", async () => {
     const mic = fakeRecorderEnv({ deferStop: true });
     const { fetchImpl, posts } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: mic.env })));
     await ready(result);
     await act(async () => result.current.startRecording(TODAY));
     let stopping: Promise<void> = Promise.resolve();
@@ -387,7 +396,7 @@ describe("useDiaryMedia: a voice", () => {
 
   it("is unsupported without a microphone or recorder", async () => {
     const { fetchImpl } = server();
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: {} })));
+    const { result } = renderHook(() => useBoth(options(fetchImpl, { recorderEnv: {} })));
     await ready(result);
     expect(result.current.recorderSupported).toBe(false);
   });
@@ -398,7 +407,7 @@ describe("useDiaryMedia: removing", () => {
 
   it("takes the media off the day at once and asks the server to remove it", async () => {
     const { fetchImpl, calls } = server({ list: () => ok({ configured: true, media: [listed] }) });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await waitFor(() => expect(result.current.byDay.size).toBe(1));
     let removed = false;
     await act(async () => {
@@ -411,7 +420,7 @@ describe("useDiaryMedia: removing", () => {
 
   it("brings it back when the server could not remove it, and flags a refused cookie", async () => {
     const { fetchImpl } = server({ list: () => ok({ configured: true, media: [listed] }), remove: () => no(401, "unauthorized") });
-    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl)));
+    const { result } = renderHook(() => useBoth(options(fetchImpl)));
     await waitFor(() => expect(result.current.byDay.size).toBe(1));
     let removed = true;
     await act(async () => {

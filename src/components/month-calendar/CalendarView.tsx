@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDiary, type DiaryApi } from "@/hooks/useDiary";
 import { useDiaryMedia } from "@/hooks/useDiaryMedia";
+import type { MediaFlowApi } from "@/hooks/useMediaFlow";
 import { useHistory } from "@/hooks/useHistory";
 import { useSpecialDays } from "@/hooks/useSpecialDays";
 import { addDays, monthOf, shiftMonth, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
@@ -26,6 +27,8 @@ type Props = {
   readonly onUnauthorized: () => void;
   /** Hands a diary entry to the send queue the board keeps. */
   readonly onRecordDiary: (entry: DiaryEntry) => Promise<void>;
+  /** The voice or video under way. The board owns it, so an upload and its failure outlive this calendar. */
+  readonly mediaFlow: MediaFlowApi;
   /** Tells the board how the diary's saving is going, for the parent menu. Reset when the calendar goes away. */
   readonly onDiaryHealth: (health: DiaryHealth) => void;
 };
@@ -51,7 +54,7 @@ function Legend() {
   );
 }
 
-export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary, onDiaryHealth }: Props) {
+export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary, mediaFlow, onDiaryHealth }: Props) {
   const [monthStart, setMonthStart] = useState<RoutineDay>(monthOf(today).first);
   const [openDay, setOpenDay] = useState<RoutineDay | null>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -64,7 +67,7 @@ export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary
   const visible = useSpecialDays({ from: gridStart, to: gridEnd });
   const upcoming = useSpecialDays({ from: today, to: addDays(today, COUNTDOWN_DAYS - 1) });
   const diary = useDiary({ from: gridStart, to: gridEnd, today, onRecord: onRecordDiary });
-  const media = useDiaryMedia({ from: gridStart, to: gridEnd, today });
+  const media = useDiaryMedia({ from: gridStart, to: gridEnd, mediaFlow });
 
   const weeks = useMemo(() => buildMonthCells({ month: monthStart, today, specialDays: visible.days }), [monthStart, today, visible.days]);
   const derivedByDay = useMemo(
