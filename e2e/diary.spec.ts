@@ -13,7 +13,8 @@ const LIMIT_HINT = "500자까지 쓸 수 있어요";
 const day = (page: Page, date: string) => page.locator(`[data-testid="calendar-day"][data-day="${date}"]`);
 const sheet = (page: Page) => page.getByTestId("day-sheet");
 const box = (page: Page, heading: string) => page.getByRole("textbox", { name: heading });
-const save = (page: Page) => page.getByRole("button", { name: "남기기" });
+// exact: the voice and video buttons under the box are also named "... 남기기".
+const save = (page: Page) => page.getByRole("button", { name: "남기기", exact: true });
 
 async function openCalendar(page: Page, backend: Backend, steps?: readonly SpeechStep[]): Promise<void> {
   await installBackend(page.context(), backend);
@@ -221,7 +222,8 @@ test.describe("CUJ 11: leaving a day's diary", () => {
   });
 
   test("the sheet's Tab round takes in the diary controls, and the sheet fits without scrolling the page", async ({ page }) => {
-    await openCalendar(page, createBackend(), [{ final: "x" }]);
+    // The text diary alone: the voice and video buttons below it take their own place in the round (see diary-media.spec.ts).
+    await openCalendar(page, createBackend({ mediaConfigured: false }), [{ final: "x" }]);
     await day(page, TODAY).click();
     await expect(sheet(page)).toBeFocused();
 

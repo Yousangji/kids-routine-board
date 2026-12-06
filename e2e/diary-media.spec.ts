@@ -211,7 +211,11 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
   });
 
   test("a refused cookie on the media list sends the parent to unlock", async ({ page }) => {
-    await openCalendar(page, createBackend({ mediaListStatus: 401 }));
+    await installBackend(page.context(), createBackend({ mediaListStatus: 401 }));
+    await removeSpeech(page);
+    await page.clock.install({ time: WEDNESDAY_0730 });
+    await page.goto("/");
+    await tab(page, "calendar").click();
     await expect(page).toHaveURL(/\/unlock/);
   });
 
@@ -236,6 +240,25 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     expect(box && buttons && box.y < buttons.y).toBe(true);
     expect(buttons?.height).toBeGreaterThanOrEqual(56);
     expect((await videoButton(page).boundingBox())?.height).toBeGreaterThanOrEqual(56);
+  });
+
+  test("the sheet's Tab round ends on the video button and wraps to the close button, and back", async ({ page }) => {
+    await openCalendar(page, createBackend());
+    await day(page, TODAY).click();
+    await expect(sheet(page)).toBeFocused();
+
+    // WebKit's Tab skips buttons, so the key is sent to the page by hand, as in diary.spec.ts.
+    const afterTab = () =>
+      page.evaluate(() => {
+        const from = document.querySelector<HTMLElement>('[data-testid="day-media"] button[data-kind="video"]');
+        from?.focus();
+        from?.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+        return document.activeElement?.textContent?.trim() ?? "";
+      });
+    expect(await afterTab()).toBe("닫기");
+    await sheet(page).getByRole("button", { name: "닫기" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(videoButton(page)).toBeFocused();
   });
 
   test("the page may reach Google's upload host and play its own media, and nothing else was opened up", async ({ page }) => {

@@ -59,7 +59,8 @@ export function DayRoutineSheet({ cell, derived, records, diary, media, onClose 
   /** Tab goes round inside the dialog: the rest of the calendar is behind it. */
   const keepFocusInside = (event: KeyboardEvent) => {
     if (event.key !== "Tab" || !panel.current) return;
-    const focusable = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    // The video picker's file input matches the selector but is out of the Tab order (tabindex -1): it cannot end the round.
+    const focusable = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => element.tabIndex >= 0);
     const first = focusable[0];
     const last = focusable.at(-1);
     if (!first || !last) return;
