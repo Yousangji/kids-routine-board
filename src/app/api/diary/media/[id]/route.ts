@@ -29,6 +29,7 @@ export async function GET(request: Request, { params }: Context): Promise<Respon
       // Drive's answer is a JSON error text, not media: pass on the range it names and nothing else.
       const available = upstream.headers.get("Content-Range");
       if (available) headers.set("Content-Range", available);
+      await upstream.body?.cancel();
       return new Response(null, { status: 416, headers });
     }
     headers.set("Content-Type", row.mimeType);

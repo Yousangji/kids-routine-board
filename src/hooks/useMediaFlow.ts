@@ -43,11 +43,14 @@ export type MediaFlowOptions = {
   readonly recorderEnv?: RecorderEnv;
 };
 
+/** Made once, not per render: the callbacks built on it, and the object the board hands down, then keep their identity. */
+const randomId = (): string => crypto.randomUUID();
+
 /**
  * The one recording or upload under way. The board owns it, not the calendar: an upload keeps going when the
  * calendar is left, and its failure, with the file kept for a retry, is still here when the calendar comes back.
  */
-export function useMediaFlow({ today, newId = () => crypto.randomUUID(), fetchImpl, createXhr, recorderEnv }: MediaFlowOptions): MediaFlowApi {
+export function useMediaFlow({ today, newId = randomId, fetchImpl, createXhr, recorderEnv }: MediaFlowOptions): MediaFlowApi {
   const [added, setAdded] = useState<readonly DiaryMedia[]>(NO_MEDIA);
   const [recordProblem, setRecordProblem] = useState<RecordProblem | null>(null);
   const [flow, render] = useReducer(mediaFlowReducer, IDLE);
