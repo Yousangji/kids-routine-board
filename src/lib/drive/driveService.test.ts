@@ -53,6 +53,7 @@ describe("withDrive", () => {
     expect(failed.status).toBe(502);
     expect((await failed.json()).error).toEqual({ code: "drive_denied" });
     const unknown = await withDrive(async () => Promise.reject(new Error("boom")), "fallback_code");
+    expect(unknown.status).toBe(500);
     expect((await unknown.json()).error).toEqual({ code: "fallback_code" });
   });
 });

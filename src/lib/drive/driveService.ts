@@ -1,4 +1,5 @@
-import { jsonError } from "@/lib/api/response";
+import { failure, jsonError } from "@/lib/api/response";
+import { UpstreamError } from "@/lib/api/upstream";
 import { upstreamFailure } from "@/lib/api/upstreamFailure";
 import { EnvError, loadDriveEnv } from "@/lib/env";
 import { driveTokenProvider, type DriveDeps } from "./driveClient";
@@ -19,7 +20,8 @@ export const driveNotConfigured = (): Response => jsonError(503, { code: "drive_
 
 /**
  * Runs a route that needs Drive: answers 503 when it is off, and turns a failed Drive call into the 502 envelope
- * (reason code only; the real error goes to the log by code, never with a token or file id).
+ * (reason code only; the real error goes to the log by code, never with a token or file id). Any other failure,
+ * the database's say, is a 500 with the route's own code.
  */
 export async function withDrive(run: (drive: DriveDeps) => Promise<Response>, fallbackCode: string): Promise<Response> {
   const drive = getDriveDeps();
@@ -27,6 +29,6 @@ export async function withDrive(run: (drive: DriveDeps) => Promise<Response>, fa
   try {
     return await run(drive);
   } catch (error) {
-    return upstreamFailure(error, fallbackCode);
+    return error instanceof UpstreamError ? upstreamFailure(error, fallbackCode) : failure(500, fallbackCode, error);
   }
 }

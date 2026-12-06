@@ -16,7 +16,10 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // The browser sends a voice or video straight to the Drive upload session, which lives on googleapis.com.
+  "connect-src 'self' https://www.googleapis.com",
+  // The player reads /api/diary/media/<id> (same origin); blob: is the local preview of a recording.
+  "media-src 'self' blob:",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
