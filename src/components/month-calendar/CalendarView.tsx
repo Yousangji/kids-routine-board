@@ -2,15 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDiary, type DiaryApi } from "@/hooks/useDiary";
+import { useDiaryMedia } from "@/hooks/useDiaryMedia";
 import { useHistory } from "@/hooks/useHistory";
 import { useSpecialDays } from "@/hooks/useSpecialDays";
 import { addDays, monthOf, shiftMonth, weekOf, type RoutineDay } from "@/lib/day/seoulDay";
+import { canAddMediaOn } from "@/lib/diary/media";
 import { canWriteDiaryOn } from "@/lib/diary/rules";
 import type { DiaryEntry } from "@/lib/diary/types";
 import { buildMonthCells } from "@/lib/monthCalendar/buildMonthCells";
 import { nextSpecialDay } from "@/lib/monthCalendar/nextSpecialDay";
 import type { MonthCell } from "@/lib/monthCalendar/types";
 import type { RoutineEvent } from "@/lib/routine/types";
+import type { DayMediaProps } from "./DayDiaryMedia";
 import { DayRoutineSheet } from "./DayRoutineSheet";
 import { KIND_FACES, KIND_ORDER } from "./dayWords";
 import { MonthCalendarGrid } from "./MonthCalendarGrid";
@@ -61,6 +64,7 @@ export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary
   const visible = useSpecialDays({ from: gridStart, to: gridEnd });
   const upcoming = useSpecialDays({ from: today, to: addDays(today, COUNTDOWN_DAYS - 1) });
   const diary = useDiary({ from: gridStart, to: gridEnd, today, onRecord: onRecordDiary });
+  const media = useDiaryMedia({ from: gridStart, to: gridEnd, today });
 
   const weeks = useMemo(() => buildMonthCells({ month: monthStart, today, specialDays: visible.days }), [monthStart, today, visible.days]);
   const derivedByDay = useMemo(
@@ -71,7 +75,7 @@ export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary
   const openCell: MonthCell | undefined = openDay ? weeks.flat().find((cell) => cell.day === openDay) : undefined;
   const holidaysMissing = visible.status === "failed" || (visible.status === "ready" && !visible.holidaysRead);
 
-  const needsUnlock = visible.unauthorized || upcoming.unauthorized || diary.unauthorized;
+  const needsUnlock = visible.unauthorized || upcoming.unauthorized || diary.unauthorized || media.unauthorized;
   useEffect(() => {
     if (needsUnlock) onUnauthorized();
   }, [needsUnlock, onUnauthorized]);
@@ -91,6 +95,28 @@ export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary
     if (returnTo.current) grid.current?.querySelector<HTMLElement>(`[data-day="${returnTo.current}"]`)?.focus();
     returnTo.current = null;
   }, [openDay]);
+
+  /** A day with text, a voice or a video wears the diary mark. */
+  const markedDays = useMemo(() => new Set([...diary.byDay.keys(), ...media.byDay.keys()]), [diary.byDay, media.byDay]);
+
+  /** The voice and video area of a day: only while Drive is set up and the day takes a diary, like the text box. */
+  const mediaFor = (day: RoutineDay): DayMediaProps | null =>
+    media.status === "ready" && media.configured && canAddMediaOn(day, today)
+      ? {
+          day,
+          items: media.byDay.get(day) ?? [],
+          flow: media.flow,
+          recorderSupported: media.recorderSupported,
+          recordProblem: media.recordProblem,
+          onRecord: () => void media.startRecording(day),
+          onStop: () => void media.stopRecording(),
+          onCancel: media.cancelRecording,
+          onPickVideo: (file) => media.addVideo(day, file),
+          onRetry: media.retry,
+          onDismiss: media.dismiss,
+          onRemove: media.remove,
+        }
+      : null;
 
   const close = useCallback(() => setOpenDay(null), []);
   const move = (offset: number) => {
@@ -131,7 +157,7 @@ export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary
           <MonthCalendarGrid
             weeks={weeks}
             label={`${Number(monthStart.slice(5, 7))}월 달력`}
-            diaries={diary.byDay}
+            marked={markedDays}
             onOpen={(cell) => setOpenDay(cell.day)}
           />
         </div>
@@ -142,6 +168,7 @@ export function CalendarView({ today, localEvents, onUnauthorized, onRecordDiary
           derived={derivedByDay.get(openCell.day)}
           records={history.status}
           diary={canWriteDiaryOn(openCell.day, today) ? { saved: diary.byDay.get(openCell.day) ?? "", onWrite: (text) => diary.write(openCell.day, text) } : null}
+          media={mediaFor(openCell.day)}
           onClose={close}
         />
       ) : null}

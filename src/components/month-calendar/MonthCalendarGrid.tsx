@@ -6,8 +6,8 @@ import { dayLabel, KIND_FACES } from "./dayWords";
 type Props = {
   readonly weeks: readonly (readonly MonthCell[])[];
   readonly label: string;
-  /** The days that have a diary, each with its text. */
-  readonly diaries: ReadonlyMap<RoutineDay, string>;
+  /** The days that have a diary: some text, a voice or a video. */
+  readonly marked: ReadonlySet<RoutineDay>;
   readonly onOpen: (cell: MonthCell) => void;
 };
 
@@ -49,7 +49,7 @@ function DayButton({ cell, hasDiary, onOpen }: { readonly cell: MonthCell; reado
  * The month as a grid of day buttons. The names of the weekdays are for the parent, so a screen reader skips
  * them: every button says its own date and weekday. Days of the neighbouring months are left blank.
  */
-export function MonthCalendarGrid({ weeks, label, diaries, onOpen }: Props) {
+export function MonthCalendarGrid({ weeks, label, marked, onOpen }: Props) {
   return (
     <div className="calendar-grid" role="group" aria-label={label} data-testid="calendar-grid" style={{ "--weeks": weeks.length } as CSSProperties}>
       {WEEKDAYS.map((name, column) => (
@@ -58,7 +58,7 @@ export function MonthCalendarGrid({ weeks, label, diaries, onOpen }: Props) {
         </span>
       ))}
       {weeks.flat().map((cell) =>
-        cell.inMonth ? <DayButton key={cell.day} cell={cell} hasDiary={diaries.has(cell.day)} onOpen={onOpen} /> : <span key={cell.day} className="calendar-grid__blank" aria-hidden="true" />,
+        cell.inMonth ? <DayButton key={cell.day} cell={cell} hasDiary={marked.has(cell.day)} onOpen={onOpen} /> : <span key={cell.day} className="calendar-grid__blank" aria-hidden="true" />,
       )}
     </div>
   );

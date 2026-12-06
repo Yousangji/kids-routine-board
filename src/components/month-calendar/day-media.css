@@ -1,0 +1,235 @@
+/*
+ * The voices and videos of the day sheet: two big buttons under the diary box, one line that says what is
+ * happening, and the day's own as a list that scrolls inside itself so the sheet keeps its height.
+ */
+.day-media {
+  flex: none;
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1.5px dashed var(--ink-hairline);
+}
+
+.day-media__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.day-media__button {
+  position: relative;
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-1) var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper-sheet);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  box-shadow: 3px 3px 0 var(--ink-hairline);
+  transition: transform var(--duration-fast) var(--ease-out-expo), box-shadow var(--duration-fast) var(--ease-out-expo);
+}
+
+.day-media__button img {
+  width: 44px;
+  height: 44px;
+}
+
+.day-media__button[data-kind="audio"] { background: color-mix(in srgb, var(--riso-aqua) 30%, var(--paper-sheet)); }
+.day-media__button[data-kind="video"] { background: color-mix(in srgb, var(--riso-pink) 24%, var(--paper-sheet)); }
+
+.day-media__button:hover:not(:disabled) {
+  box-shadow: 5px 5px 0 var(--ink-hairline);
+  transform: translate(-1px, -1px);
+}
+
+.day-media__button:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--ink-hairline);
+  transform: scale(0.97);
+}
+
+.day-media__button:disabled {
+  background: var(--paper-shade);
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.day-media__button:disabled img {
+  opacity: 0.45;
+}
+
+/* recording: the button is the stop button, red like the microphone while it listens, and a ring breathes round it */
+.day-media__button[data-active="true"] {
+  background: var(--seal);
+  border-color: var(--seal-text);
+  color: var(--paper-sheet);
+}
+
+.day-media__button[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 3px solid var(--seal);
+  border-radius: calc(var(--radius-card) + 6px);
+  pointer-events: none;
+  animation: day-media-listen 1.2s var(--ease-out-expo) infinite;
+}
+
+@keyframes day-media-listen {
+  from { transform: scale(0.98); opacity: 0.9; }
+  to { transform: scale(1.04); opacity: 0; }
+}
+
+/* small buttons: retry, give up, cancel, confirm. Still a thumb wide and tall. */
+.day-media__side,
+.day-media__remove {
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper-sheet);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.day-media__remove {
+  min-height: 44px;
+  border-width: 1.5px;
+  border-color: var(--ink-hairline);
+  color: var(--ink-soft);
+}
+
+.day-media__side[data-primary="true"] { background: var(--riso-yellow); }
+.day-media__side[data-danger="true"] { background: var(--seal); border-color: var(--seal-text); color: var(--paper-sheet); }
+
+.day-media__side:hover,
+.day-media__remove:hover {
+  background: var(--ink-wash);
+}
+
+.day-media__side:active,
+.day-media__remove:active {
+  transform: scale(0.95);
+}
+
+/* the picker is opened by the video button; it never shows */
+.day-media__picker {
+  display: none;
+}
+
+.day-media__says {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.day-media__says:empty {
+  display: none;
+}
+
+.day-media__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+.day-media__status[data-problem] {
+  color: var(--seal-text);
+}
+
+.day-media__hint {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.day-media__failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  color: var(--seal-text);
+}
+
+.day-media__progress {
+  flex: 1 1 160px;
+  height: 10px;
+  accent-color: var(--seal);
+}
+
+.day-media__list {
+  display: grid;
+  gap: var(--space-3);
+  /* a long list scrolls inside itself, not the sheet */
+  max-height: 200px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.day-media__item {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.day-media__item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.day-media__label {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+}
+
+.day-media__confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.day-media__ask {
+  color: var(--seal-text);
+  font-size: var(--text-small);
+}
+
+.day-media__audio {
+  width: 100%;
+  min-height: 54px;
+}
+
+.day-media__video {
+  width: 100%;
+  max-height: 180px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-media__button,
+  .day-media__side,
+  .day-media__remove {
+    transition: none;
+  }
+
+  .day-media__button[data-active="true"]::after {
+    animation: none;
+  }
+}

@@ -6,6 +6,7 @@ import type { MonthCell } from "@/lib/monthCalendar/types";
 import { itemInfo } from "@/lib/routine/catalog";
 import type { DayDerived, ItemState } from "@/lib/routine/types";
 import { DayDiary } from "./DayDiary";
+import { DayDiaryMedia, type DayMediaProps } from "./DayDiaryMedia";
 import { KIND_FACES } from "./dayWords";
 
 type Props = {
@@ -16,6 +17,8 @@ type Props = {
   readonly records: HistoryStatus;
   /** The day's diary box: absent for a day that cannot take a diary (one still to come). */
   readonly diary: { readonly saved: string; readonly onWrite: (text: string) => boolean } | null;
+  /** The day's voice and video area: absent for a day that cannot take one, and while Drive is not set up. */
+  readonly media: DayMediaProps | null;
   readonly onClose: () => void;
 };
 
@@ -36,7 +39,7 @@ function ItemMark({ state, missed }: { readonly state: ItemState; readonly misse
  * One day's routine table over the calendar: a block per part of the day, each item with its picture and
  * what became of it. The dialog takes the focus when it opens; the calendar gives it back to the day that was tapped.
  */
-export function DayRoutineSheet({ cell, derived, records, diary, onClose }: Props) {
+export function DayRoutineSheet({ cell, derived, records, diary, media, onClose }: Props) {
   const headingId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const { date, weekday } = formatDayHeading(cell.day);
@@ -102,6 +105,7 @@ export function DayRoutineSheet({ cell, derived, records, diary, onClose }: Prop
           </button>
         </header>
         {diary ? <DayDiary when={cell.when === "today" ? "today" : "past"} saved={diary.saved} onWrite={diary.onWrite} /> : null}
+        {media ? <DayDiaryMedia {...media} /> : null}
         {records === "loading" ? <p className="day-sheet__note" role="status">불러오는 중…</p> : null}
         {records === "failed" ? (
           <p className="day-sheet__note" role="status">

@@ -131,4 +131,36 @@ export const DAY_PICTURES: readonly Picture[] = [
       },
     ],
   },
+  {
+    file: "diary-voice.svg",
+    title: "목소리 남기기",
+    // a speech bubble with its tail and a few sound bars inside: leave a voice for this day
+    layers: [
+      { ink: "aqua", shapes: `<rect x="10" y="14" width="100" height="68" rx="24"/><path d="M38 76 L28 106 L64 80 Z"/>` },
+      { ink: "yellow", shapes: circle(98, 26, 9) },
+      {
+        ink: "key",
+        shapes:
+          line("M34 50 V58 M50 38 V70 M66 30 V78 M82 42 V66", 6.4) +
+          keyline(`<rect x="10" y="14" width="100" height="68" rx="24"/><path d="M38 76 L28 106 L64 80" stroke-linejoin="round"/>`, 3.4),
+      },
+    ],
+  },
+  {
+    file: "diary-video.svg",
+    title: "영상 남기기",
+    // a video camera: the body with its big round lens, and the horn on the side: leave a video for this day
+    layers: [
+      { ink: "pink", shapes: `<rect x="8" y="30" width="70" height="62" rx="12"/>` },
+      { ink: "yellow", shapes: `<path d="M82 52 L112 34 V88 L82 70 Z"/><circle cx="62" cy="44" r="5"/>` },
+      { ink: "aqua", shapes: circle(40, 62, 19) },
+      { ink: "paper", shapes: circle(40, 62, 9) },
+      {
+        ink: "key",
+        shapes:
+          keyline(`<rect x="8" y="30" width="70" height="62" rx="12"/><path d="M82 52 L112 34 V88 L82 70 Z" stroke-linejoin="round"/>`, 3.4) +
+          keyline(circle(40, 62, 19), 3.2),
+      },
+    ],
+  },
 ];

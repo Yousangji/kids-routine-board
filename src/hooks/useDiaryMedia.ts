@@ -147,7 +147,8 @@ export function useDiaryMedia({ from, to, today, newId = () => crypto.randomUUID
     const current = flowRef.current;
     if (current.phase !== "recording") return;
     const blob = await recorder.stop();
-    if (blob && submit(current.day, "audio", blob) === null) return;
+    // Nothing came back when another call (the sheet closing, the limit) already ended this recording.
+    if (!blob || submit(current.day, "audio", blob) === null) return;
     setRecordProblem("failed");
     dispatch({ type: "discard" });
   }, [recorder, submit, dispatch]);
