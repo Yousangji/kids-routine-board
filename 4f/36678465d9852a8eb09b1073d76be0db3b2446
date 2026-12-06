@@ -1,0 +1,29 @@
+src/lib/drive/driveClient.test.ts
+  s_249af2abe559b1::t_7159784a7fa0b8 1-157
+src/lib/drive/driveClient.ts
+  s_249af2abe559b1::t_de3a03a9e4646d 1-172
+src/lib/drive/driveService.test.ts
+  s_249af2abe559b1::t_82887da8c59459 1-58
+src/lib/drive/driveService.ts
+  s_249af2abe559b1::t_de8a88a5b43d9f 1-32
+src/lib/env.test.ts
+  s_249af2abe559b1::t_c072c5dfd37969 2,83-113
+src/lib/env.ts
+  s_249af2abe559b1::t_0fa0df4d1d8097 61-76,80,86-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f36678465d9852a8eb09b1073d76be0db3b2446",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
