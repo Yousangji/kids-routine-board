@@ -1,0 +1,23 @@
+e2e/diary-media.spec.ts
+  s_249af2abe559b1::t_47256dd8e57831 1-249
+e2e/support/backend.ts
+  s_249af2abe559b1::t_82caef7d4610e0 26-29,72-84,112-118,173-215
+e2e/support/recorder.ts
+  s_249af2abe559b1::t_01ddf34b6a233e 1-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "31b2c2e5f927ac294d84e5d03999834b8f27411a",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
