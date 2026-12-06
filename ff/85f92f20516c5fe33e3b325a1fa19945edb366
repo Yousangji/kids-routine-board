@@ -1,0 +1,27 @@
+src/app/api/diary/media/route.ts
+  s_249af2abe559b1::t_da2af11c925279 7,27-28,45-47
+src/hooks/useDiaryMedia.test.ts
+  s_249af2abe559b1::t_23aa66eb3e48c1 165-181
+src/lib/api/mediaSchemas.ts
+  s_249af2abe559b1::t_3c4f4001bca354 34-35
+src/lib/client/mediaUpload.test.ts
+  s_249af2abe559b1::t_7698b382de2e2d 55-65
+src/lib/client/mediaUpload.ts
+  s_249af2abe559b1::t_868d8c2b918393 74-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ff85f92f20516c5fe33e3b325a1fa19945edb366",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
