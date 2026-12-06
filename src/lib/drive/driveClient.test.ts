@@ -154,4 +154,10 @@ describe("driveTokenProvider", () => {
     expect(driveTokenProvider(env)).toBe(driveTokenProvider({ ...env }));
     expect(driveTokenProvider({ ...env, clientId: "other" })).not.toBe(driveTokenProvider(env));
   });
+
+  it("returns another provider for another refresh token, even one of the same length", () => {
+    const env = { clientId: "id", clientSecret: "secret", refreshToken: "refresh-aaa" };
+    const first = driveTokenProvider(env);
+    expect(driveTokenProvider({ ...env, refreshToken: "refresh-bbb" })).not.toBe(first);
+  });
 });

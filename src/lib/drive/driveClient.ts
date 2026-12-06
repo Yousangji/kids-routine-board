@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { OAuth2Client } from "google-auth-library";
 import { z } from "zod";
 import { UPSTREAM_TIMEOUT_MS, UpstreamError } from "@/lib/api/upstream";
@@ -25,7 +26,7 @@ let tokenProvider: { readonly key: string; readonly get: () => Promise<string> }
 
 /** One OAuth client per refresh token, so its access token is reused until it expires. */
 export function driveTokenProvider(env: Pick<DriveEnv, "clientId" | "clientSecret" | "refreshToken">): () => Promise<string> {
-  const key = `${env.clientId}:${env.refreshToken.length}`;
+  const key = `${env.clientId}:${createHash("sha256").update(env.refreshToken).digest("hex")}`;
   if (tokenProvider?.key !== key) {
     const client = new OAuth2Client({ clientId: env.clientId, clientSecret: env.clientSecret });
     client.setCredentials({ refresh_token: env.refreshToken });
