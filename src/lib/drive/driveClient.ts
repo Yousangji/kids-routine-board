@@ -18,7 +18,6 @@ export type DriveDeps = {
 
 const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable";
-export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 /** A session URL we hand to the browser must point at Google, never at anything else a reply might name. */
 const SESSION_URL_PREFIX = "https://www.googleapis.com/upload/drive/v3/files";
 

@@ -275,6 +275,35 @@ flowchart LR
 *   음성과 마이크는 독서 기록과 같다. 말한 글은 칸의 글 뒤에 한 칸 띄어 이어 붙고, 500자를 넘기면 말한 글은 넣지 않고 안내한다.
 *   기기 저장소(`diary:v1`)와 전송 대기 줄(`diary-queue:v1`)은 독서 기록과 같은 틀을 쓴다.
 
+### 일기의 목소리와 영상
+
+글 일기와 별개로, 날짜에 아이의 목소리나 영상을 남긴다. 파일은 부모 개인의 구글 드라이브(OAuth refresh token, 범위 `drive.file`)에 두고, 서버는 어느 파일인지만 안다. 글 일기가 "기기에 먼저 쌓고 서버가 받았다고 하면 지우는" 덧붙이기 기록인 것과 달리, 파일은 오프라인 대기 줄에 넣을 수 없으므로 **서버가 원본을 쥔다.**
+
+```text
+표 diary_media
+  id             uuid, 기본 키. 기기가 만든다. 같은 id로 다시 시작하면 같은 행의 새 업로드 세션을 받는다.
+  day            date
+  kind           'audio' | 'video'
+  mime_type      text. 코덱 표기를 뺀 값. 종류별 허용 목록 안의 것만 받는다.
+  bytes          bigint. 0보다 크고 종류별 한도(목소리 30MB, 영상 500MB) 이하.
+  drive_file_id  text. 서버가 드라이브에서 받아 둔 파일 id. 기기에는 내보내지 않는다.
+  status         'pending' | 'ready'
+  occurred_at    timestamptz. 서버가 시작을 받은 시각
+  received_at    timestamptz
+  removed_at     timestamptz, 비어 있으면 지워지지 않음
+```
+
+*   **올리는 순서.** (1) `POST /api/diary/media`가 `files.generateIds`로 파일 id를 받고, 드라이브의 이어 올리기(resumable) 세션을 앱 폴더 안에 열어 행을 `pending`으로 저장하고 `uploadUrl`을 준다. 세션을 열 때 요청의 `Origin`을 함께 보내 브라우저가 그 주소로 직접 PUT할 수 있게 한다. (2) 브라우저가 `uploadUrl`로 바이트를 직접 PUT한다. 바이트는 우리 서버를 지나지 않는다(Vercel 함수 본문 4.5MB 한도). (3) `POST /api/diary/media/[id]/complete`가 드라이브에 파일이 있고 휴지통에 있지 않고 크기가 0보다 큰지 묻고, 맞으면 `ready`로 바꾼다. 기기는 드라이브 파일 id를 어디에도 보내지 않는다.
+*   `ready`이고 지워지지 않은 행만 목록에 나오고 재생된다.
+*   **재생.** `GET /api/diary/media/[id]`는 드라이브에서 파일을 스트림으로 받아 그대로 넘긴다. `Range` 요청 머리글을 전달하고 상태(200/206)와 `Content-Length`, `Content-Range`, `Accept-Ranges`를 그대로 돌려준다. 아이패드 사파리는 Range가 없으면 영상을 재생하지 않는다.
+*   **지우기.** 드라이브 파일을 휴지통으로 옮기고(`trashed: true`, 30일 안에 되살릴 수 있다. 영구 삭제는 하지 않는다) 행에 `removed_at`을 적는다. 다시 불러도 결과가 같다.
+*   **드라이브가 연결되지 않은 경우.** 네 환경 변수가 모두 비어 있으면 `GET /api/diary/media`는 `{ configured: false }`를 답하고 화면은 목소리·영상 조작부를 그리지 않는다. 다른 경로는 503(`drive_not_configured`).
+*   **기기의 흐름.** 올리기 흐름은 하나의 상태 기계다: 쉼 → 녹음(흐른 시간) → 올리기(시작, 보내기, 확인) → 쉼, 실패하면 파일을 메모리에 쥔 채 실패(이유)가 되고 다시 올리기는 같은 id로 처음 또는 확인 단계부터 이어 간다. 영상은 앱에서 녹화하지 않고 파일 선택창(`capture`)으로 받는다. 목소리는 `MediaRecorder`로 녹음하며 5분에서 저절로 멈춘다.
+*   **CSP.** `connect-src`에 `https://www.googleapis.com`(업로드 세션 주소)을, `media-src`에 `'self' blob:`을 더한다. 다른 지시문은 바꾸지 않는다.
+*   **쿠키 확인.** 새 경로는 모두 `/api/*`이므로 `src/proxy.ts`가 쿠키를 확인한다.
+*   **환경 변수.** `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REFRESH_TOKEN`, `GOOGLE_DRIVE_FOLDER_ID`. 한 묶음으로 선택 사항이다. 값은 `pnpm drive:setup`(데스크톱 앱 유형 OAuth 클라이언트의 루프백 흐름)이 터미널에 출력한다.
+*   **실제 드라이브로 확인하지 못한 것.** `files.generateIds`가 `drive.file` 범위에서 받아들여지는지, 세션 주소로의 교차 출처 PUT과 사전 요청(preflight)이 열리는지, Vercel을 지나는 Range 스트리밍이 사파리 영상 재생에 충분한지는 실제 계정에서 확인해야 한다.
+
 ### 서버 함수
 
 | 경로 | 하는 일 | 실패할 때 |
@@ -288,6 +317,11 @@ flowchart LR
 | `GET /api/reading?from=&to=` | 날짜 범위(최대 62일)의 독서 기록 줄을 돌려준다. | 범위가 틀리면 400. |
 | `POST /api/diary` | 일기 줄 묶음을 받아 `diary_entries`에 넣는다. 같은 `id`는 무시한다. | 형식이 틀린 줄이 있으면 400과 함께 어느 줄인지 알려준다. 저장 실패는 500(`save_failed`). 기기는 대기 줄을 유지하고 다시 보낸다. |
 | `GET /api/diary?from=&to=` | 날짜 범위(최대 62일)의 일기 줄을 돌려준다. | 범위가 틀리면 400(`invalid_range`), 읽기 실패는 500(`read_failed`). |
+| `GET /api/diary/media?from=&to=` | 날짜 범위의 목소리·영상(`ready`, 지워지지 않은 것)을 `{ configured, media }`로 돌려준다. | 범위가 틀리면 400, 읽기 실패는 500(`read_failed`). |
+| `POST /api/diary/media` | `{ id, day, kind, mimeType, bytes }`를 검사하고 드라이브 업로드 세션을 열어 `{ uploadUrl }`을 준다. 같은 id로 `pending` 행이 다시 오면 같은 행의 새 세션을 준다. | 형식이 틀리면 400(`invalid_media`), 올 수 없는 날은 400(`day_not_allowed`), 이미 쓰인 id는 409(`id_taken`), 드라이브 실패는 502(`drive_*`), 연결 안 됨은 503. |
+| `POST /api/diary/media/[id]/complete` | 드라이브에서 파일이 온전한지 확인하고 `ready`로 바꿔 미디어를 돌려준다. 다시 불러도 같다. | 아직 다 안 올라갔으면 409(`upload_incomplete`), 없는 행은 404. |
+| `GET /api/diary/media/[id]` | 파일을 스트림으로 재생한다(Range 전달, 200/206). | 없거나 `ready`가 아니면 404, 드라이브 실패는 502. |
+| `DELETE /api/diary/media/[id]` | 드라이브 파일을 휴지통으로 옮기고 행을 지운 것으로 표시한다. 다시 불러도 같다. | 드라이브 실패는 502(행은 그대로). |
 
 *   **일정의 날짜.** 캘린더 일정은 달력 날짜 기준이므로 04:00 규칙을 쓰지 않는다. 00:30에 열면 그날 달력 날짜의 일정이 보인다.
 *   **일정 형식의 약속.** 보드는 지정한 캘린더의 일정 제목을 그대로 보여준다. 제목을 해석하거나 그림으로 바꾸지 않는다. 휴대폰 에이전트는 공지가 해당하는 날에 일정을 넣는다(Q2).
@@ -878,6 +912,7 @@ flowchart LR
     *   밤에 열어 둔 채 두었다가 다음 날 아침에 열어 빈 보드와 오전 섹션이 뜨는지 본다.
     *   아이가 실제로 눌러 보고, 버튼 크기와 1.5초 무시 시간이 맞는지 본다.
     *   캘린더에 일정을 넣고 몇 분 안에 패널에 보이는지 본다.
+*   드라이브를 연결한 뒤 아이패드에서 목소리를 녹음하고, 영상을 찍어 올리고, 둘 다 재생되는지(영상은 되감기 포함), 지우면 드라이브 휴지통으로 가는지 본다.
 *   **성공 기준 확인**: 3주 뒤 기록 화면의 이어진 잘 지킨 주의 수가 3인지 본다.
 
 --------------------------------------------------------------------------------

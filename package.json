@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts"
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "drive:setup": "tsx --env-file-if-exists=.env.local scripts/drive-setup.ts"
   },
   "dependencies": {
     "@serwist/next": "^9.6.0",
