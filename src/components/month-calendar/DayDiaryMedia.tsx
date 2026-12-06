@@ -28,7 +28,7 @@ export type DayMediaProps = {
 
 /**
  * The voices and videos of one day, under the diary box: two big buttons to leave one, what is happening to the one
- * being left, and the day's own with native players. A recording still running when the sheet closes is ended and kept.
+ * being left, and the day's own with native players. A recording still running when the sheet closes is ended and kept; one still waiting for the microphone is dropped.
  */
 export function DayDiaryMedia({ day, items, flow, recorderSupported, recordProblem, onRecord, onStop, onCancel, onPickVideo, onRetry, onDismiss, onRemove }: DayMediaProps) {
   const [refusal, setRefusal] = useState<MediaRefusal | null>(null);
@@ -39,13 +39,17 @@ export function DayDiaryMedia({ day, items, flow, recorderSupported, recordProbl
   const recording = flow.phase === "recording" && mine;
   const busy = flow.phase !== "idle";
 
-  const leaving = useRef({ recording, onStop });
+  // Closing the sheet keeps a recording that runs. One still waiting for the microphone is dropped: when the
+  // microphone arrives there would be nobody to show it to.
+  const starting = flow.phase === "starting" && mine;
+  const leaving = useRef({ recording, starting, onStop, onCancel });
   useEffect(() => {
-    leaving.current = { recording, onStop };
+    leaving.current = { recording, starting, onStop, onCancel };
   });
   useEffect(
     () => () => {
       if (leaving.current.recording) leaving.current.onStop();
+      else if (leaving.current.starting) leaving.current.onCancel();
     },
     [],
   );

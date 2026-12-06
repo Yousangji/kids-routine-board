@@ -306,6 +306,85 @@ describe("useDiaryMedia: a voice", () => {
     await waitFor(() => expect(posts().map((call) => call.url)).toEqual(["/api/diary/media", `/api/diary/media/${ID}/complete`]));
   });
 
+  it("opens the microphone once when the voice button is tapped twice before the first answer, and lets go of it after", async () => {
+    const mic = fakeRecorderEnv({ deferMic: true });
+    const { fetchImpl } = server();
+    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    await ready(result);
+    let taps: Promise<void>[] = [];
+    act(() => {
+      taps = [result.current.startRecording(TODAY), result.current.startRecording(TODAY)];
+    });
+    expect(result.current.flow.phase).toBe("starting");
+    await act(async () => {
+      mic.grantMic();
+      await Promise.all(taps);
+    });
+    expect(mic.micRequests()).toBe(1);
+    expect(result.current.flow).toMatchObject({ phase: "recording", day: TODAY });
+    act(() => result.current.cancelRecording());
+    expect(mic.tracks.every((track) => track.stop.mock.calls.length > 0)).toBe(true);
+    expect(result.current.flow.phase).toBe("idle");
+  });
+
+  it("does not record or upload a voice whose microphone arrives after the calendar went away", async () => {
+    const mic = fakeRecorderEnv({ deferMic: true });
+    const { fetchImpl, posts } = server();
+    const { result, unmount } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    await ready(result);
+    let tap: Promise<void> = Promise.resolve();
+    act(() => {
+      tap = result.current.startRecording(TODAY);
+    });
+    unmount();
+    await act(async () => {
+      mic.grantMic();
+      await tap;
+    });
+    expect(mic.tracks.every((track) => track.stop.mock.calls.length > 0)).toBe(true);
+    expect(mic.recorders.every((recorder) => recorder.state === "inactive")).toBe(true);
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("drops a voice whose microphone arrives after it was cancelled, and a later try works", async () => {
+    const mic = fakeRecorderEnv({ deferMic: true });
+    const { fetchImpl, posts } = server();
+    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    await ready(result);
+    let tap: Promise<void> = Promise.resolve();
+    act(() => {
+      tap = result.current.startRecording(TODAY);
+    });
+    act(() => result.current.cancelRecording());
+    expect(result.current.flow.phase).toBe("idle");
+    await act(async () => {
+      mic.grantMic();
+      await tap;
+    });
+    expect(result.current.flow.phase).toBe("idle");
+    expect(mic.tracks.every((track) => track.stop.mock.calls.length > 0)).toBe(true);
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("uploads nothing when the recording is cancelled while it is being stopped", async () => {
+    const mic = fakeRecorderEnv({ deferStop: true });
+    const { fetchImpl, posts } = server();
+    const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: mic.env })));
+    await ready(result);
+    await act(async () => result.current.startRecording(TODAY));
+    let stopping: Promise<void> = Promise.resolve();
+    act(() => {
+      stopping = result.current.stopRecording();
+    });
+    act(() => result.current.cancelRecording());
+    await act(async () => {
+      mic.finishStop();
+      await stopping;
+    });
+    expect(result.current.flow.phase).toBe("idle");
+    expect(posts()).toHaveLength(0);
+  });
+
   it("is unsupported without a microphone or recorder", async () => {
     const { fetchImpl } = server();
     const { result } = renderHook(() => useDiaryMedia(options(fetchImpl, { recorderEnv: {} })));

@@ -19,11 +19,16 @@ export type FailReason = "unauthorized" | "offline" | "refused" | "server" | "in
 
 export type MediaFlow =
   | { readonly phase: "idle" }
+  /** The tap is made and the microphone is being asked for. Entered at once, so a second tap in the wait is refused here. */
+  | { readonly phase: "starting"; readonly day: RoutineDay }
   | { readonly phase: "recording"; readonly day: RoutineDay; readonly seconds: number }
   | { readonly phase: "uploading"; readonly job: UploadJob; readonly step: UploadStep; /** 0..1, only moves in the put step. */ readonly progress: number }
   | { readonly phase: "failed"; readonly job: UploadJob; readonly step: UploadStep; readonly reason: FailReason };
 
 export type FlowAction =
+  /** The tap itself: from idle to starting, before anything is awaited. */
+  | { readonly type: "begin"; readonly day: RoutineDay }
+  /** The microphone is open and recording began. */
   | { readonly type: "record"; readonly day: RoutineDay }
   | { readonly type: "tick"; readonly seconds: number }
   /** A finished recording or a picked file: from idle or from recording, straight to uploading. */
@@ -33,7 +38,7 @@ export type FlowAction =
   | { readonly type: "fail"; readonly reason: FailReason }
   | { readonly type: "retry" }
   | { readonly type: "done" }
-  /** Drops a recording that was not wanted, or a failed upload that was given up. */
+  /** Drops a start that did not come to anything, a recording that was not wanted, or a failed upload that was given up. */
   | { readonly type: "discard" };
 
 export const IDLE: MediaFlow = { phase: "idle" };
@@ -52,8 +57,10 @@ const uploadingAt = (job: UploadJob, step: UploadStep): MediaFlow => ({ phase: "
 /** The one place that says which moves are allowed. Any other action in a state is ignored. */
 export function mediaFlowReducer(state: MediaFlow, action: FlowAction): MediaFlow {
   switch (action.type) {
+    case "begin":
+      return state.phase === "idle" ? { phase: "starting", day: action.day } : state;
     case "record":
-      return state.phase === "idle" ? { phase: "recording", day: action.day, seconds: 0 } : state;
+      return state.phase === "starting" ? { phase: "recording", day: action.day, seconds: 0 } : state;
     case "tick":
       return state.phase === "recording" ? { ...state, seconds: action.seconds } : state;
     case "submit":
@@ -71,12 +78,12 @@ export function mediaFlowReducer(state: MediaFlow, action: FlowAction): MediaFlo
     case "done":
       return state.phase === "uploading" && state.step === "complete" ? IDLE : state;
     case "discard":
-      return state.phase === "recording" || state.phase === "failed" ? IDLE : state;
+      return state.phase === "starting" || state.phase === "recording" || state.phase === "failed" ? IDLE : state;
   }
 }
 
 /** The day a flow in progress belongs to, or null when idle. */
 export function flowDay(flow: MediaFlow): RoutineDay | null {
   if (flow.phase === "idle") return null;
-  return flow.phase === "recording" ? flow.day : flow.job.day;
+  return flow.phase === "starting" || flow.phase === "recording" ? flow.day : flow.job.day;
 }

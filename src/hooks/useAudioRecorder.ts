@@ -6,8 +6,11 @@ import { AUDIO_MAX_SECONDS } from "@/lib/diary/media";
 
 export type AudioRecorderApi = {
   readonly supported: boolean;
-  /** Opens the microphone and starts. Call it from the tap itself. Null when it started, else why not. */
-  readonly start: () => Promise<RecordProblem | null>;
+  /**
+   * Opens the microphone and starts. Call it from the tap itself. Null when it started, else why not. "abandoned"
+   * when `cancel` came while the microphone was still being asked for: whatever arrived was let go of, nothing records.
+   */
+  readonly start: () => Promise<RecordProblem | "abandoned" | null>;
   /** Ends the recording and gives the sound, or null when nothing was recording (or it was already ended). */
   readonly stop: () => Promise<Blob | null>;
   /** Ends the recording and drops the sound. */
@@ -33,6 +36,8 @@ type Running = { readonly recording: Recording; readonly timer: ReturnType<typeo
 export function useAudioRecorder({ onTick, onLimit, env, limitSeconds = AUDIO_MAX_SECONDS }: Options): AudioRecorderApi {
   const [supported] = useState(() => isRecorderSupported(env ?? browserRecorderEnv()));
   const running = useRef<Running | null>(null);
+  // Counts the cancels. A start that began before one is no longer wanted when its microphone arrives.
+  const cancels = useRef(0);
   const handlers = useRef({ onTick, onLimit });
   useEffect(() => {
     handlers.current = { onTick, onLimit };
@@ -48,6 +53,7 @@ export function useAudioRecorder({ onTick, onLimit, env, limitSeconds = AUDIO_MA
   }, []);
 
   const cancel = useCallback(() => {
+    cancels.current += 1;
     const current = running.current;
     if (!current) return;
     running.current = null;
@@ -55,9 +61,14 @@ export function useAudioRecorder({ onTick, onLimit, env, limitSeconds = AUDIO_MA
     current.recording.cancel();
   }, []);
 
-  const start = useCallback(async (): Promise<RecordProblem | null> => {
+  const start = useCallback(async (): Promise<RecordProblem | "abandoned" | null> => {
     if (running.current) return null;
+    const cancelsBefore = cancels.current;
     const started = await startRecording(env ?? browserRecorderEnv());
+    if (cancels.current !== cancelsBefore) {
+      if (started.ok) started.recording.cancel();
+      return "abandoned";
+    }
     if (!started.ok) return started.problem;
     const beganAt = Date.now();
     const timer = setInterval(() => {

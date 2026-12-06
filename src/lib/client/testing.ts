@@ -76,29 +76,60 @@ export const respond = (status: number) => (xhr: FakeXhr) => {
   xhr.onload?.();
 };
 
-/** A recorder environment whose recorder gives `chunk` when stopped. `denied` makes the microphone refuse. */
-export function fakeRecorderEnv(options: { chunk?: string; denied?: boolean } = {}) {
-  const track = { stop: vi.fn() };
-  const stream = { getTracks: () => [track] } as unknown as MediaStream;
+/**
+ * A recorder environment whose recorder gives `chunk` when stopped. `denied` makes the microphone refuse.
+ * `deferMic` keeps each getUserMedia pending until `grantMic()`; `deferStop` keeps each stop pending until `finishStop()`.
+ * Every getUserMedia call opens its own stream with its own track, so a stream nobody let go of can be found.
+ */
+export function fakeRecorderEnv(options: { chunk?: string; denied?: boolean; deferMic?: boolean; deferStop?: boolean } = {}) {
+  const tracks: { stop: ReturnType<typeof vi.fn> }[] = [];
+  const recorders: { state: "inactive" | "recording" }[] = [];
+  const waitingMics: (() => void)[] = [];
+  const waitingStops: (() => void)[] = [];
+  const first = { stop: vi.fn() };
+  const openStream = () => {
+    const track = tracks.length === 0 ? first : { stop: vi.fn() };
+    tracks.push(track);
+    return { getTracks: () => [track] } as unknown as MediaStream;
+  };
   class FakeRecorder {
     static isTypeSupported = (type: string) => type === "audio/mp4";
     state: "inactive" | "recording" = "inactive";
     mimeType = "audio/mp4";
     ondataavailable: ((event: { data: Blob }) => void) | null = null;
     onstop: ((event: Event) => void) | null = null;
+    constructor() {
+      recorders.push(this);
+    }
     start() {
       this.state = "recording";
     }
     stop() {
       this.state = "inactive";
-      this.ondataavailable?.({ data: new Blob([options.chunk ?? "voice"]) });
-      this.onstop?.(new Event("stop"));
+      const finish = () => {
+        this.ondataavailable?.({ data: new Blob([options.chunk ?? "voice"]) });
+        this.onstop?.(new Event("stop"));
+      };
+      if (options.deferStop) waitingStops.push(finish);
+      else finish();
     }
   }
   return {
-    track,
+    /** The track of the first stream opened. */
+    track: first,
+    /** One per getUserMedia call so far. */
+    tracks,
+    recorders,
+    micRequests: () => tracks.length,
+    grantMic: () => waitingMics.splice(0).forEach((grant) => grant()),
+    finishStop: () => waitingStops.splice(0).forEach((finish) => finish()),
     env: {
-      getUserMedia: async () => (options.denied ? Promise.reject(Object.assign(new Error("no"), { name: "NotAllowedError" })) : stream),
+      getUserMedia: async () => {
+        if (options.denied) throw Object.assign(new Error("no"), { name: "NotAllowedError" });
+        const stream = openStream();
+        if (options.deferMic) await new Promise<void>((grant) => waitingMics.push(grant));
+        return stream;
+      },
       RecorderClass: FakeRecorder as unknown as typeof MediaRecorder,
     },
   };

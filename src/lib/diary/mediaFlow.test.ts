@@ -9,11 +9,23 @@ const run = (actions: readonly FlowAction[], from: MediaFlow = IDLE): MediaFlow 
 
 describe("mediaFlowReducer", () => {
   it("goes from idle through recording and uploading back to idle", () => {
-    const recording = run([{ type: "record", day: DAY }, { type: "tick", seconds: 7 }]);
+    const recording = run([{ type: "begin", day: DAY }, { type: "record", day: DAY }, { type: "tick", seconds: 7 }]);
     expect(recording).toEqual({ phase: "recording", day: DAY, seconds: 7 });
     expect(run([{ type: "submit", job }], recording)).toEqual({ phase: "uploading", job, step: "start", progress: 0 });
     const idle = run([{ type: "submit", job }, { type: "advance" }, { type: "progress", fraction: 0.5 }, { type: "advance" }, { type: "done" }], recording);
     expect(idle).toEqual(IDLE);
+  });
+
+  it("waits in starting for the microphone, and a second tap in that wait is refused by the state itself", () => {
+    const starting = run([{ type: "begin", day: DAY }]);
+    expect(starting).toEqual({ phase: "starting", day: DAY });
+    expect(mediaFlowReducer(starting, { type: "begin", day: DAY })).toBe(starting);
+    expect(mediaFlowReducer(starting, { type: "submit", job })).toBe(starting);
+    expect(run([{ type: "record", day: DAY }], starting)).toEqual({ phase: "recording", day: DAY, seconds: 0 });
+  });
+
+  it("rolls starting back to idle on discard, when the microphone was refused or the starter left", () => {
+    expect(run([{ type: "begin", day: DAY }, { type: "discard" }])).toEqual(IDLE);
   });
 
   it("takes a picked file straight from idle to uploading", () => {
@@ -42,14 +54,17 @@ describe("mediaFlowReducer", () => {
   });
 
   it("drops a recording or a failed upload on discard, and only those", () => {
-    expect(run([{ type: "discard" }], run([{ type: "record", day: DAY }]))).toEqual(IDLE);
+    expect(run([{ type: "discard" }], run([{ type: "begin", day: DAY }, { type: "record", day: DAY }]))).toEqual(IDLE);
     expect(run([{ type: "discard" }], run([{ type: "submit", job }, { type: "fail", reason: "refused" }]))).toEqual(IDLE);
     const uploading = run([{ type: "submit", job }]);
     expect(run([{ type: "discard" }], uploading)).toBe(uploading);
   });
 
   it.each<[string, MediaFlow, FlowAction]>([
-    ["recording while uploading", run([{ type: "submit", job }]), { type: "record", day: DAY }],
+    ["recording while uploading", run([{ type: "submit", job }]), { type: "begin", day: DAY }],
+    ["recording that never started", IDLE, { type: "record", day: DAY }],
+    ["starting while recording", run([{ type: "begin", day: DAY }, { type: "record", day: DAY }]), { type: "begin", day: DAY }],
+    ["tick while starting", run([{ type: "begin", day: DAY }]), { type: "tick", seconds: 3 }],
     ["submitting while failed", run([{ type: "submit", job }, { type: "fail", reason: "server" }]), { type: "submit", job }],
     ["done before complete", run([{ type: "submit", job }]), { type: "done" }],
     ["retry while idle", IDLE, { type: "retry" }],
@@ -63,7 +78,8 @@ describe("mediaFlowReducer", () => {
 
   it("says which day a flow belongs to", () => {
     expect(flowDay(IDLE)).toBeNull();
-    expect(flowDay(run([{ type: "record", day: DAY }]))).toBe(DAY);
+    expect(flowDay(run([{ type: "begin", day: DAY }]))).toBe(DAY);
+    expect(flowDay(run([{ type: "begin", day: DAY }, { type: "record", day: DAY }]))).toBe(DAY);
     expect(flowDay(run([{ type: "submit", job }]))).toBe(DAY);
   });
 });

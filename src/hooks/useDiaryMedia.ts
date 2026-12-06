@@ -82,6 +82,7 @@ export function useDiaryMedia({ from, to, today, newId = () => crypto.randomUUID
     flowRef.current = mediaFlowReducer(flowRef.current, action);
     render(action);
   }, []);
+  const flowNow = (): MediaFlow => flowRef.current;
   const key = `${from}..${to}`;
 
   useEffect(() => {
@@ -136,9 +137,18 @@ export function useDiaryMedia({ from, to, today, newId = () => crypto.randomUUID
     async (day: RoutineDay) => {
       if (flowRef.current.phase !== "idle" || !canAddMediaOn(day, today)) return;
       setRecordProblem(null);
-      const problem = await recorder.start();
-      if (problem) setRecordProblem(problem);
-      else dispatch({ type: "record", day });
+      // Entered before the wait for the microphone: a second tap in that wait finds "starting", not "idle".
+      dispatch({ type: "begin", day });
+      const outcome = await recorder.start();
+      // Cancelled or left during the wait: the recorder let go of what arrived and the flow is already idle.
+      if (outcome === "abandoned") return;
+      if (outcome) {
+        setRecordProblem(outcome);
+        dispatch({ type: "discard" });
+        return;
+      }
+      dispatch({ type: "record", day });
+      if (flowNow().phase !== "recording") recorder.cancel();
     },
     [recorder, today, dispatch],
   );
@@ -148,7 +158,11 @@ export function useDiaryMedia({ from, to, today, newId = () => crypto.randomUUID
     if (current.phase !== "recording") return;
     const blob = await recorder.stop();
     // Nothing came back when another call (the sheet closing, the limit) already ended this recording.
-    if (!blob || submit(current.day, "audio", blob) === null) return;
+    if (!blob) return;
+    // Cancelled while it was being stopped: the sound is no longer wanted.
+    const now = flowNow();
+    if (now.phase !== "recording" || now.day !== current.day) return;
+    if (submit(current.day, "audio", blob) === null) return;
     setRecordProblem("failed");
     dispatch({ type: "discard" });
   }, [recorder, submit, dispatch]);
@@ -185,13 +199,18 @@ export function useDiaryMedia({ from, to, today, newId = () => crypto.randomUUID
   );
 
   // A recording still running when the calendar goes away is a child's voice: it is ended and uploaded, not lost.
-  const stopOnLeave = useRef(stopRecording);
+  // One still waiting for the microphone has nothing yet and nobody to show it to: it is dropped.
+  const leave = useCallback(() => {
+    if (flowNow().phase === "starting") cancelRecording();
+    else void stopRecording();
+  }, [cancelRecording, stopRecording]);
+  const leaveRef = useRef(leave);
   useEffect(() => {
-    stopOnLeave.current = stopRecording;
+    leaveRef.current = leave;
   });
   useEffect(
     () => () => {
-      void stopOnLeave.current();
+      leaveRef.current();
     },
     [],
   );
