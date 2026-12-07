@@ -13,16 +13,37 @@ describe("checkPictureSvg", () => {
     expect(checkPictureSvg(`\n  ${drawing}  \n`)).toEqual({ ok: true, svg: drawing });
   });
 
-  it("accepts references to a #fragment of the drawing itself", () => {
+  it("accepts every plain shape, grouped and transformed, with a comment beside them", () => {
     const drawing = svg(
-      `<defs><linearGradient id="sun"><stop offset="0" stop-color="#ffe14a"/></linearGradient><g id="leaf"><path d="M10 10 L20 20"/></g></defs>` +
-        `<circle r="5" fill="url(#sun)"/><use href="#leaf"/><use xlink:href="#leaf"/><circle r="2" style="fill:url('#sun')"/>`,
+      `<!-- the apple --><g id="apple" transform="rotate(5 10 10)" opacity="0.9"><path d="M0 0 L5 5" fill="none" stroke="#3d4f86" stroke-linecap="round"/>` +
+        `<ellipse cx="5" cy="5" rx="3" ry="2"/><rect x="1" y="1" width="4" height="4" rx="1"/><polygon points="0,0 4,0 2,3"/>` +
+        `<polyline points="0,0 4,4"/><line x1="0" y1="0" x2="4" y2="4" stroke-width="4"/></g>`,
     );
     expect(checkPictureSvg(drawing).ok).toBe(true);
   });
 
-  it("accepts paint colours, transforms and quoted greater-than signs inside an attribute value", () => {
-    expect(checkPictureSvg(svg(`<g transform="rotate(5 10 10)" data-note="a > b"><path d="M0 0"/></g>`)).ok).toBe(true);
+  const S = ` xmlns:s="http://www.w3.org/2000/svg" xmlns:x="http://www.w3.org/1999/xlink" xmlns:h="http://www.w3.org/1999/xhtml"`;
+
+  it.each<[string, string]>([
+    ["a script under a namespace prefix", svg(`<s:script>alert(1)</s:script>`, S)],
+    ["text under a namespace prefix", svg(`<s:text x="10" y="50">apple</s:text>`, S)],
+    ["an image under a prefix with a prefixed href", svg(`<s:image x:href="https://evil.example/p.png"/>`, S)],
+    ["a link with a prefixed href", svg(`<a x:href="https://evil.example/"><rect width="200" height="200"/></a>`, S)],
+    ["a tag whose name starts with an underscore", svg(`<_:a href="https://evil.example/" onclick="alert(1)"><rect/></_:a>`, ` xmlns:_="http://www.w3.org/2000/svg"`)],
+    ["an xhtml meta refresh", svg(`<h:meta http-equiv="refresh" content="0;url=https://evil.example/"/>`, S)],
+    ["a form inside a prefixed foreignObject", svg(`<s:foreignObject><h:form action="https://evil.example/"><h:input name="p"/></h:form></s:foreignObject>`, S)],
+    ["a css escape that spells url", svg(`<style>rect{fill:u\\72l(https://evil.example/p.png)}</style>`)],
+    ["a css escape that spells import", svg(`<style>@\\69mport 'https://evil.example/x.css';</style>`)],
+    ["image-set with a quoted address", svg(`<rect style="background:image-set('https://evil.example/p.png' 1x)"/>`)],
+    ["a style sheet", svg(`<style>rect{fill:red}</style>`)],
+    ["a style attribute", svg(`<rect style="fill:red"/>`)],
+    ["a gradient", svg(`<defs><linearGradient id="g"/></defs><rect fill="url(#g)"/>`)],
+    ["a title that names the word", svg(`<title>apple</title>`)],
+    ["a use element", svg(`<g id="leaf"/><use href="#leaf"/>`)],
+    ["an attribute outside the list", svg(`<rect data-note="a"/>`)],
+    ["a processing instruction", svg(`<?xml-stylesheet href="https://evil.example/x.css"?>`)],
+  ])("rejects %s", (_name, drawing) => {
+    expect(checkPictureSvg(drawing).ok).toBe(false);
   });
 
   it.each<[string, string, SvgRejection]>([
