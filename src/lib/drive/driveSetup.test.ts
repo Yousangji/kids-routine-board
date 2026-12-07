@@ -3,7 +3,7 @@ import { authUrlOptions, DRIVE_SCOPE, envLines, parseCallback } from "./driveSet
 
 describe("authUrlOptions", () => {
   it("asks for offline access with a forced consent and only the drive.file scope", () => {
-    expect(authUrlOptions("s1")).toEqual({ access_type: "offline", prompt: "consent", scope: ["https://www.googleapis.com/auth/drive.file"], state: "s1" });
+    expect(authUrlOptions("s1")).toEqual({ access_type: "offline", prompt: "consent select_account", scope: ["https://www.googleapis.com/auth/drive.file"], state: "s1" });
     expect(DRIVE_SCOPE).toBe("https://www.googleapis.com/auth/drive.file");
   });
 });

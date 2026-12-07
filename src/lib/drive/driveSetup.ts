@@ -11,7 +11,7 @@ export const FOLDER_MIME_TYPE = "application/vnd.google-apps.folder";
 
 /** Offline access with a forced consent screen: only then does Google hand out a refresh token every time. */
 export function authUrlOptions(state: string) {
-  return { access_type: "offline" as const, prompt: "consent" as const, scope: [DRIVE_SCOPE], state };
+  return { access_type: "offline" as const, prompt: "consent select_account" as const, scope: [DRIVE_SCOPE], state };
 }
 
 export type CallbackResult = { readonly ok: true; readonly code: string } | { readonly ok: false; readonly reason: string };
