@@ -40,10 +40,11 @@ export function deriveDeck(entries: readonly FlashcardEntry[], today: RoutineDay
   const cards = new Map<string, { card: FlashcardCard; position: Position }>();
   for (const entry of unique) {
     if (entry.kind === "card" && !removed.has(entry.id)) cards.set(entry.id, { card: entry, position: { step: 0, anchorDay: entry.day } });
-    if (entry.kind === "review") {
-      const known = cards.get(entry.cardId);
-      if (known) known.position = applyReview(known.position, entry);
-    }
+  }
+  // Reviews come after every card, whatever their timestamps say: a device whose clock ran slow must not lose its reviews.
+  for (const entry of unique) {
+    const known = entry.kind === "review" ? cards.get(entry.cardId) : undefined;
+    if (entry.kind === "review" && known) known.position = applyReview(known.position, entry);
   }
   const deck = [...cards.values()].map(({ card, position }): DeckCard => {
     const dueDay = dueDayOf(position);

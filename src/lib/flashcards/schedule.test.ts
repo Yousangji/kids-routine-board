@@ -76,6 +76,12 @@ describe("deriveDeck", () => {
     expect(sut).toMatchObject({ step: 1, dueDay: "2026-11-23" });
   });
 
+  it("counts a review stamped before its card, as a slow device clock makes", () => {
+    const card = koCard("2026-11-25", 50);
+    const [sut] = deriveDeck([review(card, "2026-11-25", "knew", 10), card], day("2026-11-25"));
+    expect(sut).toMatchObject({ step: 1, dueDay: "2026-11-26" });
+  });
+
   it("turns a card due once its due day is reached", () => {
     const card = koCard("2026-11-20");
     const entries = [card, review(card, "2026-11-20", "knew", 1)];
