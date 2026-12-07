@@ -1,0 +1,26 @@
+src/components/month-calendar/MediaItem.tsx
+  s_d675647d848b7e::t_df3246fa9ae17d 21,23-31
+src/components/month-calendar/day-media.css
+  s_d675647d848b7e::t_df3246fa9ae17d 173
+  s_d675647d848b7e::t_0fa180cfd7576e 253-254
+e2e/diary-media.spec.ts
+  s_d675647d848b7e::t_5fe154b7be9245 269-271
+  s_d675647d848b7e::t_d2dc339d8093c6 289-290
+  s_d675647d848b7e::t_773ff54cbcc80d 302-304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "50c9888f068d955222069d59a56146acf2b4fbcc",
+  "prompts": {},
+  "sessions": {
+    "s_d675647d848b7e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "48cbbdbd-c884-4a2a-8f9e-619b9e4b57c9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
