@@ -1,0 +1,32 @@
+src/components/flashcards/flashcards.css
+  s_3397ab0427eae0::t_f2b9472caba782 19,55,79-83,87-90,94-97,271
+src/components/flashcards/flashcardsParent.css
+  s_3397ab0427eae0::t_820e0389956b02 1-213
+src/components/flashcards/FlashcardsView.tsx
+  s_3397ab0427eae0::t_820e0389956b02 10
+src/components/flashcards/FlashcardCardView.tsx
+  s_3397ab0427eae0::t_f2b9472caba782 35-53
+src/components/flashcards/FlashcardForm.tsx
+  s_3397ab0427eae0::t_820e0389956b02 39-47,49-50,53,56,58-62,65-84
+  s_3397ab0427eae0::t_f2b9472caba782 38,85
+src/components/board/board.css
+  s_3397ab0427eae0::t_f2b9472caba782 16,18,44-45
+src/components/flashcards/FlashcardList.tsx
+  s_3397ab0427eae0::t_f2b9472caba782 36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "52f7f18dab0b27763535799e73d3ef6148bd9153",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

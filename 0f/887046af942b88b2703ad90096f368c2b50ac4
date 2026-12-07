@@ -1,0 +1,25 @@
+src/app/api/flashcards/route.ts
+  s_3397ab0427eae0::t_cc179db8b8e949 1-25
+src/app/api/flashcards/[id]/picture/route.test.ts
+  s_3397ab0427eae0::t_18828b9fe33a35 1-176
+src/app/api/flashcards/[id]/picture/route.ts
+  s_3397ab0427eae0::t_dca9cbe74cc83a 1-60
+src/app/api/flashcards/route.test.ts
+  s_3397ab0427eae0::t_f52619c27480a6 1-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0f887046af942b88b2703ad90096f368c2b50ac4",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

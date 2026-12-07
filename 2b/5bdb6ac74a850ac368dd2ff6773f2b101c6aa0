@@ -1,0 +1,36 @@
+src/lib/api/contracts.ts
+  s_3397ab0427eae0::t_b9013f24823340 4,17-18,64
+src/lib/api/flashcardBatch.ts
+  s_3397ab0427eae0::t_746b499170c7fa 1-10
+src/lib/env.ts
+  s_3397ab0427eae0::t_b9013f24823340 77-80,85,100-104
+  s_3397ab0427eae0::t_93c8394abee5b4 105
+src/lib/api/flashcardBatch.test.ts
+  s_3397ab0427eae0::t_bc26c12b945a68 1-69
+src/lib/flashcards/testing.ts
+  s_3397ab0427eae0::t_0f8aafd7c0ca33 26
+  s_3397ab0427eae0::t_61e2b062989e8c 8
+src/lib/env.test.ts
+  s_3397ab0427eae0::t_b9013f24823340 2,114-123
+  s_3397ab0427eae0::t_b9e2cb917d49f1 124
+src/lib/api/flashcardSchemas.ts
+  s_3397ab0427eae0::t_6315c521f2a16e 1-50
+.env.example
+  s_3397ab0427eae0::t_b9013f24823340 14-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2b5bdb6ac74a850ac368dd2ff6773f2b101c6aa0",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

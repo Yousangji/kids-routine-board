@@ -1,0 +1,21 @@
+src/lib/flashcards/schedule.test.ts
+  s_3397ab0427eae0::t_2aba15ba1d36ba 79-84
+src/lib/flashcards/schedule.ts
+  s_3397ab0427eae0::t_2aba15ba1d36ba 43-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1746fa03a3fefd96a109d18d77a4e4283e19bfad",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

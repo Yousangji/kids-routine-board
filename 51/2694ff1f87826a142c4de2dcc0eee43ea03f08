@@ -1,0 +1,24 @@
+src/lib/db/flashcardRepository.ts
+  s_3397ab0427eae0::t_f2964f9c446ffb 1-79,88-118
+  s_3397ab0427eae0::t_a33c4adb52f860 80-87
+db/migrations/006_flashcards.sql
+  s_3397ab0427eae0::t_2d1fe96a67a9f4 1-46
+src/lib/db/flashcardRepository.test.ts
+  s_3397ab0427eae0::t_66ccac4f86e0d9 1-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "512694ff1f87826a142c4de2dcc0eee43ea03f08",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
