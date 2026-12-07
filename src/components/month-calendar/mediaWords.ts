@@ -21,7 +21,12 @@ export const MEDIA_WORDS = {
   busyElsewhere: "다른 날의 목소리나 영상을 올리는 중이에요.",
   recordingLimit: `${AUDIO_MAX_SECONDS / 60}분까지 녹음할 수 있어요.`,
   kind: { audio: "목소리", video: "영상" },
+  play: { audio: "듣기", video: "보기" },
+  close: "닫기",
 } as const;
+
+/** "모두 6개", shown above a list of two or more. */
+export const countText = (count: number): string => `모두 ${count}개`;
 
 const pad = (n: number): string => String(n).padStart(2, "0");
 

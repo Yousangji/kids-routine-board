@@ -5,7 +5,7 @@ import type { RecordProblem } from "@/lib/client/audioRecorder";
 import type { RoutineDay } from "@/lib/day/seoulDay";
 import type { DiaryMedia, MediaRefusal } from "@/lib/diary/media";
 import { flowDay, type MediaFlow } from "@/lib/diary/mediaFlow";
-import { CAN_RETRY, FAIL_TEXT, MEDIA_WORDS, RECORD_PROBLEM_TEXT, recordingText, REFUSAL_TEXT, uploadingText } from "./mediaWords";
+import { CAN_RETRY, countText, FAIL_TEXT, MEDIA_WORDS, RECORD_PROBLEM_TEXT, recordingText, REFUSAL_TEXT, uploadingText } from "./mediaWords";
 import { MediaItem } from "./MediaItem";
 import "./day-media.css";
 
@@ -28,12 +28,15 @@ export type DayMediaProps = {
 
 /**
  * The voices and videos of one day, under the diary box: two big buttons to leave one, what is happening to the one
- * being left, and the day's own with native players. A recording still running when the sheet closes is ended and kept; one still waiting for the microphone is dropped.
+ * being left, and the day's own as compact rows, one of which at a time opens its native player. A recording still running when the sheet closes is ended and kept; one still waiting for the microphone is dropped.
  */
 export function DayDiaryMedia({ day, items, flow, recorderSupported, recordProblem, onRecord, onStop, onCancel, onPickVideo, onRetry, onDismiss, onRemove }: DayMediaProps) {
   const [refusal, setRefusal] = useState<MediaRefusal | null>(null);
   const [removeFailed, setRemoveFailed] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
+  // Only an item that is still in the list can be open, so removing the open one leaves nothing open.
+  const openItem = items.some((media) => media.id === openId) ? openId : null;
 
   const mine = flowDay(flow) === day;
   const recording = flow.phase === "recording" && mine;
@@ -149,11 +152,14 @@ export function DayDiaryMedia({ day, items, flow, recorderSupported, recordProbl
       </div>
 
       {items.length > 0 ? (
-        <ul className="day-media__list" aria-label={MEDIA_WORDS.area}>
-          {items.map((media) => (
-            <MediaItem key={media.id} media={media} onRemove={remove} />
-          ))}
-        </ul>
+        <>
+          {items.length > 1 ? <p className="day-media__count">{countText(items.length)}</p> : null}
+          <ul className="day-media__list" aria-label={MEDIA_WORDS.area}>
+            {items.map((media) => (
+              <MediaItem key={media.id} media={media} open={media.id === openItem} onToggle={() => setOpenId(media.id === openItem ? null : media.id)} onRemove={remove} />
+            ))}
+          </ul>
+        </>
       ) : null}
     </section>
   );

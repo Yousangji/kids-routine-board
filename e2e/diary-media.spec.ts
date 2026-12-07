@@ -52,6 +52,8 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     await voiceButton(page).click();
     await expect(items(page)).toHaveCount(1);
     await expect(items(page).first()).toHaveAttribute("data-kind", "audio");
+    await expect(items(page).first().locator("audio")).toHaveCount(0);
+    await items(page).first().getByRole("button", { name: /듣기/ }).click();
     const player = items(page).first().locator("audio");
     await expect(player).toHaveAttribute("src", /^\/api\/diary\/media\/[0-9a-f-]{36}$/);
     await expect(player).toHaveAttribute("preload", "none");
@@ -103,6 +105,8 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     await page.locator('input[type="file"]').setInputFiles(clip);
     await expect(items(page)).toHaveCount(1);
     await expect(items(page).first()).toHaveAttribute("data-kind", "video");
+    await expect(items(page).first().locator("video")).toHaveCount(0);
+    await items(page).first().getByRole("button", { name: /보기/ }).click();
     const player = items(page).first().locator("video");
     await expect(player).toHaveAttribute("src", /^\/api\/diary\/media\/[0-9a-f-]{36}$/);
     await expect(player).toHaveAttribute("preload", "metadata");
@@ -259,6 +263,38 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     expect(box && buttons && box.y < buttons.y).toBe(true);
     expect(buttons?.height).toBeGreaterThanOrEqual(56);
     expect((await videoButton(page).boundingBox())?.height).toBeGreaterThanOrEqual(56);
+  });
+
+  test("six items show as rows, at least three fully visible in the list, and a tapped video plays inside it", async ({ page }) => {
+    const media = [1, 2, 3].flatMap((n) => [stored(`00000000-0000-4000-8000-00000000000${n}`, TODAY, "audio"), stored(`00000000-0000-4000-8000-00000000001${n}`, TODAY, "video")]);
+    await openCalendar(page, createBackend({ media }));
+    await day(page, TODAY).click();
+    await expect(items(page)).toHaveCount(6);
+    await expect(area(page).getByText("모두 6개")).toBeVisible();
+    await expect(area(page).locator("audio, video")).toHaveCount(0);
+
+    const list = area(page).getByRole("list");
+    // Read together in one go so the sheet's slide-in cannot sit between the two measurements.
+    const seen = await list.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const rows = [...el.children].map((row) => row.getBoundingClientRect());
+      return { rows: rows.map((r) => r.height), visible: rows.filter((r) => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5).length };
+    });
+    expect(Math.max(...seen.rows)).toBeLessThanOrEqual(56);
+    expect(seen.visible).toBeGreaterThanOrEqual(3);
+
+    const videoRow = items(page).and(page.locator('[data-kind="video"]')).first();
+    await videoRow.getByRole("button", { name: /보기/ }).click();
+    const video = videoRow.locator("video");
+    await expect(video).toBeVisible();
+    await expect(videoRow.getByRole("button", { name: /닫기/ })).toHaveAttribute("aria-expanded", "true");
+    const after = await list.boundingBox();
+    const shown = await video.boundingBox();
+    expect(after && shown && shown.y >= after.y - 0.5 && shown.y + shown.height <= after.y + after.height + 0.5).toBe(true);
+    await expect(area(page).locator("audio, video")).toHaveCount(1);
+    const panel = await sheet(page).boundingBox();
+    const viewport = page.viewportSize();
+    expect(panel && viewport && panel.y >= 0 && panel.y + panel.height <= viewport.height).toBe(true);
   });
 
   test("the sheet's Tab round ends on the video button and wraps to the close button, and back", async ({ page }) => {
