@@ -1,0 +1,32 @@
+src/lib/client/flashcardStore.test.ts
+  s_3397ab0427eae0::t_b4be47950c8d74 1-51
+src/lib/client/flashcardQueue.ts
+  s_3397ab0427eae0::t_37b85b096fa0d9 1-14
+src/lib/client/flashcardStore.ts
+  s_3397ab0427eae0::t_f53c53218a1761 1-17
+src/lib/client/entryStore.ts
+  s_3397ab0427eae0::t_0303246d36e9ce 20,27,31,57
+src/lib/client/flashcardQueue.test.ts
+  s_3397ab0427eae0::t_6a3a8ed45d0001 1-40
+src/hooks/useFlashcards.ts
+  s_3397ab0427eae0::t_85efcdfb25fbcf 119
+  s_3397ab0427eae0::t_4a8aa936740fa2 1-118,120-162
+src/hooks/useFlashcards.test.ts
+  s_3397ab0427eae0::t_f94f4fc1119259 1-208
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e539ad822c06c87c730f719aca342105374e5782",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
