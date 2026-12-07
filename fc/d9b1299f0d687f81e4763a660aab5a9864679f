@@ -1,0 +1,21 @@
+src/lib/drive/driveSetup.test.ts
+  s_249af2abe559b1::t_b80382e3b68eec 6
+src/lib/drive/driveSetup.ts
+  s_249af2abe559b1::t_b80382e3b68eec 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fcd9b1299f0d687f81e4763a660aab5a9864679f",
+  "prompts": {},
+  "sessions": {
+    "s_249af2abe559b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b74f116-f612-47ca-b0b8-c22f062c6f03",
+        "model": "unknown"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
