@@ -5,7 +5,7 @@ import type { FlashcardCard, FlashcardRemove, FlashcardReview, ReviewResult } fr
 let counter = 0;
 
 const minuteToIso = (minute: number): string => new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString();
-const uuid = (series: number): string => {
+const uuid = (series: number | string): string => {
   counter += 1;
   return `00000000-0000-4000-${series}000-${String(counter).padStart(12, "0")}`;
 };
@@ -23,5 +23,5 @@ export function review(card: FlashcardCard, day: string, result: ReviewResult, m
 }
 
 export function removal(card: FlashcardCard, day: string, minute = 0): FlashcardRemove {
-  return { id: uuid(7), day: asRoutineDay(day), kind: "remove", cardId: card.id, occurredAt: minuteToIso(minute) };
+  return { id: uuid("a"), day: asRoutineDay(day), kind: "remove", cardId: card.id, occurredAt: minuteToIso(minute) };
 }

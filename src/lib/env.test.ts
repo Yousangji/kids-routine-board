@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvError, loadAuthEnv, loadDbEnv, loadDriveEnv, loadGoogleEnv } from "./env";
+import { EnvError, loadAuthEnv, loadDbEnv, loadDriveEnv, loadGoogleEnv, loadPictureEnv } from "./env";
 import { fakeAuthEnv, fakeDatabaseUrl } from "./testEnv";
 
 describe("loadAuthEnv", () => {
@@ -109,5 +109,16 @@ describe("loadDriveEnv", () => {
     expect(failure).toBeInstanceOf(EnvError);
     expect((failure as EnvError).variables).toEqual(["GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN", "GOOGLE_DRIVE_FOLDER_ID"]);
     expect((failure as EnvError).message).not.toContain("fake-client");
+  });
+});
+
+describe("loadPictureEnv", () => {
+  it("is null when the key is unset or blank", () => {
+    expect(loadPictureEnv({})).toBeNull();
+    expect(loadPictureEnv({ ANTHROPIC_API_KEY: "  " })).toBeNull();
+  });
+
+  it("returns the key, trimmed, when it is set", () => {
+    expect(loadPictureEnv({ ANTHROPIC_API_KEY: " fake-key " })).toEqual({ apiKey: "fake-key" });
   });
 });

@@ -74,10 +74,15 @@ const driveSchema = z
 
 const DRIVE_VARIABLES = ["GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN", "GOOGLE_DRIVE_FOLDER_ID"] as const;
 
+const pictureSchema = z
+  .object({ ANTHROPIC_API_KEY: z.string().trim().min(1) })
+  .transform((env) => ({ apiKey: env.ANTHROPIC_API_KEY }));
+
 export type AuthEnv = z.output<typeof authSchema>;
 export type DbEnv = z.output<typeof dbSchema>;
 export type GoogleEnv = z.output<typeof googleSchema>;
 export type DriveEnv = z.output<typeof driveSchema>;
+export type PictureEnv = z.output<typeof pictureSchema>;
 
 /** Each group is parsed on its own so a missing calendar key cannot break unlocking or saving presses. */
 export const loadAuthEnv = (source: Source = process.env): AuthEnv => parse(authSchema, source);
@@ -91,4 +96,10 @@ export const loadGoogleEnv = (source: Source = process.env): GoogleEnv => parse(
 export function loadDriveEnv(source: Source = process.env): DriveEnv | null {
   if (DRIVE_VARIABLES.every((name) => !source[name]?.trim())) return null;
   return parse(driveSchema, source);
+}
+
+/** The key the word cards' pictures are drawn with. Optional: with it unset the pictures are off and this returns null. */
+export function loadPictureEnv(source: Source = process.env): PictureEnv | null {
+  if (!source.ANTHROPIC_API_KEY?.trim()) return null;
+  return parse(pictureSchema, source);
 }
