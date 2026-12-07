@@ -154,11 +154,14 @@ function answer<T>(panel: Panel<T>) {
 const PICTURE_COLOURS = ["#ff8a3d", "#5ec8e5", "#2fae6a", "#ff5fa8"];
 
 /** The fake drawer: draws once per card (a flat circle, never the word), stores it, and answers every later request from the store. */
-function drawPicture(backend: Backend, cardId: string, isRetry: boolean) {
+/** The page asks again by itself twice before it gives up; a try the parent asks for by hand is the fourth. */
+const TRIES_THAT_FAIL = 3;
+
+function drawPicture(backend: Backend, cardId: string, attempt: number) {
   let svg = backend.flashcardPictures[cardId];
   if (svg === undefined) {
     backend.flashcardDraws += 1;
-    if (backend.flashcardFirstTriesFail && !isRetry) return fail(502, "draw_failed");
+    if (backend.flashcardFirstTriesFail && attempt < TRIES_THAT_FAIL) return fail(502, "draw_failed");
     const colour = PICTURE_COLOURS[backend.flashcardDraws % PICTURE_COLOURS.length];
     svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="${colour}" stroke="#3d4f86" stroke-width="6"/></svg>`;
     backend.flashcardPictures[cardId] = svg;
@@ -198,7 +201,7 @@ export async function installBackend(context: BrowserContext, backend: Backend):
   await context.route("**/api/flashcards**", async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path.endsWith("/picture")) return route.fulfill(drawPicture(backend, path.split("/").at(-2) ?? "", new URL(request.url()).searchParams.has("attempt")));
+    if (path.endsWith("/picture")) return route.fulfill(drawPicture(backend, path.split("/").at(-2) ?? "", Number(new URL(request.url()).searchParams.get("attempt") ?? 0)));
     if (request.method() === "POST") {
       const body = JSON.parse(request.postData() ?? "{}") as { entries: StoredFlashcard[] };
       backend.flashcardPosts.push(body);

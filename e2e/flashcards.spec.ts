@@ -130,7 +130,9 @@ test.describe("CUJ 9: learning words from picture cards", () => {
   test("a card whose picture cannot be drawn still flips and is answered, and the picture can be asked for again", async ({ page }) => {
     const backend = createBackend({ flashcards: [koCard("고양이")], flashcardFirstTriesFail: true });
     await openFlashcards(page, backend);
-    await expect(page.locator(".flash-picture__say")).toHaveText("그림이 아직 없어요");
+    // the page asks again by itself a couple of times before it says so
+    await expect(page.locator(".flash-picture__say")).toHaveText("그림을 그리는 중…");
+    await expect(page.locator(".flash-picture__say")).toHaveText("그림이 아직 없어요", { timeout: 15_000 });
 
     await page.getByRole("button", { name: "다시 그려 줘요" }).click();
     await expectPictureShown(page);

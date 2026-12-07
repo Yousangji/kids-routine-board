@@ -22,7 +22,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await sql`truncate flashcard_pictures, flashcard_entries`;
+  await sql`truncate flashcard_picture_failures, flashcard_pictures, flashcard_entries`;
 });
 
 describe("flashcard entries", () => {
@@ -113,6 +113,20 @@ describe("pictures", () => {
   });
 });
 
+describe("draw failures", () => {
+  it("is null for a card that never failed, and holds the time of the latest failure after", async () => {
+    const card = koCard(DAY, 1);
+    await repository.saveEntries([card]);
+    expect(await repository.findDrawFailure(card.id)).toBeNull();
+    await repository.saveDrawFailure(card.id);
+    const first = await repository.findDrawFailure(card.id);
+    await repository.saveDrawFailure(card.id);
+    const second = await repository.findDrawFailure(card.id);
+    expect(first).toBeInstanceOf(Date);
+    expect(second!.getTime()).toBeGreaterThanOrEqual(first!.getTime());
+  });
+});
+
 describe("flashcard_entries constraints", () => {
   const CARD = "00000000-0000-4000-8000-000000000001";
   const insert = (kind: string, cardId: string | null, lang: string | null, word: string | null, meaning: string | null, result: string | null) =>
@@ -144,7 +158,7 @@ describe("flashcard_entries constraints", () => {
   });
 
   it("is locked for Supabase's API roles", async () => {
-    const rows = await sql`select relname, relrowsecurity from pg_class where relname in ('flashcard_entries', 'flashcard_pictures') order by relname`;
-    expect(rows.map((row) => row.relrowsecurity)).toEqual([true, true]);
+    const rows = await sql`select relname, relrowsecurity from pg_class where relname in ('flashcard_entries', 'flashcard_pictures', 'flashcard_picture_failures') order by relname`;
+    expect(rows.map((row) => row.relrowsecurity)).toEqual([true, true, true]);
   });
 });

@@ -9,6 +9,8 @@ const repository: { [K in keyof FlashcardRepository]: ReturnType<typeof vi.fn> }
   findCard: vi.fn(),
   findPicture: vi.fn(),
   savePicture: vi.fn(),
+  findDrawFailure: vi.fn(),
+  saveDrawFailure: vi.fn(),
 };
 
 vi.mock("@/lib/db/flashcardRepository", () => ({ getFlashcardRepository: () => repository }));

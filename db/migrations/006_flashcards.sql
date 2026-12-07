@@ -41,6 +41,15 @@ create table flashcard_pictures (
   created_at timestamptz not null default now()
 );
 
--- Same reason as 001: the app uses a direct Postgres connection, so lock both tables for the API roles.
+-- When a card's drawing last failed (the model declined, or drew something the check turned away). The picture
+-- route does not ask the model again for a while after this, so a card that cannot be drawn does not cost a
+-- model call every time the tab is opened. A row here is only a memo: deleting it lets the next request try at once.
+create table flashcard_picture_failures (
+  card_id   uuid primary key references flashcard_entries (id),
+  failed_at timestamptz not null default now()
+);
+
+-- Same reason as 001: the app uses a direct Postgres connection, so lock the tables for the API roles.
 alter table flashcard_entries enable row level security;
 alter table flashcard_pictures enable row level security;
+alter table flashcard_picture_failures enable row level security;

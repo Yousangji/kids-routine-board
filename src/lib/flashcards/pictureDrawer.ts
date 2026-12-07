@@ -15,8 +15,12 @@ export type PictureDrawer = {
  */
 export const PICTURE_MODEL = "claude-opus-5-5";
 
+/** After a failed drawing the model is not asked again for this long: a card that cannot be drawn must not cost a call per visit. */
+export const DRAW_RETRY_AFTER_MS = 60 * 60 * 1000;
+
 const MAX_TOKENS = 8000;
-const REQUEST_TIMEOUT_MS = 90_000;
+/** One try and one retry must both fit inside the route's 90 seconds. */
+const REQUEST_TIMEOUT_MS = 40_000;
 
 type Block = { readonly type: string; readonly text?: string };
 

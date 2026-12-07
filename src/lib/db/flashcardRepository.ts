@@ -21,6 +21,10 @@ export type FlashcardRepository = {
   readonly findPicture: (cardId: string) => Promise<string | null>;
   /** Stores a picture unless the card already has one. The first picture stays. */
   readonly savePicture: (cardId: string, svg: string) => Promise<void>;
+  /** When drawing this card last failed, or null when it never has. */
+  readonly findDrawFailure: (cardId: string) => Promise<Date | null>;
+  /** Notes that drawing this card failed just now. */
+  readonly saveDrawFailure: (cardId: string) => Promise<void>;
 };
 
 const rowSchema = z.object({
@@ -105,6 +109,17 @@ export function createFlashcardRepository(sql: Sql): FlashcardRepository {
 
     async savePicture(cardId, svg) {
       await sql`insert into flashcard_pictures (card_id, svg) values (${cardId}::uuid, ${svg}) on conflict (card_id) do nothing`;
+    },
+
+    async findDrawFailure(cardId) {
+      const rows = await sql`select failed_at from flashcard_picture_failures where card_id = ${cardId}::uuid`;
+      return z.object({ failed_at: z.coerce.date() }).optional().parse(rows[0])?.failed_at ?? null;
+    },
+
+    async saveDrawFailure(cardId) {
+      await sql`
+        insert into flashcard_picture_failures (card_id) values (${cardId}::uuid)
+        on conflict (card_id) do update set failed_at = now()`;
     },
   };
 }

@@ -10,7 +10,8 @@ const world = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/db/flashcardRepository", () => ({ getFlashcardRepository: () => world.repository }));
-vi.mock("@/lib/flashcards/pictureDrawer", () => ({ getPictureDrawer: () => world.drawer }));
+const DRAW_RETRY_AFTER_MS = 60 * 60 * 1000;
+vi.mock("@/lib/flashcards/pictureDrawer", () => ({ getPictureDrawer: () => world.drawer, DRAW_RETRY_AFTER_MS }));
 
 const { GET } = await import("./route");
 
@@ -25,6 +26,7 @@ beforeEach(() => {
 function memoryRepository(cards: readonly FlashcardCard[], pictures: Record<string, string> = {}) {
   const stored = new Map(Object.entries(pictures));
   const saves: string[] = [];
+  const failures = new Map<string, Date>();
   const repository: FlashcardRepository = {
     saveEntries: async () => [],
     findEntries: async () => [],
@@ -34,8 +36,12 @@ function memoryRepository(cards: readonly FlashcardCard[], pictures: Record<stri
       saves.push(svg);
       if (!stored.has(cardId)) stored.set(cardId, svg);
     },
+    findDrawFailure: async (cardId) => failures.get(cardId) ?? null,
+    saveDrawFailure: async (cardId) => {
+      failures.set(cardId, new Date());
+    },
   };
-  return { repository, stored, saves };
+  return { repository, stored, saves, failures };
 }
 
 function drawerReturning(...answers: (string | Error)[]) {
@@ -103,9 +109,9 @@ describe("GET /api/flashcards/[id]/picture", () => {
     expect([await first.text(), await second.text()]).toEqual([SVG, SVG]);
   });
 
-  it("answers 502 and stores nothing when the drawer fails, and tries again on the next request", async () => {
+  it("answers 502 and stores no picture when the drawer fails, and draws again once the wait is over", async () => {
     const card = koCard("2026-11-25");
-    const { repository, stored } = memoryRepository([card]);
+    const { repository, stored, failures } = memoryRepository([card]);
     const { drawer, draw } = drawerReturning(new Error("overloaded sk-secret"), SVG);
     Object.assign(world, { repository, drawer });
     const failed = await get(card.id);
@@ -114,8 +120,27 @@ describe("GET /api/flashcards/[id]/picture", () => {
     expect(JSON.parse(body).error).toEqual({ code: "draw_failed" });
     expect(body).not.toContain("sk-secret");
     expect(stored.size).toBe(0);
+    failures.set(card.id, new Date(Date.now() - DRAW_RETRY_AFTER_MS - 1));
     expect((await get(card.id)).status).toBe(200);
     expect(draw).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["the drawer failed", new Error("declined")],
+    ["the drawing was turned away", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><text>사과</text></svg>`],
+  ])("does not ask the drawer again right after %s", async (_name, firstAnswer) => {
+    const card = koCard("2026-11-25");
+    const { repository, stored } = memoryRepository([card]);
+    const { drawer, draw } = drawerReturning(firstAnswer, SVG);
+    Object.assign(world, { repository, drawer });
+    await get(card.id);
+
+    const again = await get(card.id);
+
+    expect(again.status).toBe(502);
+    expect((await again.json()).error).toEqual({ code: "draw_failed_recently" });
+    expect(draw).toHaveBeenCalledTimes(1);
+    expect(stored.size).toBe(0);
   });
 
   it.each([
