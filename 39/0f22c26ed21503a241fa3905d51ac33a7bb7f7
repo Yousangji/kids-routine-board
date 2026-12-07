@@ -1,0 +1,27 @@
+src/lib/flashcards/picturePrompt.ts
+  s_3397ab0427eae0::t_f5400d83fa281c 1-48
+package.json
+  s_3397ab0427eae0::t_de5c34f7f85ccb 22
+src/lib/flashcards/pictureDrawer.ts
+  s_3397ab0427eae0::t_683533bf0fbd8a 1-75
+src/lib/flashcards/pictureDrawer.test.ts
+  s_3397ab0427eae0::t_91fc7794f551ec 1-81
+pnpm-lock.yaml
+  s_3397ab0427eae0::t_a273a0bb70db33 11-13,16,25,86,90-98,708-711,872-874,1611-1613,1965-1968,2472-2474,2573-2575,2811-2818,3314-3315,3392,3401,3435-3436,3664,4345-4346,4734-4738,4891,4910,5284-5288,5395-5396,5530,5547
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "390f22c26ed21503a241fa3905d51ac33a7bb7f7",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}

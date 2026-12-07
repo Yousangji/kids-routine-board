@@ -1,0 +1,22 @@
+src/lib/flashcards/pictureSvg.test.ts
+  s_3397ab0427eae0::t_84db3ae237d47f 1-98
+src/lib/flashcards/pictureSvg.ts
+  s_3397ab0427eae0::t_569011edd05e1a 1-40,42-104
+  s_3397ab0427eae0::t_55e2157c8581fd 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f33cbe2c70b34fd4669d01e8d04d25d7b6e81bb4",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
