@@ -114,7 +114,8 @@ export function checkPictureSvg(raw: string): SvgCheck {
 
   if (/<!\s*(DOCTYPE|ENTITY)/i.test(svg)) return reject("doctype");
   if (/<!\[CDATA\[/i.test(svg)) return reject("cdata");
-  if (ENTITY.test(svg)) return reject("entity");
+  // A comment is not read as markup, so an "&" in one ("outline & vein") is not an entity.
+  if (ENTITY.test(svg.replace(COMMENT, ""))) return reject("entity");
   for (const [name, reason] of FORBIDDEN_TAGS) if (hasTag(svg, name)) return reject(reason);
   if (/javascript\s*:/i.test(svg)) return reject("javascript_url");
 

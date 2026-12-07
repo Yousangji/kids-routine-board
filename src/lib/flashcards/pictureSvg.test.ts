@@ -22,6 +22,14 @@ describe("checkPictureSvg", () => {
     expect(checkPictureSvg(drawing).ok).toBe(true);
   });
 
+  it("accepts an ampersand inside a comment, as the model writes in its notes", () => {
+    expect(checkPictureSvg(svg(`<!-- Leaf Outline & Vein --><path d="M0 0"/>`)).ok).toBe(true);
+  });
+
+  it("still rejects an ampersand outside a comment", () => {
+    expect(checkPictureSvg(svg(`<!-- note --><path d="M0 0" id="a&b"/>`))).toEqual({ ok: false, reason: "entity" });
+  });
+
   const S = ` xmlns:s="http://www.w3.org/2000/svg" xmlns:x="http://www.w3.org/1999/xlink" xmlns:h="http://www.w3.org/1999/xhtml"`;
 
   it.each<[string, string]>([
