@@ -1,0 +1,68 @@
+src/lib/flashcards/dueText.ts
+  s_3397ab0427eae0::t_c1e4928ab83df7 1-26
+src/components/flashcards/FlashcardList.tsx
+  s_3397ab0427eae0::t_04a92e63671b6c 1-46
+src/components/flashcards/FlashcardPicture.tsx
+  s_3397ab0427eae0::t_993e6778475b13 1-58
+src/components/board/board.css
+  s_3397ab0427eae0::t_a866378c0c443d 30
+src/components/board/SectionTabs.tsx
+  s_3397ab0427eae0::t_a866378c0c443d 1,13
+src/lib/client/speakWord.test.ts
+  s_3397ab0427eae0::t_64b8441c7279ab 1-46
+src/components/app/BoardApp.tsx
+  s_3397ab0427eae0::t_34649cdffe8851 8,15,22,31,36,47,79-80,107
+src/components/flashcards/FlashcardForm.tsx
+  s_3397ab0427eae0::t_6f28b4380505df 1-86
+src/config/routine.ts
+  s_3397ab0427eae0::t_a866378c0c443d 66-69
+  s_3397ab0427eae0::t_e57ef4ff50b171 64-65
+public/pictures/tab-flashcards.svg
+  s_3397ab0427eae0::t_515a6251382f99 1-16
+src/components/flashcards/flashcardWords.ts
+  s_3397ab0427eae0::t_f28572d42840ee 1-20
+scripts/pictures/markPictures.ts
+  s_3397ab0427eae0::t_515a6251382f99 79-98
+  s_3397ab0427eae0::t_c6e0a9ed0f207b 78
+src/components/flashcards/flashcards.css
+  s_3397ab0427eae0::t_1ac8f522551c21 1-482
+public/pictures/LICENSES.md
+  s_3397ab0427eae0::t_515a6251382f99 40
+src/lib/flashcards/dueText.test.ts
+  s_3397ab0427eae0::t_f9951bc421bc06 1-35,45-51
+  s_3397ab0427eae0::t_19307f0a3347d1 36-44
+src/styles/tokens.css
+  s_3397ab0427eae0::t_a866378c0c443d 39
+src/components/app/app.css
+  s_3397ab0427eae0::t_a866378c0c443d 27
+src/components/flashcards/FlashcardStage.tsx
+  s_3397ab0427eae0::t_6980b8fcf33914 1-59
+src/lib/client/speakWord.ts
+  s_3397ab0427eae0::t_83be84a7252785 1-30
+src/components/flashcards/FlashcardsView.tsx
+  s_3397ab0427eae0::t_08bbf4bda9dfa5 1-32
+src/hooks/useRoutineClock.ts
+  s_3397ab0427eae0::t_a866378c0c443d 9
+src/components/flashcards/FlashcardCardView.tsx
+  s_3397ab0427eae0::t_2cb012cf737122 1-76
+src/app/api/flashcards/[id]/picture/route.test.ts
+  s_3397ab0427eae0::t_a09852bd6cb43c 42
+src/components/parent-menu/ParentMenu.tsx
+  s_3397ab0427eae0::t_aee2d2640c6b0c 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a0585483f9829100e003666cac4f7a1e8aed60a1",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
