@@ -33,7 +33,7 @@ export function FlashcardList({ flashcards, today }: Props) {
                 {LANG_LABEL[card.lang]}
                 {card.meaning ? ` · ${card.meaning}` : ""}
               </span>
-              <span className="flash-item__due">다음에 만나는 날 {comesBackText(dueDay, today)}</span>
+              <span className="flash-item__due">만나는 날 · {comesBackText(dueDay, today)}</span>
             </div>
             <button type="button" className="flash-item__remove" aria-label={`${card.word} 지우기`} onClick={() => flashcards.remove(card)}>
               지우기

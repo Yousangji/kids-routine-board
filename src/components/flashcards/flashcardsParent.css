@@ -1,0 +1,213 @@
+/* the parent's side ------------------------------------------------------ */
+.flashcards__parent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+.flash-form {
+  flex: none;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+}
+
+.flash-form__langs {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.flash-form__label {
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  letter-spacing: var(--tracking-caption);
+}
+
+.flash-form__langs .flash-form__label {
+  align-self: center;
+  margin-right: var(--space-2);
+}
+
+.flash-form__lang {
+  display: inline-flex;
+}
+
+.flash-form__lang input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash-form__lang-label {
+  display: inline-grid;
+  place-items: center;
+  min-width: 88px;
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-body);
+}
+
+.flash-form__lang input:checked + .flash-form__lang-label {
+  background: var(--ink);
+  color: var(--paper-sheet);
+}
+
+.flash-form__lang input:focus-visible + .flash-form__lang-label {
+  box-shadow: var(--focus-ring);
+}
+
+/* language, word, meaning and the button share a row where there is room, and wrap where there is not */
+.flash-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.flash-form__field {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* the page forbids text selection for small hands; a text box must still take a cursor and typing */
+.flash-form__input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--text-label) / 1.2 var(--font-body);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.flash-form__input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+.flash-form__input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.flash-form__add {
+  flex: none;
+  margin-left: auto;
+  min-width: 144px;
+  min-height: 60px;
+  padding: 0 var(--space-5);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  color: var(--paper-sheet);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.flash-form__add:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.flash-form__add:disabled {
+  background: var(--paper-shade);
+  border-color: var(--ink-hairline);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+/* the list */
+.flash-list {
+  flex: 1 1 0;
+  min-height: 0;
+  gap: var(--space-2);
+}
+
+.flash-list__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  list-style: none;
+}
+
+.flash-list__empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+}
+
+.flash-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1.5px dashed var(--ink-hairline);
+}
+
+.flash-item .flash-picture {
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+}
+
+.flash-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.flash-item__word {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+.flash-item__meta,
+.flash-item__due {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.flash-item[data-status="due"] .flash-item__due {
+  color: var(--seal-text);
+}
+
+.flash-item__remove {
+  min-width: 72px;
+  min-height: 52px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--ink-hairline);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.flash-item__remove:active {
+  background: var(--seal-wash);
+}

@@ -7,6 +7,7 @@ import { FlashcardList } from "./FlashcardList";
 import { FlashcardStage } from "./FlashcardStage";
 import "../history/history.css";
 import "./flashcards.css";
+import "./flashcardsParent.css";
 
 type Props = {
   readonly flashcards: FlashcardsApi;
