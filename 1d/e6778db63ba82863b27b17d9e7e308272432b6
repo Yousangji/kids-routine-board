@@ -1,0 +1,30 @@
+src/lib/flashcards/text.ts
+  s_3397ab0427eae0::t_560af318125ecf 1-4
+src/lib/flashcards/schedule.ts
+  s_3397ab0427eae0::t_dba63e7ea17be2 59
+  s_3397ab0427eae0::t_1232a50da40902 1-58,60-65
+src/lib/flashcards/testing.ts
+  s_3397ab0427eae0::t_586336368c6867 1-27
+src/lib/flashcards/types.ts
+  s_3397ab0427eae0::t_cf348b1e0de759 1-50
+src/lib/flashcards/schedule.test.ts
+  s_3397ab0427eae0::t_f530c305d01c18 2,5,16-28
+  s_3397ab0427eae0::t_dba63e7ea17be2 44
+  s_3397ab0427eae0::t_d1afabe34b8555 1,3-4,6-15,29-43,45-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1de6778db63ba82863b27b17d9e7e308272432b6",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
