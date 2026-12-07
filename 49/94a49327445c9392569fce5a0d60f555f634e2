@@ -1,0 +1,21 @@
+e2e/flashcards.spec.ts
+  s_3397ab0427eae0::t_e8a8136eb39798 61-62
+src/components/flashcards/flashcards.css
+  s_3397ab0427eae0::t_8eafc113f1c1a7 62-63,81-86,91,96,101,106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4994a49327445c9392569fce5a0d60f555f634e2",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
