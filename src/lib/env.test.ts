@@ -115,10 +115,10 @@ describe("loadDriveEnv", () => {
 describe("loadPictureEnv", () => {
   it("is null when the key is unset or blank", () => {
     expect(loadPictureEnv({})).toBeNull();
-    expect(loadPictureEnv({ ANTHROPIC_API_KEY: "  " })).toBeNull();
+    expect(loadPictureEnv({ GEMINI_API_KEY: "  " })).toBeNull();
   });
 
   it("returns the key, trimmed, when it is set", () => {
-    expect(loadPictureEnv({ ANTHROPIC_API_KEY: " fake-key " })).toEqual({ apiKey: "fake-key" });
+    expect(loadPictureEnv({ GEMINI_API_KEY: " fake-key " })).toEqual({ apiKey: "fake-key" });
   });
 });

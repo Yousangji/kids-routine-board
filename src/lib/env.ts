@@ -75,8 +75,8 @@ const driveSchema = z
 const DRIVE_VARIABLES = ["GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN", "GOOGLE_DRIVE_FOLDER_ID"] as const;
 
 const pictureSchema = z
-  .object({ ANTHROPIC_API_KEY: z.string().trim().min(1) })
-  .transform((env) => ({ apiKey: env.ANTHROPIC_API_KEY }));
+  .object({ GEMINI_API_KEY: z.string().trim().min(1) })
+  .transform((env) => ({ apiKey: env.GEMINI_API_KEY }));
 
 export type AuthEnv = z.output<typeof authSchema>;
 export type DbEnv = z.output<typeof dbSchema>;
@@ -100,6 +100,6 @@ export function loadDriveEnv(source: Source = process.env): DriveEnv | null {
 
 /** The key the word cards' pictures are drawn with. Optional: with it unset the pictures are off and this returns null. */
 export function loadPictureEnv(source: Source = process.env): PictureEnv | null {
-  if (!source.ANTHROPIC_API_KEY?.trim()) return null;
+  if (!source.GEMINI_API_KEY?.trim()) return null;
   return parse(pictureSchema, source);
 }

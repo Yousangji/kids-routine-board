@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { failure, jsonError } from "@/lib/api/response";
 import { getFlashcardRepository } from "@/lib/db/flashcardRepository";
-import { DRAW_RETRY_AFTER_MS, getPictureDrawer } from "@/lib/flashcards/pictureDrawer";
+import { DRAW_RETRY_AFTER_MS, getPictureDrawer, ModelUnavailableError } from "@/lib/flashcards/pictureDrawer";
 import { checkPictureSvg } from "@/lib/flashcards/pictureSvg";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +50,8 @@ export async function GET(_request: Request, { params }: Context): Promise<Respo
       (svg) => ({ ok: true as const, svg }),
       (cause: unknown) => ({ ok: false as const, cause }),
     );
+    // A model too busy to answer drew nothing and cost nothing: the next request asks again at once.
+    if (!drawn.ok && drawn.cause instanceof ModelUnavailableError) return failure(502, "model_busy", drawn.cause);
     const checked = drawn.ok ? checkPictureSvg(drawn.svg) : null;
     if (!checked?.ok) {
       await repository.saveDrawFailure(id.data);

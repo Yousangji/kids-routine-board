@@ -11,7 +11,8 @@ const world = vi.hoisted(() => ({
 
 vi.mock("@/lib/db/flashcardRepository", () => ({ getFlashcardRepository: () => world.repository }));
 const DRAW_RETRY_AFTER_MS = 60 * 60 * 1000;
-vi.mock("@/lib/flashcards/pictureDrawer", () => ({ getPictureDrawer: () => world.drawer, DRAW_RETRY_AFTER_MS }));
+class ModelUnavailableError extends Error {}
+vi.mock("@/lib/flashcards/pictureDrawer", () => ({ getPictureDrawer: () => world.drawer, DRAW_RETRY_AFTER_MS, ModelUnavailableError }));
 
 const { GET } = await import("./route");
 
@@ -122,6 +123,21 @@ describe("GET /api/flashcards/[id]/picture", () => {
     expect(stored.size).toBe(0);
     failures.set(card.id, new Date(Date.now() - DRAW_RETRY_AFTER_MS - 1));
     expect((await get(card.id)).status).toBe(200);
+    expect(draw).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks the drawer again at once after the model was too busy to answer", async () => {
+    const card = koCard("2026-11-25");
+    const { repository } = memoryRepository([card]);
+    const { drawer, draw } = drawerReturning(new ModelUnavailableError("gemini 503"), SVG);
+    Object.assign(world, { repository, drawer });
+
+    const busy = await get(card.id);
+    const again = await get(card.id);
+
+    expect(busy.status).toBe(502);
+    expect((await busy.json()).error).toEqual({ code: "model_busy" });
+    expect(again.status).toBe(200);
     expect(draw).toHaveBeenCalledTimes(2);
   });
 
