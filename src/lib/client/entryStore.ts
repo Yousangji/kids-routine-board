@@ -17,17 +17,18 @@ export type EntryStore<T> = {
   readonly load: () => Promise<EntryRecord<T>>;
   /**
    * Adds an entry. Safe to call again with the same entry (a retry after a failed save), and entries
-   * older than `KEEP_DAYS` before `today` are dropped as part of the write.
+   * older than `keepDays` (by default `KEEP_DAYS`) before `today` are dropped as part of the write.
    */
   readonly append: (entry: T, today: RoutineDay) => Promise<void>;
 };
 
 const shellSchema = z.object({ entries: z.array(z.unknown()), unreadable: z.array(z.unknown()).optional() });
 
-/** The device's own copy of an entry log, under `key`. Each store runs its writes one at a time. */
+/** The device's own copy of an entry log, under `key`, kept `keepDays` days. Each store runs its writes one at a time. */
 export function createEntryStore<T extends { readonly id: string; readonly day: RoutineDay }>(
   key: string,
   schema: z.ZodType<T, unknown>,
+  keepDays: number = KEEP_DAYS,
 ): EntryStore<T> {
   type Stored = { readonly entries: readonly T[]; readonly unreadable: readonly unknown[] };
   let writes: Promise<unknown> = Promise.resolve();
@@ -53,7 +54,7 @@ export function createEntryStore<T extends { readonly id: string; readonly day: 
     append(entry, today) {
       const next = writes.then(async () => {
         const stored = await readStored();
-        const oldest = addDays(today, -KEEP_DAYS);
+        const oldest = addDays(today, -keepDays);
         const kept = stored.entries.filter((known) => known.day >= oldest);
         const entries = kept.some((known) => known.id === entry.id) ? kept : [...kept, entry];
         await deviceKv.set(key, { entries, unreadable: stored.unreadable });
