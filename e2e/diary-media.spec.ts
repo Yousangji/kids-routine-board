@@ -266,7 +266,9 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
   });
 
   test("six items show as rows, at least three fully visible in the list, and a tapped video plays inside it", async ({ page }) => {
-    const media = [1, 2, 3].flatMap((n) => [stored(`00000000-0000-4000-8000-00000000000${n}`, TODAY, "audio"), stored(`00000000-0000-4000-8000-00000000001${n}`, TODAY, "video")]);
+    // The first video is the third row: whole in the list's window while closed, too tall for it once open.
+    const kinds = ["audio", "audio", "video", "audio", "video", "video"] as const;
+    const media = kinds.map((kind, n) => stored(`00000000-0000-4000-8000-00000000000${n + 1}`, TODAY, kind));
     await openCalendar(page, createBackend({ media }));
     await day(page, TODAY).click();
     await expect(items(page)).toHaveCount(6);
@@ -284,6 +286,8 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     expect(seen.visible).toBeGreaterThanOrEqual(3);
 
     const videoRow = items(page).and(page.locator('[data-kind="video"]')).first();
+    // The sheet has to have risen: a click on a row that still moves is retried with scrolls of its own.
+    await sheet(page).evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     await videoRow.getByRole("button", { name: /보기/ }).click();
     const video = videoRow.locator("video");
     await expect(video).toBeVisible();
@@ -295,6 +299,9 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     const panel = await sheet(page).boundingBox();
     const viewport = page.viewportSize();
     expect(panel && viewport && panel.y >= 0 && panel.y + panel.height <= viewport.height).toBe(true);
+    // Opening scrolls the list only: the sheet stays where it was, with the whole video inside it.
+    expect(await sheet(page).evaluate((el) => el.scrollTop)).toBe(0);
+    expect(panel && shown && shown.y + shown.height <= panel.y + panel.height).toBe(true);
   });
 
   test("the sheet's Tab round ends on the video button and wraps to the close button, and back", async ({ page }) => {

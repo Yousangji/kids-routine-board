@@ -18,8 +18,17 @@ type Props = {
 export function MediaItem({ media, open, onToggle, onRemove }: Props) {
   const [asking, setAsking] = useState(false);
   const item = useRef<HTMLLIElement>(null);
+  // The opened row is brought into the list's own window. Only the list moves: scrollIntoView would move the sheet too.
   useEffect(() => {
-    if (open) item.current?.scrollIntoView({ block: "nearest" });
+    const row = item.current;
+    const list = row?.parentElement;
+    if (!open || !row || !list) return;
+    const rowBox = row.getBoundingClientRect();
+    const listBox = list.getBoundingClientRect();
+    const below = rowBox.bottom - listBox.bottom;
+    const above = listBox.top - rowBox.top;
+    if (below > 0) list.scrollTop += Math.min(below, -above);
+    else if (above > 0) list.scrollTop -= above;
   }, [open]);
   const src = `/api/diary/media/${media.id}`;
   const label = `${MEDIA_WORDS.kind[media.kind]} · ${leftAt(media.occurredAt)}`;
