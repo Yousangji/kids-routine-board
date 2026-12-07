@@ -59,6 +59,8 @@
   min-height: 0;
   perspective: 1400px;
   cursor: pointer;
+  --flash-flip: 520ms;
+  --ease-flip: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .flash-card__face {
@@ -76,23 +78,32 @@
   box-shadow: 7px 7px 0 var(--ink-hairline);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: transform var(--duration-stamp) var(--ease-out-expo);
+  /* The side turned away is taken off the screen at the middle of the turn, when the card is edge-on. The
+     backface rule alone is not enough: WebKit drew the word through the picture, mirrored. The easing is
+     symmetric so that the middle of the time is the middle of the turn. */
+  transition:
+    transform var(--flash-flip) var(--ease-flip),
+    visibility 0s linear calc(var(--flash-flip) / 2);
 }
 
 .flash-card__face--front {
   transform: rotateY(0deg);
+  visibility: visible;
 }
 
 .flash-card__face--back {
   transform: rotateY(-180deg);
+  visibility: hidden;
 }
 
 .flash-card[data-flipped="true"] .flash-card__face--front {
   transform: rotateY(180deg);
+  visibility: hidden;
 }
 
 .flash-card[data-flipped="true"] .flash-card__face--back {
   transform: rotateY(0deg);
+  visibility: visible;
 }
 
 .flash-card__word {

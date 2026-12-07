@@ -58,6 +58,8 @@ test.describe("CUJ 9: learning words from picture cards", () => {
     await expectPictureShown(page);
     expect(backend.flashcardDraws).toBe(1);
     await expect(page.getByTestId("flash-back")).toHaveAttribute("aria-hidden", "true");
+    // the word must not show through the picture side: the child recalls it before seeing it
+    await expect(page.getByTestId("flash-back")).toBeHidden();
 
     // tapping the card shows the word on its back and reads it aloud in Korean
     await card(page).click();
