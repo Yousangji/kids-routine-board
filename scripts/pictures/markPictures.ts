@@ -76,6 +76,27 @@ export const MARK_PICTURES: readonly Picture[] = [
     ],
   },
   {
+    file: "tab-flashcards.svg",
+    title: "단어",
+    // two word cards: a pink one behind, and a paper one in front showing a picture (an apple) with a line for the word
+    layers: [
+      { ink: "pink", shapes: `<rect x="30" y="16" width="74" height="92" rx="9" transform="rotate(12 67 62)"/>` },
+      { ink: "paper", shapes: `<rect x="14" y="20" width="74" height="92" rx="9" transform="rotate(-7 51 66)"/>` },
+      { ink: "green", shapes: `<g transform="rotate(-7 51 66)"><path d="M52 40 Q62 28 72 32 Q66 44 52 40 Z"/></g>` },
+      { ink: "seal", shapes: `<g transform="rotate(-7 51 66)"><path d="M51 48 Q38 40 32 54 Q28 74 42 84 Q51 88 60 84 Q74 74 70 54 Q64 40 51 48 Z"/></g>` },
+      {
+        ink: "key",
+        shapes:
+          `<g transform="rotate(-7 51 66)">` +
+          keyline(`<rect x="14" y="20" width="74" height="92" rx="9"/>`, 3.4) +
+          line("M26 100 H76", 4) +
+          line("M51 48 Q52 40 56 36", 3) +
+          `</g>`,
+      },
+      { ink: "yellow", shapes: sparkle(96, 30, 11) },
+    ],
+  },
+  {
     file: "mic.svg",
     title: "말하기",
     // a microphone: a pink capsule in a cradle, on a stand

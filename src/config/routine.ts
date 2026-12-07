@@ -63,6 +63,12 @@ export const READING_TAB = {
   picture: "/pictures/tab-reading.svg",
 } as const;
 
+export const FLASHCARD_TAB = {
+  id: "flashcards",
+  label: "단어",
+  picture: "/pictures/tab-flashcards.svg",
+} as const;
+
 export const CALENDAR_TAB = {
   id: "calendar",
   label: "달력",

@@ -37,6 +37,7 @@ node scripts/make-icons.mjs   # only when the icon changed
 | `tab-evening.svg` | sleeping crescent moon |
 | `tab-history.svg` | stamp card |
 | `tab-reading.svg` | open picture book with lines of text and a spark |
+| `tab-flashcards.svg` | two word cards, the front one showing a picture of an apple above a line for the word |
 | `tab-calendar.svg` | wall calendar with days crossed off, today ringed and the days to come as dots |
 | `day-daycare.svg` | the daycare building with a clock tower and a flag (어린이집 가는 날) |
 | `day-home.svg` | a snug house with a heart in its window and a sleepy Z (집에서 쉬는 날) |

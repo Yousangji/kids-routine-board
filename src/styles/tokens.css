@@ -36,6 +36,7 @@
   --field-evening: color-mix(in srgb, var(--riso-lavender) 62%, var(--paper-sheet));
   --field-history: color-mix(in srgb, var(--riso-green) 45%, var(--paper-sheet));
   --field-reading: color-mix(in srgb, var(--riso-pink) 38%, var(--paper-sheet));
+  --field-flashcards: color-mix(in srgb, var(--riso-blue) 30%, var(--paper-sheet));
   --field-calendar: color-mix(in srgb, var(--riso-orange) 34%, var(--paper-sheet));
 
   /* the ink plate behind each picture on a card: solid, where the field around the cards is only a screen */

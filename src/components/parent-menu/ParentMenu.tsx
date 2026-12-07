@@ -14,7 +14,7 @@ import "./parent-menu.css";
 type Props = {
   readonly routine: RoutineDayApi;
   readonly sync: EventSync;
-  /** The other entry logs (reading, diary), counted with the presses in "기기 상태". */
+  /** The other entry logs (reading, flashcards, diary), counted with the presses in "기기 상태". */
   readonly sides: readonly EntrySide[];
   readonly panel: PanelData;
   readonly boardMode: BoardModeApi;

@@ -39,8 +39,10 @@ function memoryRepository(cards: readonly FlashcardCard[], pictures: Record<stri
 }
 
 function drawerReturning(...answers: (string | Error)[]) {
-  const draw = vi.fn(async (_card: FlashcardCard): Promise<string> => {
-    const answer = answers[Math.min(draw.mock.calls.length - 1, answers.length - 1)];
+  let asked = 0;
+  const draw = vi.fn<PictureDrawer["drawPicture"]>(async () => {
+    const answer = answers[Math.min(asked, answers.length - 1)];
+    asked += 1;
     if (answer instanceof Error) throw answer;
     return answer ?? SVG;
   });

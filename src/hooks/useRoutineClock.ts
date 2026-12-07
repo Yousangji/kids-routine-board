@@ -6,7 +6,7 @@ import { sectionForTime } from "@/lib/day/sectionForTime";
 import { toRoutineDay, type RoutineDay } from "@/lib/day/seoulDay";
 import type { SectionId } from "@/lib/routine/types";
 
-export type Tab = SectionId | "reading" | "calendar" | "history";
+export type Tab = SectionId | "reading" | "flashcards" | "calendar" | "history";
 
 type Options = {
   readonly now?: () => Date;

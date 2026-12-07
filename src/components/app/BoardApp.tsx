@@ -5,18 +5,21 @@ import { Board } from "@/components/board/Board";
 import { CompletionOverlay } from "@/components/history/CompletionOverlay";
 import { HistoryView } from "@/components/history/HistoryView";
 import { CalendarView, NO_DIARY_HEALTH, type DiaryHealth } from "@/components/month-calendar/CalendarView";
+import { FlashcardsView } from "@/components/flashcards/FlashcardsView";
 import { ReadingView } from "@/components/reading/ReadingView";
 import { ParentMenu } from "@/components/parent-menu/ParentMenu";
 import { SidePanel } from "@/components/side-panel/SidePanel";
 import { SectionTabs } from "@/components/board/SectionTabs";
 import { useBoardMode } from "@/hooks/useBoardMode";
 import { useEventSync, useSendSync } from "@/hooks/useEventSync";
+import { useFlashcards } from "@/hooks/useFlashcards";
 import { useMediaFlow } from "@/hooks/useMediaFlow";
 import { usePanelData } from "@/hooks/usePanelData";
 import { useReading } from "@/hooks/useReading";
 import { useRoutineClock } from "@/hooks/useRoutineClock";
 import { useRoutineDay } from "@/hooks/useRoutineDay";
 import { sharedDiaryQueue } from "@/lib/client/diaryQueue";
+import { sharedFlashcardQueue } from "@/lib/client/flashcardQueue";
 import { sharedReadingQueue } from "@/lib/client/readingQueue";
 import { createBoardSounds } from "@/lib/sound/boardSounds";
 import "./app.css";
@@ -25,10 +28,12 @@ export function BoardApp() {
   const clock = useRoutineClock();
   const sync = useEventSync();
   const readingSync = useSendSync(sharedReadingQueue);
+  const flashcardSync = useSendSync(sharedFlashcardQueue);
   const diarySync = useSendSync(sharedDiaryQueue);
   // Owned here, like the diary queue: an upload and its failure outlive the calendar being left and opened again.
   const mediaFlow = useMediaFlow({ today: clock.day });
   const reading = useReading({ today: clock.day, onRecord: readingSync.record });
+  const flashcards = useFlashcards({ today: clock.day, onRecord: flashcardSync.record });
   const panel = usePanelData();
   const boardMode = useBoardMode();
   const [sounds] = useState(() => createBoardSounds());
@@ -39,7 +44,7 @@ export function BoardApp() {
   // The diary box lives in the calendar; the parent menu hears how its saving goes through here.
   const [diaryHealth, setDiaryHealth] = useState<DiaryHealth>(NO_DIARY_HEALTH);
 
-  const needsUnlock = sync.unauthorized || readingSync.unauthorized || diarySync.unauthorized || panel.unauthorized || calendarLocked;
+  const needsUnlock = sync.unauthorized || readingSync.unauthorized || flashcardSync.unauthorized || diarySync.unauthorized || panel.unauthorized || calendarLocked;
 
   useEffect(() => {
     if (needsUnlock) window.location.replace("/unlock");
@@ -71,6 +76,8 @@ export function BoardApp() {
           />
         ) : clock.tab === "reading" ? (
           <ReadingView reading={reading} today={clock.day} />
+        ) : clock.tab === "flashcards" ? (
+          <FlashcardsView flashcards={flashcards} today={clock.day} />
         ) : boardMode.ready ? (
           <Board section={clock.tab} derived={routine.derived} mode={boardMode.mode} onPress={routine.press} />
         ) : null}
@@ -97,6 +104,7 @@ export function BoardApp() {
           sync={sync}
           sides={[
             { sync: readingSync, unsaved: reading.unsaved, saveErrors: reading.saveErrors },
+            { sync: flashcardSync, unsaved: flashcards.unsaved, saveErrors: flashcards.saveErrors },
             { sync: diarySync, ...diaryHealth },
           ]}
           panel={panel}
