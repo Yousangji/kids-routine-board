@@ -323,12 +323,12 @@ test.describe("CUJ 12: leaving a day's voice or video", () => {
     await expect(videoButton(page)).toBeFocused();
   });
 
-  test("the page may reach Google's upload host and play its own media, and nothing else was opened up", async ({ page }) => {
+  test("the page may reach Google's upload host, play its own media and show a photo held on the device, and nothing else was opened up", async ({ page }) => {
     const response = await page.request.get("/unlock");
     const csp = response.headers()["content-security-policy"] ?? "";
     expect(csp).toContain("connect-src 'self' https://www.googleapis.com;");
     expect(csp).toContain("media-src 'self' blob:;");
-    expect(csp).toContain("img-src 'self' data:;");
+    expect(csp).toContain("img-src 'self' data: blob:;");
     expect(csp).toContain("default-src 'self';");
   });
 });

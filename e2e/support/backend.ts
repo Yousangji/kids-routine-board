@@ -1,4 +1,4 @@
-import type { BrowserContext } from "@playwright/test";
+import type { BrowserContext, Request } from "@playwright/test";
 
 /** An in-memory stand-in for the server functions, installed with request interception. */
 
@@ -30,6 +30,7 @@ export type StoredFlashcard = {
   lang?: "ko" | "en";
   word?: string;
   meaning?: string | null;
+  picture?: "drawn" | "photo";
   result?: "knew" | "missed";
 };
 
@@ -83,6 +84,9 @@ export type Backend = {
   flashcardPictures: Record<string, string>;
   flashcardDraws: number;
   flashcardFirstTriesFail: boolean;
+  /** The photos the server holds by card id, and how many times a photo was put (a put for a card the server does not hold yet is turned away and still counted). */
+  flashcardPhotos: Record<string, Buffer>;
+  flashcardPhotoPuts: number;
   /** What the diary function holds, and every body posted to it (in order). */
   diary: StoredDiary[];
   diaryPosts: { entries: StoredDiary[] }[];
@@ -130,6 +134,8 @@ export function createBackend(overrides: Partial<Backend> = {}): Backend {
     flashcardPictures: {},
     flashcardDraws: 0,
     flashcardFirstTriesFail: false,
+    flashcardPhotos: {},
+    flashcardPhotoPuts: 0,
     diary: [],
     diaryPosts: [],
     diaryReadFails: false,
@@ -169,6 +175,25 @@ function drawPicture(backend: Backend, cardId: string, attempt: number) {
   return { status: 200, contentType: "image/svg+xml", body: svg };
 }
 
+/** The picture route: a photo card is answered from the stored photo and never drawn; any other card is drawn. */
+function pictureAnswer(backend: Backend, request: Request, cardId: string) {
+  const isPhotoCard = backend.flashcards.some((entry) => entry.id === cardId && entry.kind === "card" && entry.picture === "photo");
+  if (request.method() === "PUT") {
+    backend.flashcardPhotoPuts += 1;
+    if (!backend.flashcards.some((entry) => entry.id === cardId && entry.kind === "card")) return fail(404, "not_found");
+    if (!isPhotoCard) return fail(409, "not_a_photo_card");
+    const bytes = request.postDataBuffer();
+    if (request.headers()["content-type"] !== "image/jpeg" || !bytes || bytes[0] !== 0xff || bytes[1] !== 0xd8) return fail(400, "invalid_photo");
+    backend.flashcardPhotos[cardId] ??= bytes;
+    return ok({ saved: true });
+  }
+  if (isPhotoCard) {
+    const photo = backend.flashcardPhotos[cardId];
+    return photo ? { status: 200, contentType: "image/jpeg", body: photo } : fail(404, "photo_pending");
+  }
+  return drawPicture(backend, cardId, Number(new URL(request.url()).searchParams.get("attempt") ?? 0));
+}
+
 export async function installBackend(context: BrowserContext, backend: Backend): Promise<void> {
   await context.route("**/api/events**", async (route) => {
     const request = route.request();
@@ -201,7 +226,7 @@ export async function installBackend(context: BrowserContext, backend: Backend):
   await context.route("**/api/flashcards**", async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path.endsWith("/picture")) return route.fulfill(drawPicture(backend, path.split("/").at(-2) ?? "", Number(new URL(request.url()).searchParams.get("attempt") ?? 0)));
+    if (path.endsWith("/picture")) return route.fulfill(pictureAnswer(backend, request, path.split("/").at(-2) ?? ""));
     if (request.method() === "POST") {
       const body = JSON.parse(request.postData() ?? "{}") as { entries: StoredFlashcard[] };
       backend.flashcardPosts.push(body);

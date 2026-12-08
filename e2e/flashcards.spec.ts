@@ -1,9 +1,12 @@
+import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { createBackend, installBackend, type Backend, type StoredFlashcard } from "./support/backend";
 import { tab, WEDNESDAY_0730 } from "./support/page";
 import { installFakeSynthesis, spokenWords } from "./support/synthesis";
 
 test.use({ serviceWorkers: "block" });
+
+const PHOTO = fileURLToPath(new URL("./fixtures/photo.jpg", import.meta.url));
 
 let counter = 0;
 const uuid = () => `00000000-0000-4000-b000-${String(++counter).padStart(12, "0")}`;
@@ -143,6 +146,54 @@ test.describe("CUJ 9: learning words from picture cards", () => {
     await expect(page.getByTestId("flash-back")).toContainText("고양이");
     await page.getByRole("button", { name: "알았어요" }).click();
     await expect(page.getByTestId("flash-empty")).toContainText("오늘 카드는 다 했어요");
+  });
+
+  test("a word added with the parent's photo shows that photo, never asks the drawer, and still shows it after a reload", async ({ page }) => {
+    const backend = createBackend();
+    await openFlashcards(page, backend);
+    await page.locator('input[type="file"]').setInputFiles(PHOTO);
+    await expect(page.getByRole("img", { name: "고른 사진" })).toBeVisible();
+    await wordBox(page).fill("고양이");
+    await addButton(page).click();
+
+    await expect(cardsLeft(page)).toHaveText("오늘 남은 카드 1장");
+    await expect(page.getByRole("img", { name: "고른 사진" })).toHaveCount(0);
+    await expectPictureShown(page);
+    await expect(items(page).locator("img")).toHaveCount(1);
+
+    // the card went first, then its photo, shrunk to a jpeg that fits the server's limit
+    await expect.poll(() => Object.keys(backend.flashcardPhotos)).toEqual([backend.flashcards[0]!.id]);
+    expect(backend.flashcards[0]).toMatchObject({ kind: "card", word: "고양이", picture: "photo" });
+    const sent = backend.flashcardPhotos[backend.flashcards[0]!.id]!;
+    expect(sent.length).toBeLessThanOrEqual(524_288);
+    expect([sent[0], sent[1], sent[2]]).toEqual([0xff, 0xd8, 0xff]);
+
+    await page.reload();
+    await tab(page, "flashcards").click();
+    await expectPictureShown(page);
+    await expect(card(page).locator("img")).toHaveAttribute("src", /\/api\/flashcards\/[^/]+\/picture$/);
+    await expect(items(page).locator("img")).toHaveCount(1);
+    expect(backend.flashcardDraws).toBe(0);
+  });
+
+  test("a photo taken off before adding leaves a drawn card, and a file that cannot be opened adds nothing", async ({ page }) => {
+    const backend = createBackend();
+    await openFlashcards(page, backend);
+    await page.locator('input[type="file"]').setInputFiles({ name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
+    await expect(page.locator(".flash-photo").getByRole("alert")).toContainText("이 사진은 열 수 없어요");
+    await expect(page.getByRole("img", { name: "고른 사진" })).toHaveCount(0);
+
+    await page.locator('input[type="file"]').setInputFiles(PHOTO);
+    await expect(page.getByRole("img", { name: "고른 사진" })).toBeVisible();
+    await page.getByRole("button", { name: "사진 빼기" }).click();
+    await expect(page.getByRole("img", { name: "고른 사진" })).toHaveCount(0);
+
+    await wordBox(page).fill("사과");
+    await addButton(page).click();
+    await expectPictureShown(page);
+    expect(backend.flashcardDraws).toBe(1);
+    expect(backend.flashcardPhotoPuts).toBe(0);
+    await expect.poll(() => backend.flashcards[0]).toMatchObject({ kind: "card", picture: "drawn" });
   });
 
   test("removing a card from the list takes it out of the session", async ({ page }) => {
