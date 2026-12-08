@@ -59,7 +59,7 @@ export function createPhotoStore({ fetchImpl }: PhotoStoreOptions = {}): PhotoSt
 
   const send = async (cardId: string, jpeg: Blob): Promise<Outcome> => {
     try {
-      const response = await (fetchImpl ?? fetch)(url(cardId), { method: "PUT", headers: { "Content-Type": PHOTO_TYPE }, body: jpeg });
+      const response = await (fetchImpl ?? fetch)(url(cardId), { method: "PUT", headers: { "Content-Type": PHOTO_TYPE }, body: await jpeg.arrayBuffer() });
       const outcome = outcomeOf(response.status);
       if (outcome === "refused") console.error(`[flashcards] the server will not take the photo of card ${cardId}: ${response.status}`);
       return outcome;

@@ -1,0 +1,99 @@
+/* the optional photo in the parent's form ------------------------------- */
+/* sits on the row of the add button when there is room, so a photo costs no extra line */
+.flash-photo {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.flash-photo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.flash-photo__pick {
+  display: inline-flex;
+}
+
+.flash-photo__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* a dashed plate, so it reads as "put something here" next to the solid language buttons */
+.flash-photo__button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 120px;
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border: 2px dashed var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-body);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.flash-photo__pick:active .flash-photo__button {
+  transform: scale(0.96);
+}
+
+.flash-photo__input:focus-visible + .flash-photo__button {
+  box-shadow: var(--focus-ring);
+}
+
+.flash-photo__input:disabled + .flash-photo__button {
+  border-color: var(--ink-hairline);
+  color: var(--ink-soft);
+}
+
+.flash-photo__preview {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--riso-yellow);
+  object-fit: cover;
+}
+
+.flash-photo__remove {
+  min-width: 64px;
+  min-height: 52px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--ink-hairline);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.flash-photo__remove:active {
+  background: var(--seal-wash);
+}
+
+.flash-photo__hint {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.flash-photo__problem {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px dashed var(--seal-text);
+  border-radius: var(--radius-control);
+  color: var(--seal-text);
+  font-size: var(--text-small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-photo__button {
+    transition: none;
+  }
+}

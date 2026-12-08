@@ -3,11 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { MEANING_MAX, normalizeText, textLength, WORD_MAX } from "@/lib/flashcards/text";
 import type { FlashcardLang } from "@/lib/flashcards/types";
+import { FlashcardPhotoField } from "./FlashcardPhotoField";
 import { FIELD_WORDS, LANG_LABEL } from "./flashcardWords";
 
 type Props = {
-  /** Adds a card. Returns false when the text is not acceptable. */
-  readonly onAdd: (lang: FlashcardLang, word: string, meaning: string) => boolean;
+  /** Adds a card, with the chosen photo as its picture when there is one. Returns false when the text is not acceptable. */
+  readonly onAdd: (lang: FlashcardLang, word: string, meaning: string, photo?: Blob) => boolean;
 };
 
 const LANGS: readonly FlashcardLang[] = ["ko", "en"];
@@ -19,15 +20,18 @@ export function FlashcardForm({ onAdd }: Props) {
   const [lang, setLang] = useState<FlashcardLang>("ko");
   const [word, setWord] = useState("");
   const [meaning, setMeaning] = useState("");
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [shrinking, setShrinking] = useState(false);
 
   const needsMeaning = lang === "en";
-  const canAdd = fits(normalizeText(word), WORD_MAX) && (!needsMeaning || fits(normalizeText(meaning), MEANING_MAX));
+  const canAdd = !shrinking && fits(normalizeText(word), WORD_MAX) && (!needsMeaning || fits(normalizeText(meaning), MEANING_MAX));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!canAdd || !onAdd(lang, word, meaning)) return;
+    if (!canAdd || !onAdd(lang, word, meaning, photo ?? undefined)) return;
     setWord("");
     setMeaning("");
+    setPhoto(null);
   };
 
   return (
@@ -79,6 +83,7 @@ export function FlashcardForm({ onAdd }: Props) {
             />
           </div>
         ) : null}
+        <FlashcardPhotoField photo={photo} onChange={setPhoto} onBusy={setShrinking} />
         <button type="submit" className="flash-form__add" disabled={!canAdd}>
           추가
         </button>

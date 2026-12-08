@@ -207,6 +207,11 @@
   background: var(--hatch), var(--riso-yellow);
 }
 
+/* a photo fills the small square; on the card it is shown whole, never cropped */
+.flash-picture[data-source="photo"][data-size="thumb"] img {
+  object-fit: cover;
+}
+
 @keyframes flash-breathe {
   from { opacity: 1; }
   50% { opacity: 0.7; }

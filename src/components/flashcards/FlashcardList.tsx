@@ -24,7 +24,7 @@ export function FlashcardList({ flashcards, today }: Props) {
       <ul className="flash-list__scroll" data-testid="flash-list">
         {flashcards.deck.map(({ card, dueDay, status }) => (
           <li className="flash-item" key={card.id} data-testid="flash-item" data-status={status}>
-            <FlashcardPicture cardId={card.id} size="thumb" />
+            <FlashcardPicture cardId={card.id} picture={card.picture} size="thumb" />
             <div className="flash-item__text">
               <strong className="flash-item__word" lang={card.lang}>
                 {card.word}

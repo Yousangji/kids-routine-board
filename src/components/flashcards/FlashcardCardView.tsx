@@ -33,7 +33,7 @@ export function FlashcardCardView({ card, onAnswer }: Props) {
       {/* The whole card takes the tap, for small hands. The real controls are the buttons under it. */}
       <div className="flash-card" data-flipped={flipped} data-testid="flash-card" onClick={flip}>
         <div className="flash-card__face flash-card__face--front" aria-hidden={flipped}>
-          <FlashcardPicture cardId={card.id} size="card" />
+          <FlashcardPicture cardId={card.id} picture={card.picture} size="card" />
         </div>
         <div className="flash-card__face flash-card__face--back" aria-hidden={!flipped} data-testid="flash-back">
           <strong className="flash-card__word" lang={card.lang}>
