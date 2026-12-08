@@ -1,0 +1,64 @@
+src/app/api/flashcards/[id]/picture/photoRoute.test.ts
+  s_3397ab0427eae0::t_11821974c5fae8 1-46,48-171
+  s_3397ab0427eae0::t_14c3ce423fb7fd 47
+src/app/api/flashcards/[id]/picture/route.ts
+  s_3397ab0427eae0::t_150dffd7c0b980 39-40
+  s_3397ab0427eae0::t_a1c9264c930912 6
+  s_3397ab0427eae0::t_4e71d884627b9f 26-35
+  s_3397ab0427eae0::t_9183e18690e1f8 2
+  s_3397ab0427eae0::t_a36b9ac43dbe21 50,52,56
+  s_3397ab0427eae0::t_0c563213225b09 83-99,107-131
+  s_3397ab0427eae0::t_8f2c24e2abb286 100-106
+src/lib/db/flashcardRepository.ts
+  s_3397ab0427eae0::t_71f9ea830f98e2 21-24,42,56,80,82,92,103,111-119
+  s_3397ab0427eae0::t_62dbad80e9e235 120
+src/hooks/useFlashcards.ts
+  s_3397ab0427eae0::t_d28c8f339afbe5 119
+db/migrations/007_flashcard_photos.sql
+  s_3397ab0427eae0::t_02ca143ae26e42 1-30
+src/app/api/flashcards/[id]/picture/route.test.ts
+  s_3397ab0427eae0::t_3b262e1973e56d 35-36
+src/lib/flashcards/types.ts
+  s_3397ab0427eae0::t_b9ab5194caa694 16
+  s_3397ab0427eae0::t_2e571651f2e9d4 5-7
+src/lib/flashcards/testing.ts
+  s_3397ab0427eae0::t_a9f1307f4990e3 14,18-22
+src/lib/db/flashcardRepository.test.ts
+  s_3397ab0427eae0::t_ff04b7f785660e 52-53,64-65,170-171
+  s_3397ab0427eae0::t_a9f1307f4990e3 3,25,116-152,197-209,211-212
+src/lib/api/flashcardBatch.test.ts
+  s_3397ab0427eae0::t_464a150cff3d24 18-19
+  s_3397ab0427eae0::t_a9f1307f4990e3 2,17,20-26
+  s_0c3634d6b58bb1::t_6dbbcd8e98508c 27
+src/lib/flashcards/photo.ts
+  s_3397ab0427eae0::t_4b3fd70d4d669a 1-12
+src/lib/api/flashcardSchemas.ts
+  s_3397ab0427eae0::t_0a34a27454ac21 33
+  s_3397ab0427eae0::t_e494bff0312a5c 17-19,24
+src/app/api/flashcards/route.test.ts
+  s_3397ab0427eae0::t_918d405e04394a 10-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b6d209e5a9eb7de35383f8e511edfa98ef5a05ef",
+  "prompts": {},
+  "sessions": {
+    "s_0c3634d6b58bb1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f96fead3-f890-4d0b-8c9d-424ae5ddae06",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    },
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
