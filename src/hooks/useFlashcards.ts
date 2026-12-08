@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flashcardReplySchema } from "@/lib/api/contracts";
 import { fetchEnvelope } from "@/lib/client/fetchEnvelope";
+import { sharedPhotoStore, type PhotoStore } from "@/lib/client/flashcardPhotoStore";
 import { appendFlashcard, loadLocalFlashcards } from "@/lib/client/flashcardStore";
 import { toRoutineDay, type RoutineDay } from "@/lib/day/seoulDay";
 import { deriveDeck, sessionCards } from "@/lib/flashcards/schedule";
@@ -23,8 +24,11 @@ export type FlashcardsApi = {
   readonly deck: readonly DeckCard[];
   /** Today's session: the due cards, then the ones missed in this session once more. The first is the one to show. */
   readonly session: readonly DeckCard[];
-  /** Adds a card and shows it at once. Returns false when the word is empty or too long, or an English card has no meaning. */
-  readonly add: (lang: FlashcardLang, word: string, meaning: string) => boolean;
+  /**
+   * Adds a card and shows it at once, with the parent's photo as its picture when one is given (a small JPEG), else a
+   * drawing. Returns false when the word is empty or too long, or an English card has no meaning.
+   */
+  readonly add: (lang: FlashcardLang, word: string, meaning: string, photo?: Blob) => boolean;
   readonly remove: (card: FlashcardCard) => void;
   /** Records that the child knew the card or missed it. A missed card comes back at the end of this session. */
   readonly answer: (card: FlashcardCard, result: ReviewResult) => void;
@@ -40,6 +44,8 @@ type Options = {
   readonly now?: () => Date;
   readonly newId?: () => string;
   readonly fetchImpl?: typeof fetch;
+  /** Where the photos of new cards wait for upload. */
+  readonly photos?: PhotoStore;
 };
 
 type Loaded = { readonly today: RoutineDay; readonly entries: readonly FlashcardEntry[] | null; readonly unauthorized: boolean };
@@ -54,7 +60,16 @@ const within = (text: string, max: number): boolean => text !== "" && textLength
  * Adding, reviewing and removing never wait for the server. Which cards are due is derived from the log; which cards
  * to show once more at the end of today's session is kept here, for the day only.
  */
-export function useFlashcards({ today, onRecord, now = () => new Date(), newId = () => crypto.randomUUID(), fetchImpl }: Options): FlashcardsApi {
+export function useFlashcards({
+  today,
+  onRecord,
+  now = () => new Date(),
+  newId = () => crypto.randomUUID(),
+  fetchImpl,
+  photos = sharedPhotoStore,
+}: Options): FlashcardsApi {
+  /** Photos of cards added here whose device save has not succeeded yet, so a retry can save them again. */
+  const staged = useRef(new Map<string, Blob>());
   const [local, setLocal] = useState<readonly FlashcardEntry[]>(NO_ENTRIES);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [missed, setMissed] = useState<Missed>({ day: today, ids: NO_IDS });
@@ -89,6 +104,16 @@ export function useFlashcards({ today, onRecord, now = () => new Date(), newId =
 
   const persist = useCallback(
     async (entry: FlashcardEntry): Promise<string | null> => {
+      const photo = entry.kind === "card" ? staged.current.get(entry.id) : undefined;
+      if (photo) {
+        // The photo is kept before the card is queued, so the queue never sends a photo card whose photo is not held.
+        const failure = await photos.put(entry.id, photo).then(
+          () => null,
+          (cause: unknown) => `사진을 기기에 저장하지 못함: ${messageOf(cause)}`,
+        );
+        if (failure !== null) return failure;
+        staged.current.delete(entry.id);
+      }
       // The async wrapper calls onRecord right away and turns a thrown error into a rejection.
       const queue = async () => onRecord?.(entry);
       const [stored, queued] = await Promise.allSettled([appendFlashcard(entry, today), queue()]);
@@ -98,7 +123,7 @@ export function useFlashcards({ today, onRecord, now = () => new Date(), newId =
       ].filter((failure): failure is string => failure !== null);
       return failures.length > 0 ? failures.join(" / ") : null;
     },
-    [onRecord, today],
+    [onRecord, today, photos],
   );
   const saver = useRetrySaver(persist);
 
@@ -111,12 +136,14 @@ export function useFlashcards({ today, onRecord, now = () => new Date(), newId =
   );
 
   const add = useCallback(
-    (lang: FlashcardLang, rawWord: string, rawMeaning: string): boolean => {
+    (lang: FlashcardLang, rawWord: string, rawMeaning: string, photo?: Blob): boolean => {
       const word = normalizeText(rawWord);
       const meaning = lang === "en" ? normalizeText(rawMeaning) : null;
       if (!within(word, WORD_MAX) || (meaning !== null && !within(meaning, MEANING_MAX))) return false;
       const instant = now();
-      record({ id: newId(), day: toRoutineDay(instant), kind: "card", lang, word, meaning, picture: "drawn", occurredAt: instant.toISOString() });
+      const id = newId();
+      if (photo) staged.current.set(id, photo);
+      record({ id, day: toRoutineDay(instant), kind: "card", lang, word, meaning, picture: photo ? "photo" : "drawn", occurredAt: instant.toISOString() });
       return true;
     },
     [now, newId, record],
@@ -125,9 +152,13 @@ export function useFlashcards({ today, onRecord, now = () => new Date(), newId =
   const remove = useCallback(
     (card: FlashcardCard) => {
       const instant = now();
+      staged.current.delete(card.id);
+      if (card.picture === "photo") {
+        photos.drop(card.id).catch((cause: unknown) => console.error("[flashcards] could not drop the photo of a removed card", messageOf(cause)));
+      }
       record({ id: newId(), day: toRoutineDay(instant), kind: "remove", cardId: card.id, occurredAt: instant.toISOString() });
     },
-    [now, newId, record],
+    [now, newId, record, photos],
   );
 
   const answer = useCallback(

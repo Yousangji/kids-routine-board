@@ -3,6 +3,7 @@ import "fake-indexeddb/auto";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deviceKv } from "@/lib/client/deviceStore";
+import { createPhotoStore } from "@/lib/client/flashcardPhotoStore";
 import { appendFlashcard, loadLocalFlashcards } from "@/lib/client/flashcardStore";
 import { asRoutineDay } from "@/lib/day/seoulDay";
 import { enCard, koCard, removal, review } from "@/lib/flashcards/testing";
@@ -204,5 +205,61 @@ describe("useFlashcards", () => {
     const { result } = renderHook(() => useFlashcards(options(server([koCard("2026-11-25", 1)]))));
     await waitFor(() => expect(result.current.deck).toHaveLength(1));
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining("[flashcards]"), "idb broken");
+  });
+});
+
+describe("useFlashcards with photos", () => {
+  const JPEG = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], { type: "image/jpeg" });
+
+  it("adds a card without a photo as a drawn card and keeps no photo", async () => {
+    const photos = createPhotoStore();
+    const { result } = renderHook(() => useFlashcards({ ...options(server([])), photos }));
+    act(() => {
+      result.current.add("ko", "사과", "");
+    });
+    expect(result.current.session[0]?.card.picture).toBe("drawn");
+    expect(await photos.count()).toBe(0);
+  });
+
+  it("adds a card with a photo as a photo card, holds the photo for upload and hands the card to the queue after it", async () => {
+    const photos = createPhotoStore();
+    const heldWhenQueued: number[] = [];
+    const onRecord = vi.fn(async () => {
+      heldWhenQueued.push(await photos.count());
+    });
+    const { result } = renderHook(() => useFlashcards({ ...options(server([]), onRecord), photos }));
+    act(() => {
+      result.current.add("ko", "사과", "", JPEG);
+    });
+    const card = result.current.session[0]!.card;
+    expect(card.picture).toBe("photo");
+    expect(await photos.get(card.id)).not.toBeNull();
+    await waitFor(() => expect(onRecord).toHaveBeenCalledTimes(1));
+    expect(heldWhenQueued).toEqual([1]);
+  });
+
+  it("drops the pending photo of a card that is removed", async () => {
+    const photos = createPhotoStore();
+    const { result } = renderHook(() => useFlashcards({ ...options(server([])), photos }));
+    act(() => {
+      result.current.add("ko", "사과", "", JPEG);
+    });
+    const card = result.current.session[0]!.card;
+    await waitFor(async () => expect(await photos.count()).toBe(1));
+    act(() => result.current.remove(card));
+    await waitFor(async () => expect(await photos.count()).toBe(0));
+    expect(await photos.get(card.id)).toBeNull();
+  });
+
+  it("queues no card whose photo the device could not keep, and reports it", async () => {
+    const photos = { ...createPhotoStore(), put: () => Promise.reject(new Error("quota")) };
+    const onRecord = vi.fn(async () => undefined);
+    const { result } = renderHook(() => useFlashcards({ ...options(server([]), onRecord), photos }));
+    act(() => {
+      result.current.add("ko", "사과", "", JPEG);
+    });
+    await waitFor(() => expect(result.current.saveErrors[0]?.message).toContain("사진을 기기에 저장하지 못함: quota"));
+    expect(onRecord).not.toHaveBeenCalled();
+    expect(result.current.unsaved).toBe(1);
   });
 });
