@@ -1,0 +1,22 @@
+README.md
+  s_3397ab0427eae0::t_abb0a8cc31c7c2 178
+  s_3397ab0427eae0::t_6450b128ab2efd 11
+  s_3397ab0427eae0::t_1e57541df7b1ce 138-139
+  s_3397ab0427eae0::t_7760b7c5335cc1 239-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d637911f197e0e85b653064b2818c28ea055b8a2",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
