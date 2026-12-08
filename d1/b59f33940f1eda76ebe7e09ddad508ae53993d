@@ -1,0 +1,41 @@
+src/app/api/flashcards/route.test.ts
+  s_3397ab0427eae0::t_be3d32d4a63486 10
+src/components/flashcards/FlashcardPhotoField.tsx
+  s_3397ab0427eae0::t_be3d32d4a63486 42-43
+src/lib/db/flashcardRepository.test.ts
+  s_3397ab0427eae0::t_b088bc4f7222fa 197,204-205
+db/migrations/007_flashcard_photos.sql
+  s_3397ab0427eae0::t_be3d32d4a63486 3-4,12
+src/lib/client/flashcardPhotoStore.test.ts
+  s_3397ab0427eae0::t_be3d32d4a63486 57
+src/lib/db/flashcardRepository.ts
+  s_3397ab0427eae0::t_be3d32d4a63486 21-22,113-115
+  s_3397ab0427eae0::t_8fb984ec9051b1 116-117
+src/app/api/flashcards/[id]/picture/photoRoute.test.ts
+  s_3397ab0427eae0::t_b088bc4f7222fa 27,34,74-80,124-129
+  s_3397ab0427eae0::t_ce4c784f958479 130
+src/app/api/flashcards/[id]/picture/route.test.ts
+  s_3397ab0427eae0::t_f7e1300e16a0c3 35
+src/app/api/flashcards/[id]/picture/route.ts
+  s_3397ab0427eae0::t_be3d32d4a63486 53,55,121-122
+README.md
+  s_3397ab0427eae0::t_b088bc4f7222fa 138
+src/lib/client/flashcardPhotoStore.ts
+  s_3397ab0427eae0::t_be3d32d4a63486 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d1b59f33940f1eda76ebe7e09ddad508ae53993d",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
