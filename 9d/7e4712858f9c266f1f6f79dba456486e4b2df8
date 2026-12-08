@@ -1,0 +1,46 @@
+src/hooks/useFlashcards.test.ts
+  s_3397ab0427eae0::t_f20536bdf3d69b 210-265
+  s_3397ab0427eae0::t_6d59c434e3c929 6
+src/lib/client/photoShrink.ts
+  s_3397ab0427eae0::t_defe28030c567a 1-61
+src/lib/client/flashcardQueue.test.ts
+  s_3397ab0427eae0::t_e19dce2c4b756c 3,5
+  s_3397ab0427eae0::t_d369d024718637 42-95
+src/lib/client/flashcardPhotoStore.test.ts
+  s_3397ab0427eae0::t_a70ea37d35b33f 1-103
+src/lib/client/photoShrink.test.ts
+  s_3397ab0427eae0::t_e9061aba3f37f3 1-49
+src/lib/client/flashcardPhotoStore.ts
+  s_3397ab0427eae0::t_4e7b1f9be120da 1-25,29-57,59-72,74-112
+  s_3397ab0427eae0::t_fa806491ced207 73
+  s_3397ab0427eae0::t_d906330e1f78b1 26-28
+  s_3397ab0427eae0::t_9fac89baca046e 58
+src/hooks/useFlashcards.ts
+  s_3397ab0427eae0::t_e8d688c9174eb1 139,144-146
+  s_3397ab0427eae0::t_99c977b177b5d1 3,6
+  s_3397ab0427eae0::t_a2b0680305621f 126
+  s_3397ab0427eae0::t_fb594201cd049d 27-31
+  s_3397ab0427eae0::t_f3282dc1c98f06 47-48
+  s_3397ab0427eae0::t_45b6fe6abe852b 107-116
+  s_3397ab0427eae0::t_d66b30f9af8c83 155-158,161
+  s_3397ab0427eae0::t_747d63f21df5e3 63-72
+src/lib/client/flashcardQueue.ts
+  s_3397ab0427eae0::t_dda23c120d003e 24-25
+  s_3397ab0427eae0::t_d67938f69ba68b 4-5,9-23,26-35,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9d7e4712858f9c266f1f6f79dba456486e4b2df8",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
