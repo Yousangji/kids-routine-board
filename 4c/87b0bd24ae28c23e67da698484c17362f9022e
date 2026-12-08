@@ -1,0 +1,54 @@
+src/components/flashcards/FlashcardPhotoField.tsx
+  s_3397ab0427eae0::t_9919234750eab3 37-39
+  s_3397ab0427eae0::t_49477368827a9e 1-19,21,26-36,40-75
+  s_3397ab0427eae0::t_09ad9a2d4ae7fd 20,22-25
+src/components/flashcards/FlashcardList.tsx
+  s_3397ab0427eae0::t_79f27b995f070f 27
+src/hooks/useLocalPhoto.ts
+  s_3397ab0427eae0::t_7d04f248a49e72 24,26
+  s_3397ab0427eae0::t_3273c088fdd32f 1-23,25,27-40
+src/components/flashcards/FlashcardCardView.tsx
+  s_3397ab0427eae0::t_5aa4a8f99cf4a1 36
+src/lib/client/flashcardPhotoStore.ts
+  s_3397ab0427eae0::t_742d564d0889bc 62
+src/components/flashcards/flashcards.css
+  s_3397ab0427eae0::t_8b557ff3457f34 210-214
+src/components/flashcards/flashcardsPhoto.css
+  s_3397ab0427eae0::t_44fa5485d9446a 2,5
+  s_3397ab0427eae0::t_afba2c581d8d70 1,3-4,6-31,33-66,68-99
+  s_3397ab0427eae0::t_9e1318942076c6 32
+  s_3397ab0427eae0::t_d3ac4dd2c28ad3 67
+src/components/flashcards/flashcardWords.ts
+  s_3397ab0427eae0::t_b3edf3debaa760 8-15,17-22
+  s_3397ab0427eae0::t_7481bec12ac1a4 16
+  s_3397ab0427eae0::t_7b7c553c2223a5 1
+next.config.ts
+  s_3397ab0427eae0::t_5f9a44217f81df 17-18
+src/components/flashcards/FlashcardPicture.tsx
+  s_3397ab0427eae0::t_c1e7c0be9a7200 55-72,75,78
+  s_3397ab0427eae0::t_66fc50f809fa23 4-6,10
+  s_3397ab0427eae0::t_f158cc84d00c5a 26-27,29-31
+src/components/flashcards/FlashcardsView.tsx
+  s_3397ab0427eae0::t_f56e588871a3c2 11
+src/components/flashcards/FlashcardForm.tsx
+  s_3397ab0427eae0::t_effcafd70e4078 6
+  s_3397ab0427eae0::t_a80ce2a5c75f7a 10-11
+  s_3397ab0427eae0::t_ba078ee3993bca 23-24,27,31,34
+  s_3397ab0427eae0::t_687605173d501f 86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4c87b0bd24ae28c23e67da698484c17362f9022e",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
