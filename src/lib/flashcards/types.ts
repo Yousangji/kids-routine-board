@@ -2,6 +2,9 @@ import type { RoutineDay } from "@/lib/day/seoulDay";
 
 export type FlashcardLang = "ko" | "en";
 
+/** Where a card's picture comes from: the model draws it, or the parent attached a photo. */
+export type CardPicture = "drawn" | "photo";
+
 /** A word to learn, added on a day. Made on a device, so its id is a uuid. A Korean word has no meaning; an English one has its Korean meaning. */
 export type FlashcardCard = {
   readonly id: string;
@@ -10,6 +13,7 @@ export type FlashcardCard = {
   readonly lang: FlashcardLang;
   readonly word: string;
   readonly meaning: string | null;
+  readonly picture: CardPicture;
   readonly occurredAt: string;
 };
 

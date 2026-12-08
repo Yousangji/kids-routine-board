@@ -116,7 +116,7 @@ export function useFlashcards({ today, onRecord, now = () => new Date(), newId =
       const meaning = lang === "en" ? normalizeText(rawMeaning) : null;
       if (!within(word, WORD_MAX) || (meaning !== null && !within(meaning, MEANING_MAX))) return false;
       const instant = now();
-      record({ id: newId(), day: toRoutineDay(instant), kind: "card", lang, word, meaning, occurredAt: instant.toISOString() });
+      record({ id: newId(), day: toRoutineDay(instant), kind: "card", lang, word, meaning, picture: "drawn", occurredAt: instant.toISOString() });
       return true;
     },
     [now, newId, record],

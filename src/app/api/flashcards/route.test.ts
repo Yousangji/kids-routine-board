@@ -7,6 +7,8 @@ const repository: { [K in keyof FlashcardRepository]: ReturnType<typeof vi.fn> }
   saveEntries: vi.fn(),
   findEntries: vi.fn(),
   findCard: vi.fn(),
+  findPhoto: vi.fn(),
+  savePhoto: vi.fn(),
   findPicture: vi.fn(),
   savePicture: vi.fn(),
   findDrawFailure: vi.fn(),

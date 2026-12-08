@@ -18,6 +18,10 @@ export type FlashcardRepository = {
   readonly findEntries: () => Promise<readonly FlashcardEntry[]>;
   /** A card that stands: null when the id is unknown, is not a card, or the card was removed. */
   readonly findCard: (id: string) => Promise<FlashcardCard | null>;
+  /** The photo of a card, or null when none has been saved. */
+  readonly findPhoto: (cardId: string) => Promise<Uint8Array | null>;
+  /** Stores a photo unless the card already has one. The first photo stays. */
+  readonly savePhoto: (cardId: string, jpeg: Uint8Array) => Promise<void>;
   readonly findPicture: (cardId: string) => Promise<string | null>;
   /** Stores a picture unless the card already has one. The first picture stays. */
   readonly savePicture: (cardId: string, svg: string) => Promise<void>;
@@ -35,6 +39,7 @@ const rowSchema = z.object({
   lang: z.string().nullable(),
   word: z.string().nullable(),
   meaning: z.string().nullable(),
+  picture: z.string().nullable(),
   result: z.string().nullable(),
   occurred_at: z.union([z.date(), z.string()]),
 });
@@ -48,6 +53,7 @@ function toEntry(row: z.infer<typeof rowSchema>): FlashcardEntry | null {
     lang: row.lang,
     word: row.word,
     meaning: row.meaning,
+    picture: row.picture ?? undefined,
     result: row.result,
     occurredAt: new Date(row.occurred_at).toISOString(),
   });
@@ -71,9 +77,9 @@ export function createFlashcardRepository(sql: Sql): FlashcardRepository {
           const card = entry.kind === "card" ? entry : null;
           const target = entry.kind === "card" ? null : entry;
           await tx`
-            insert into flashcard_entries (id, day, kind, card_id, lang, word, meaning, result, occurred_at)
+            insert into flashcard_entries (id, day, kind, card_id, lang, word, meaning, picture, result, occurred_at)
             values (${entry.id}::uuid, ${entry.day}::date, ${entry.kind}, ${target?.cardId ?? null}::uuid, ${card?.lang ?? null}, ${card?.word ?? null},
-                    ${card?.meaning ?? null}, ${entry.kind === "review" ? entry.result : null}, ${entry.occurredAt}::timestamptz)
+                    ${card?.meaning ?? null}, ${card?.picture ?? null}, ${entry.kind === "review" ? entry.result : null}, ${entry.occurredAt}::timestamptz)
             on conflict (id) do nothing`;
         }
       });
@@ -83,7 +89,7 @@ export function createFlashcardRepository(sql: Sql): FlashcardRepository {
     async findEntries() {
       const rows = await sql`
         select * from (
-          select id::text as id, to_char(day, 'YYYY-MM-DD') as day, kind, card_id::text as card_id, lang, word, meaning, result, occurred_at, received_at
+          select id::text as id, to_char(day, 'YYYY-MM-DD') as day, kind, card_id::text as card_id, lang, word, meaning, picture, result, occurred_at, received_at
           from flashcard_entries
           order by occurred_at desc, received_at desc, id desc
           limit ${FLASHCARD_ENTRY_LIMIT}::int
@@ -94,12 +100,22 @@ export function createFlashcardRepository(sql: Sql): FlashcardRepository {
 
     async findCard(id) {
       const rows = await sql`
-        select id::text as id, to_char(day, 'YYYY-MM-DD') as day, kind, card_id::text as card_id, lang, word, meaning, result, occurred_at
+        select id::text as id, to_char(day, 'YYYY-MM-DD') as day, kind, card_id::text as card_id, lang, word, meaning, picture, result, occurred_at
         from flashcard_entries card
         where card.id = ${id}::uuid and card.kind = 'card'
           and not exists (select 1 from flashcard_entries gone where gone.kind = 'remove' and gone.card_id = card.id)`;
       const found = readEntries(rows)[0];
       return found?.kind === "card" ? found : null;
+    },
+
+    async findPhoto(cardId) {
+      const rows = await sql`select jpeg from flashcard_photos where card_id = ${cardId}::uuid`;
+      const found = z.object({ jpeg: z.instanceof(Uint8Array) }).optional().parse(rows[0]);
+      return found ? new Uint8Array(found.jpeg) : null;
+    },
+
+    async savePhoto(cardId, jpeg) {
+      await sql`insert into flashcard_photos (card_id, jpeg) values (${cardId}::uuid, ${Buffer.from(jpeg)}) on conflict (card_id) do nothing`;
     },
 
     async findPicture(cardId) {

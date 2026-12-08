@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enCard, koCard, removal, review } from "@/lib/flashcards/testing";
+import { enCard, koCard, photoCard, removal, review } from "@/lib/flashcards/testing";
 import { MEANING_MAX, WORD_MAX } from "@/lib/flashcards/text";
 import { flashcardReplySchema } from "./contracts";
 import { parseFlashcardBatch } from "./flashcardBatch";
@@ -12,6 +12,17 @@ describe("parseFlashcardBatch", () => {
     const card = enCard(DAY, 1);
     const entries = [koCard(DAY, 2), card, review(card, DAY, "knew", 3), removal(card, DAY, 4)];
     expect(parseFlashcardBatch({ entries }, NOW)).toEqual({ ok: true, value: entries });
+  });
+
+  it("reads a card sent without a picture kind as a drawn card, and keeps a photo card as it is", () => {
+    const oldClient: Record<string, unknown> = { ...koCard(DAY, 1) };
+    delete oldClient.picture;
+    const photo = photoCard(DAY, 2);
+    expect(parseFlashcardBatch({ entries: [oldClient, photo] }, NOW)).toMatchObject({ ok: true, value: [{ picture: "drawn" }, { picture: "photo" }] });
+  });
+
+  it("rejects a card whose picture kind is unknown", () => {
+    expect(parseFlashcardBatch({ entries: [{ ...koCard(DAY, 1), picture: "video" }] }, NOW)).toMatchObject({ ok: false });
   });
 
   it("trims a word and its meaning and collapses inner whitespace and control characters", () => {

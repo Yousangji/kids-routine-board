@@ -1,6 +1,6 @@
 import type { Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { enCard, koCard, removal, review } from "@/lib/flashcards/testing";
+import { enCard, koCard, photoCard, removal, review } from "@/lib/flashcards/testing";
 import { MEANING_MAX, WORD_MAX } from "@/lib/flashcards/text";
 import { createFlashcardRepository, FLASHCARD_ENTRY_LIMIT, type FlashcardRepository } from "./flashcardRepository";
 import { startTestDatabase, type TestDatabase } from "./testing";
@@ -22,7 +22,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await sql`truncate flashcard_picture_failures, flashcard_pictures, flashcard_entries`;
+  await sql`truncate flashcard_photos, flashcard_picture_failures, flashcard_pictures, flashcard_entries`;
 });
 
 describe("flashcard entries", () => {
@@ -49,8 +49,8 @@ describe("flashcard entries", () => {
   });
 
   it("returns only the newest entries when the log is longer than the limit", async () => {
-    await sql`insert into flashcard_entries (id, day, kind, lang, word, occurred_at)
-              select gen_random_uuid(), ${DAY}::date, 'card', 'ko', 'w' || n, '2026-01-01T00:00:00Z'::timestamptz + n * interval '1 second'
+    await sql`insert into flashcard_entries (id, day, kind, lang, word, picture, occurred_at)
+              select gen_random_uuid(), ${DAY}::date, 'card', 'ko', 'w' || n, 'drawn', '2026-01-01T00:00:00Z'::timestamptz + n * interval '1 second'
               from generate_series(1, ${FLASHCARD_ENTRY_LIMIT + 3}::int) as n`;
     const found = await repository.findEntries();
     expect(found).toHaveLength(FLASHCARD_ENTRY_LIMIT);
@@ -61,8 +61,8 @@ describe("flashcard entries", () => {
   it("leaves out and logs a row the app cannot read, and returns the rest", async () => {
     const good = koCard(DAY, 1);
     await repository.saveEntries([good]);
-    await sql`insert into flashcard_entries (id, day, kind, lang, word, occurred_at)
-              values (gen_random_uuid(), ${DAY}::date, 'card', 'ko', '   ', now())`;
+    await sql`insert into flashcard_entries (id, day, kind, lang, word, picture, occurred_at)
+              values (gen_random_uuid(), ${DAY}::date, 'card', 'ko', '   ', 'drawn', now())`;
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     expect(await repository.findEntries()).toEqual([good]);
     expect(error).toHaveBeenCalledWith(expect.stringContaining("1 flashcard_entries row(s)"));
@@ -113,6 +113,43 @@ describe("pictures", () => {
   });
 });
 
+describe("photos", () => {
+  const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  const OTHER = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 9, 9]);
+
+  it("keeps the picture kind of a card across a round trip", async () => {
+    const drawn = koCard(DAY, 1);
+    const photo = photoCard(DAY, 2);
+    await repository.saveEntries([drawn, photo]);
+    expect(await repository.findEntries()).toEqual([drawn, photo]);
+    expect(await repository.findCard(photo.id)).toEqual(photo);
+  });
+
+  it("stores a photo and reads the same bytes back, and answers null for a card with none", async () => {
+    const card = photoCard(DAY, 1);
+    await repository.saveEntries([card]);
+    expect(await repository.findPhoto(card.id)).toBeNull();
+    await repository.savePhoto(card.id, JPEG);
+    expect(await repository.findPhoto(card.id)).toEqual(JPEG);
+  });
+
+  it("keeps the first photo when a second is saved for the same card", async () => {
+    const card = photoCard(DAY, 1);
+    await repository.saveEntries([card]);
+    await repository.savePhoto(card.id, JPEG);
+    await repository.savePhoto(card.id, OTHER);
+    expect(await repository.findPhoto(card.id)).toEqual(JPEG);
+  });
+
+  it("refuses a photo for a card the log does not hold, an empty photo and one over the limit", async () => {
+    const card = photoCard(DAY, 1);
+    await expect(repository.savePhoto(card.id, JPEG)).rejects.toThrow(/flashcard_photos/);
+    await repository.saveEntries([card]);
+    await expect(repository.savePhoto(card.id, new Uint8Array())).rejects.toThrow(/flashcard_photos/);
+    await expect(repository.savePhoto(card.id, new Uint8Array(524_289))).rejects.toThrow(/flashcard_photos/);
+  });
+});
+
 describe("draw failures", () => {
   it("is null for a card that never failed, and holds the time of the latest failure after", async () => {
     const card = koCard(DAY, 1);
@@ -130,8 +167,8 @@ describe("draw failures", () => {
 describe("flashcard_entries constraints", () => {
   const CARD = "00000000-0000-4000-8000-000000000001";
   const insert = (kind: string, cardId: string | null, lang: string | null, word: string | null, meaning: string | null, result: string | null) =>
-    sql`insert into flashcard_entries (id, day, kind, card_id, lang, word, meaning, result, occurred_at)
-        values (gen_random_uuid(), '2026-11-24', ${kind}, ${cardId}::uuid, ${lang}, ${word}, ${meaning}, ${result}, now())`;
+    sql`insert into flashcard_entries (id, day, kind, card_id, lang, word, meaning, picture, result, occurred_at)
+        values (gen_random_uuid(), '2026-11-24', ${kind}, ${cardId}::uuid, ${lang}, ${word}, ${meaning}, ${kind === "card" ? "drawn" : null}, ${result}, now())`;
 
   it.each([
     ["an unknown kind", "edit", null, null, null, null, null],
@@ -157,8 +194,21 @@ describe("flashcard_entries constraints", () => {
     await expect(insert(kind, cardId, lang, word, meaning, result)).rejects.toThrow(/flashcard_entries_(kind|shape)_check/);
   });
 
+  it("refuses a card with no picture kind or an unknown one, and a review or remove that carries one", async () => {
+    const card = "00000000-0000-4000-8000-000000000001";
+    const cards = (picture: string | null) =>
+      sql`insert into flashcard_entries (id, day, kind, lang, word, picture, occurred_at) values (gen_random_uuid(), '2026-11-24', 'card', 'ko', 'w', ${picture}, now())`;
+    const others = (kind: string) =>
+      sql`insert into flashcard_entries (id, day, kind, card_id, result, picture, occurred_at)
+          values (gen_random_uuid(), '2026-11-24', ${kind}, ${card}::uuid, ${kind === "review" ? "knew" : null}, 'photo', now())`;
+    await expect(cards(null)).rejects.toThrow(/flashcard_entries_shape_check/);
+    await expect(cards("video")).rejects.toThrow(/flashcard_entries_shape_check/);
+    await expect(others("review")).rejects.toThrow(/flashcard_entries_shape_check/);
+    await expect(others("remove")).rejects.toThrow(/flashcard_entries_shape_check/);
+  });
+
   it("is locked for Supabase's API roles", async () => {
-    const rows = await sql`select relname, relrowsecurity from pg_class where relname in ('flashcard_entries', 'flashcard_pictures', 'flashcard_picture_failures') order by relname`;
-    expect(rows.map((row) => row.relrowsecurity)).toEqual([true, true, true]);
+    const rows = await sql`select relname, relrowsecurity from pg_class where relname in ('flashcard_entries', 'flashcard_pictures', 'flashcard_picture_failures', 'flashcard_photos') order by relname`;
+    expect(rows.map((row) => row.relrowsecurity)).toEqual([true, true, true, true]);
   });
 });

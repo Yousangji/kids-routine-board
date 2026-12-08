@@ -11,11 +11,15 @@ const uuid = (series: number | string): string => {
 };
 
 export function koCard(day: string, minute = 0, word = "사과", id?: string): FlashcardCard {
-  return { id: id ?? uuid(8), day: asRoutineDay(day), kind: "card", lang: "ko", word, meaning: null, occurredAt: minuteToIso(minute) };
+  return { id: id ?? uuid(8), day: asRoutineDay(day), kind: "card", lang: "ko", word, meaning: null, picture: "drawn", occurredAt: minuteToIso(minute) };
 }
 
 export function enCard(day: string, minute = 0, word = "apple", meaning = "사과", id?: string): FlashcardCard {
-  return { id: id ?? uuid(8), day: asRoutineDay(day), kind: "card", lang: "en", word, meaning, occurredAt: minuteToIso(minute) };
+  return { id: id ?? uuid(8), day: asRoutineDay(day), kind: "card", lang: "en", word, meaning, picture: "drawn", occurredAt: minuteToIso(minute) };
+}
+
+export function photoCard(day: string, minute = 0, word = "사과", id?: string): FlashcardCard {
+  return { ...koCard(day, minute, word, id), picture: "photo" };
 }
 
 export function review(card: FlashcardCard, day: string, result: ReviewResult, minute = 0): FlashcardReview {

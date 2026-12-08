@@ -14,10 +14,14 @@ const base = {
   occurredAt: z.iso.datetime({ offset: true }),
 };
 
+/** A card made before photos existed has no picture kind; it was drawn. */
+const pictureSchema = z.enum(["drawn", "photo"]).default("drawn");
+
 const koCardSchema = z.object({
   ...base,
   kind: z.literal("card"),
   lang: z.literal("ko"),
+  picture: pictureSchema,
   word: text(WORD_MAX),
   meaning: z.null(),
 });
@@ -26,6 +30,7 @@ const enCardSchema = z.object({
   ...base,
   kind: z.literal("card"),
   lang: z.literal("en"),
+  picture: pictureSchema,
   word: text(WORD_MAX),
   meaning: text(MEANING_MAX),
 });
