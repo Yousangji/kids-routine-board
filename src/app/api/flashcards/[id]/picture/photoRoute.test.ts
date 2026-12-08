@@ -24,13 +24,14 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
-function memory(cards: readonly FlashcardCard[], photos: Record<string, Uint8Array> = {}) {
+function memory(cards: readonly FlashcardCard[], photos: Record<string, Uint8Array> = {}, removed: readonly string[] = []) {
   const stored = new Map(Object.entries(photos));
   const saves: Uint8Array[] = [];
   const repository: FlashcardRepository = {
     saveEntries: async () => [],
     findEntries: async () => [],
     findCard: async (id) => cards.find((card) => card.id === id) ?? null,
+    isCardRemoved: async (id) => removed.includes(id),
     findPhoto: async (cardId) => stored.get(cardId) ?? null,
     savePhoto: async (cardId, jpeg) => {
       saves.push(jpeg);
@@ -68,6 +69,13 @@ describe("GET /api/flashcards/[id]/picture for a photo card", () => {
     expect(response.headers.get("Content-Security-Policy")).toBe("default-src 'none'");
     expect(response.headers.get("Cache-Control")).toMatch(/^private, max-age=\d+, immutable$/);
     expect(draw).not.toHaveBeenCalled();
+  });
+
+  it("no longer shows the photo of a card that was removed", async () => {
+    world.repository = memory([], { [UNKNOWN]: JPEG }, [UNKNOWN]).repository;
+    const response = await get(UNKNOWN);
+    expect(response.status).toBe(404);
+    expect(await errorCode(response)).toEqual({ code: "not_found" });
   });
 
   it("answers 404 photo_pending and never asks the drawer while the photo has not arrived", async () => {
@@ -111,6 +119,13 @@ describe("PUT /api/flashcards/[id]/picture", () => {
     const response = await put(UNKNOWN, JPEG);
     expect(response.status).toBe(404);
     expect(await errorCode(response)).toEqual({ code: "not_found" });
+  });
+
+  it("answers 410 card_removed for a card that was removed, so the device stops sending", async () => {
+    world.repository = memory([], {}, [UNKNOWN]).repository;
+    const response = await put(UNKNOWN, JPEG);
+    expect(response.status).toBe(410);
+    expect(await errorCode(response)).toEqual({ code: "card_removed" });
   });
 
   it("answers 409 not_a_photo_card for a drawn card and stores nothing", async () => {

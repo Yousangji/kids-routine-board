@@ -39,6 +39,8 @@ export function FlashcardPhotoField({ photo, onChange, onBusy }: Props) {
       onChange(shrunk);
     } catch (cause: unknown) {
       console.error("[flashcards] could not shrink the chosen photo", cause instanceof Error ? cause.message : "unknown error");
+      // The photo picked before is not kept under the message about this one.
+      onChange(null);
       setProblem(PHOTO_WORDS.unreadable);
     } finally {
       setBusy(false);

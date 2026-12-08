@@ -18,6 +18,8 @@ export type FlashcardRepository = {
   readonly findEntries: () => Promise<readonly FlashcardEntry[]>;
   /** A card that stands: null when the id is unknown, is not a card, or the card was removed. */
   readonly findCard: (id: string) => Promise<FlashcardCard | null>;
+  /** Whether the log holds a remove for this card. */
+  readonly isCardRemoved: (id: string) => Promise<boolean>;
   /** The photo of a card, or null when none has been saved. */
   readonly findPhoto: (cardId: string) => Promise<Uint8Array | null>;
   /** Stores a photo unless the card already has one. The first photo stays. */
@@ -106,6 +108,11 @@ export function createFlashcardRepository(sql: Sql): FlashcardRepository {
           and not exists (select 1 from flashcard_entries gone where gone.kind = 'remove' and gone.card_id = card.id)`;
       const found = readEntries(rows)[0];
       return found?.kind === "card" ? found : null;
+    },
+
+    async isCardRemoved(id) {
+      const rows = await sql`select 1 from flashcard_entries where kind = 'remove' and card_id = ${id}::uuid limit 1`;
+      return rows.length > 0;
     },
 
     async findPhoto(cardId) {

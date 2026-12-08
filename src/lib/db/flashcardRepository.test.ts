@@ -194,14 +194,15 @@ describe("flashcard_entries constraints", () => {
     await expect(insert(kind, cardId, lang, word, meaning, result)).rejects.toThrow(/flashcard_entries_(kind|shape)_check/);
   });
 
-  it("refuses a card with no picture kind or an unknown one, and a review or remove that carries one", async () => {
+  it("takes a card with no picture kind as the app before this column writes it, and refuses an unknown kind, and a review or remove that carries one", async () => {
     const card = "00000000-0000-4000-8000-000000000001";
     const cards = (picture: string | null) =>
       sql`insert into flashcard_entries (id, day, kind, lang, word, picture, occurred_at) values (gen_random_uuid(), '2026-11-24', 'card', 'ko', 'w', ${picture}, now())`;
     const others = (kind: string) =>
       sql`insert into flashcard_entries (id, day, kind, card_id, result, picture, occurred_at)
           values (gen_random_uuid(), '2026-11-24', ${kind}, ${card}::uuid, ${kind === "review" ? "knew" : null}, 'photo', now())`;
-    await expect(cards(null)).rejects.toThrow(/flashcard_entries_shape_check/);
+    await cards(null);
+    expect((await repository.findEntries()).map((entry) => entry.kind === "card" && entry.picture)).toEqual(["drawn"]);
     await expect(cards("video")).rejects.toThrow(/flashcard_entries_shape_check/);
     await expect(others("review")).rejects.toThrow(/flashcard_entries_shape_check/);
     await expect(others("remove")).rejects.toThrow(/flashcard_entries_shape_check/);

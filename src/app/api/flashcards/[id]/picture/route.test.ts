@@ -32,6 +32,7 @@ function memoryRepository(cards: readonly FlashcardCard[], pictures: Record<stri
     saveEntries: async () => [],
     findEntries: async () => [],
     findCard: async (id) => cards.find((card) => card.id === id) ?? null,
+    isCardRemoved: async () => false,
     findPhoto: async () => null,
     savePhoto: async () => undefined,
     findPicture: async (cardId) => stored.get(cardId) ?? null,

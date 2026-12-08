@@ -34,7 +34,7 @@ type Outcome = "taken" | "refused" | "later" | "unauthorized";
 function outcomeOf(status: number): Outcome {
   if (status >= 200 && status < 300) return "taken";
   if (status === 401) return "unauthorized";
-  return status === 400 || status === 409 || status === 413 ? "refused" : "later";
+  return status === 400 || status === 409 || status === 410 || status === 413 ? "refused" : "later";
 }
 
 /** Photos are held as bytes: they survive the device store on every browser the board runs on. */

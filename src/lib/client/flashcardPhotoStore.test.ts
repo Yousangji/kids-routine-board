@@ -54,7 +54,7 @@ describe("flashcard photo store", () => {
     expect(await createPhotoStore().get(CARD)).toBeNull();
   });
 
-  it.each([409, 400, 413])("drops a photo the server refuses with %i, because it will never be accepted", async (status) => {
+  it.each([409, 410, 400, 413])("drops a photo the server refuses with %i, because it will never be accepted", async (status) => {
     const sut = createPhotoStore({ fetchImpl: answering(status).fetchImpl });
     await sut.put(CARD, photo());
     expect(await sut.flush()).toEqual({ status: "idle", pending: 0 });

@@ -135,7 +135,7 @@ pnpm dev                       # http://localhost:3000
 
 `006_flashcards.sql`은 단어 기록 표(`flashcard_entries`)와 그려 둔 그림을 담는 표(`flashcard_pictures`)를 만든다. 단어 탭을 쓰기 전에 `pnpm db:migrate`를 한 번 실행한다. 그림 표는 기록에서 다시 만들 수 있는 보관함이다. 그림 그리기에 실패한 시각은 `flashcard_picture_failures`에 적힌다.
 
-`007_flashcard_photos.sql`은 단어 카드가 그림을 그려서 쓰는지(`drawn`) 부모가 고른 사진을 쓰는지(`photo`) 적는 칸(`flashcard_entries.picture`)을 더하고, 이미 있는 카드는 모두 `drawn`으로 채운다. 부모가 고른 사진은 `flashcard_photos`에 담는다. 이 표는 그림 표와 달리 다시 만들 수 없는 원본이다. 사진을 쓰기 전에 `pnpm db:migrate`를 한 번 실행한다.
+`007_flashcard_photos.sql`은 단어 카드가 그림을 그려서 쓰는지(`drawn`) 부모가 고른 사진을 쓰는지(`photo`) 적는 칸(`flashcard_entries.picture`)을 더하고, 이미 있는 카드는 모두 `drawn`으로 채운다. 부모가 고른 사진은 `flashcard_photos`에 담는다. 이 표는 그림 표와 달리 다시 만들 수 없는 원본이다. 이 변경을 배포하기 **전에** `pnpm db:migrate`를 한 번 실행한다. 칸이 없으면 새 코드는 단어를 읽지도 쓰지도 못한다. 칸이 생긴 뒤에도 이전 코드는 그대로 카드를 저장할 수 있다(종류가 비어 있으면 `drawn`으로 읽는다).
 
 무료 요금제는 일주일쯤 쓰지 않으면 멈춘다. 멈추면 Supabase 대시보드에서 직접 다시 켠다. 멈춘 동안의 누름은 기기에 남았다가 다시 켠 뒤 올라간다.
 

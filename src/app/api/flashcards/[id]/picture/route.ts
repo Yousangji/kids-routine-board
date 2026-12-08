@@ -49,10 +49,10 @@ export async function GET(_request: Request, { params }: Context): Promise<Respo
   try {
     const [stored, photoBytes] = await Promise.all([repository.findPicture(id.data), repository.findPhoto(id.data)]);
     if (stored !== null) return picture(stored);
-    if (photoBytes !== null) return photo(photoBytes);
-
     const card = await repository.findCard(id.data);
+    // A photo the parent took off with its card is no longer shown.
     if (!card) return jsonError(404, { code: "not_found" });
+    if (photoBytes !== null) return photo(photoBytes);
     if (card.picture === "photo") return jsonError(404, { code: "photo_pending" });
     const drawer = getPictureDrawer();
     if (!drawer) return jsonError(503, { code: "pictures_not_configured" });
@@ -118,7 +118,8 @@ export async function PUT(request: Request, { params }: Context): Promise<Respon
   const repository = getFlashcardRepository();
   try {
     const card = await repository.findCard(id.data);
-    if (!card) return jsonError(404, { code: "not_found" });
+    // A removed card will never take a photo; one the log does not hold yet may still arrive.
+    if (!card) return (await repository.isCardRemoved(id.data)) ? jsonError(410, { code: "card_removed" }) : jsonError(404, { code: "not_found" });
     if (card.picture !== "photo") return jsonError(409, { code: "not_a_photo_card" });
     const bytes = await readCapped(request, PHOTO_MAX_BYTES);
     if (bytes === null) return jsonError(413, { code: "photo_too_large" });
