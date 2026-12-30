@@ -1,4 +1,4 @@
-import type { BrowserContext, Request } from "@playwright/test";
+import type { BrowserContext } from "@playwright/test";
 
 /** An in-memory stand-in for the server functions, installed with request interception. */
 
@@ -19,19 +19,6 @@ export type StoredReading = {
   title: string | null;
   line: string | null;
   occurredAt: string;
-};
-
-export type StoredFlashcard = {
-  id: string;
-  day: string;
-  kind: "card" | "review" | "remove";
-  occurredAt: string;
-  cardId?: string;
-  lang?: "ko" | "en";
-  word?: string;
-  meaning?: string | null;
-  picture?: "drawn" | "photo";
-  result?: "knew" | "missed";
 };
 
 export type StoredDiary = { id: string; day: string; text: string; occurredAt: string };
@@ -77,16 +64,6 @@ export type Backend = {
   readingPosts: { entries: StoredReading[] }[];
   /** While true, reading the log fails with a server error; saving still works. */
   readingReadFails: boolean;
-  /** What the flashcards function holds (the whole log), and every body posted to it (in order). */
-  flashcards: StoredFlashcard[];
-  flashcardPosts: { entries: StoredFlashcard[] }[];
-  /** The fake drawer: the pictures it has stored by card id, how many times it was asked to draw, and whether a first request for a picture fails (only the ones that come back after a failure, marked `attempt`, succeed). */
-  flashcardPictures: Record<string, string>;
-  flashcardDraws: number;
-  flashcardFirstTriesFail: boolean;
-  /** The photos the server holds by card id, and how many times a photo was put (a put for a card the server does not hold yet is turned away and still counted). */
-  flashcardPhotos: Record<string, Buffer>;
-  flashcardPhotoPuts: number;
   /** What the diary function holds, and every body posted to it (in order). */
   diary: StoredDiary[];
   diaryPosts: { entries: StoredDiary[] }[];
@@ -129,13 +106,6 @@ export function createBackend(overrides: Partial<Backend> = {}): Backend {
     reading: [],
     readingPosts: [],
     readingReadFails: false,
-    flashcards: [],
-    flashcardPosts: [],
-    flashcardPictures: {},
-    flashcardDraws: 0,
-    flashcardFirstTriesFail: false,
-    flashcardPhotos: {},
-    flashcardPhotoPuts: 0,
     diary: [],
     diaryPosts: [],
     diaryReadFails: false,
@@ -155,43 +125,6 @@ const fail = (status: number, code: string) => ({ status, json: { ok: false, dat
 
 function answer<T>(panel: Panel<T>) {
   return panel.kind === "ok" ? ok(panel.data) : fail(panel.status, panel.code);
-}
-
-const PICTURE_COLOURS = ["#ff8a3d", "#5ec8e5", "#2fae6a", "#ff5fa8"];
-
-/** The fake drawer: draws once per card (a flat circle, never the word), stores it, and answers every later request from the store. */
-/** The page asks again by itself twice before it gives up; a try the parent asks for by hand is the fourth. */
-const TRIES_THAT_FAIL = 3;
-
-function drawPicture(backend: Backend, cardId: string, attempt: number) {
-  let svg = backend.flashcardPictures[cardId];
-  if (svg === undefined) {
-    backend.flashcardDraws += 1;
-    if (backend.flashcardFirstTriesFail && attempt < TRIES_THAT_FAIL) return fail(502, "draw_failed");
-    const colour = PICTURE_COLOURS[backend.flashcardDraws % PICTURE_COLOURS.length];
-    svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="${colour}" stroke="#3d4f86" stroke-width="6"/></svg>`;
-    backend.flashcardPictures[cardId] = svg;
-  }
-  return { status: 200, contentType: "image/svg+xml", body: svg };
-}
-
-/** The picture route: a photo card is answered from the stored photo and never drawn; any other card is drawn. */
-function pictureAnswer(backend: Backend, request: Request, cardId: string) {
-  const isPhotoCard = backend.flashcards.some((entry) => entry.id === cardId && entry.kind === "card" && entry.picture === "photo");
-  if (request.method() === "PUT") {
-    backend.flashcardPhotoPuts += 1;
-    if (!backend.flashcards.some((entry) => entry.id === cardId && entry.kind === "card")) return fail(404, "not_found");
-    if (!isPhotoCard) return fail(409, "not_a_photo_card");
-    const bytes = request.postDataBuffer();
-    if (request.headers()["content-type"] !== "image/jpeg" || !bytes || bytes[0] !== 0xff || bytes[1] !== 0xd8) return fail(400, "invalid_photo");
-    backend.flashcardPhotos[cardId] ??= bytes;
-    return ok({ saved: true });
-  }
-  if (isPhotoCard) {
-    const photo = backend.flashcardPhotos[cardId];
-    return photo ? { status: 200, contentType: "image/jpeg", body: photo } : fail(404, "photo_pending");
-  }
-  return drawPicture(backend, cardId, Number(new URL(request.url()).searchParams.get("attempt") ?? 0));
 }
 
 export async function installBackend(context: BrowserContext, backend: Backend): Promise<void> {
@@ -222,18 +155,6 @@ export async function installBackend(context: BrowserContext, backend: Backend):
     const from = query.get("from") ?? "";
     const to = query.get("to") ?? "";
     return route.fulfill(ok({ entries: backend.reading.filter((entry) => entry.day >= from && entry.day <= to) }));
-  });
-  await context.route("**/api/flashcards**", async (route) => {
-    const request = route.request();
-    const path = new URL(request.url()).pathname;
-    if (path.endsWith("/picture")) return route.fulfill(pictureAnswer(backend, request, path.split("/").at(-2) ?? ""));
-    if (request.method() === "POST") {
-      const body = JSON.parse(request.postData() ?? "{}") as { entries: StoredFlashcard[] };
-      backend.flashcardPosts.push(body);
-      for (const entry of body.entries) if (!backend.flashcards.some((known) => known.id === entry.id)) backend.flashcards.push(entry);
-      return route.fulfill(ok({ acceptedIds: body.entries.map((entry) => entry.id) }));
-    }
-    return route.fulfill(ok({ entries: backend.flashcards }));
   });
   await context.route("**/api/diary**", async (route) => {
     const request = route.request();

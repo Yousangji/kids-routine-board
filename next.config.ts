@@ -14,8 +14,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  // blob: is a photo chosen for a word card, shown from this device before the server has it.
-  "img-src 'self' data: blob:",
+  "img-src 'self' data:",
   "font-src 'self'",
   // The browser sends a voice or video straight to the Drive upload session, which lives on googleapis.com.
   "connect-src 'self' https://www.googleapis.com",
