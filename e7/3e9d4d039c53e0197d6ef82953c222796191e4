@@ -1,0 +1,42 @@
+src/hooks/useRoutineClock.ts
+  s_3397ab0427eae0::t_60974288637cae 9
+src/components/board/board.css
+  s_3397ab0427eae0::t_60974288637cae 16-17,19,44-45
+src/lib/client/entryStore.ts
+  s_3397ab0427eae0::t_60974288637cae 20,27,56
+README.md
+  s_3397ab0427eae0::t_2ec665097ea6e2 135
+  s_3397ab0427eae0::t_60974288637cae 3,10-11
+src/components/app/BoardApp.tsx
+  s_3397ab0427eae0::t_60974288637cae 42
+e2e/diary-media.spec.ts
+  s_3397ab0427eae0::t_60974288637cae 326,331
+e2e/support/backend.ts
+  s_3397ab0427eae0::t_60974288637cae 1
+next.config.ts
+  s_3397ab0427eae0::t_60974288637cae 17
+src/components/parent-menu/ParentMenu.tsx
+  s_3397ab0427eae0::t_60974288637cae 17
+src/lib/env.test.ts
+  s_3397ab0427eae0::t_60974288637cae 2
+src/components/board/SectionTabs.tsx
+  s_3397ab0427eae0::t_60974288637cae 1
+pnpm-lock.yaml
+  s_3397ab0427eae0::t_55e816ef9844a0 13,22,83,3350,3359,3620,4840,5471
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e73e9d4d039c53e0197d6ef82953c222796191e4",
+  "prompts": {},
+  "sessions": {
+    "s_3397ab0427eae0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69453fdf-2d6b-4431-ae34-df04f1b52dc9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "sangji <25414401+Yousangji@users.noreply.github.com>"
+    }
+  }
+}
